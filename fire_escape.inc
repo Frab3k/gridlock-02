@@ -83,22 +83,28 @@
     // Parameterize by distance so reversing direction retraces the same route.
     vec3 path[7]={a};
     int count=1;
-    if (!lo) {
+    if (escape.compact && lo<escape.floors) {
+      vec3 rung=escape.landing(0);
+      if (lo) path[count++]={rung.x,a.y,rung.z};
+      path[count++]={rung.x,b.y,rung.z};
+    } else if (!lo) {
       path[count++]={a.x,b.y+.08f,a.z};
     } else if (lo==escape.floors) {
-      vec3 ladder=escape.first+escape.along*(escape.width*.5f-.08f);
-      ladder.y=a.y;
+      vec3 ladder=a;
+      if (escape.compact) {
+        ladder=a-escape.along*.92f;
+        path[count++]=ladder;
+      }
       float clearance=std::max(b.y+1.35f,a.y+escape.rise+.15f);
-      path[count++]=ladder;
       path[count++]={ladder.x,clearance,ladder.z};
       path[count++]={b.x,clearance,b.z};
     } else {
       vec3 left=escape.first+vec3{0,(lo-1)*escape.rise,0};
-      vec3 start=left+escape.out*.88f,end=b+escape.out*.88f;
+      vec3 start=left+escape.out*.88f,end=left+escape.along*(escape.width-1)+escape.out*.88f+vec3{0,escape.rise,0};
       if (lo>1) path[count++]=left;
       path[count++]=start;
       path[count++]=start+escape.along*.42f;
-      path[count++]=end-escape.along*.42f;
+      path[count++]=end-escape.along*(.42f+FireEscape::lip);
       path[count++]=end;
     }
     path[count++]=b;

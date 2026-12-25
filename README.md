@@ -72,6 +72,15 @@ $compiler = "$env:LOCALAPPDATA\GridlockBuild\ucrt64\bin\g++.exe"
 
 The test initializes the game in a hidden OpenGL window, checks fire escape traversal, zoom limits, photo capture, album reload, surveillance and steering, moves the player to each clue, simulates airborne and landing states and checks both rejected and accepted answers. It leaves player saves untouched.
 
+### Check all fire escapes on Windows
+
+Use the same compiler and libraries as the campaign test. The sweep streams every non-water tile, climbs and descends every generated escape, and checks body clearance, support at landings and reattachment on the roof. It exits with a nonzero status on failure.
+
+```powershell
+& $compiler -std=c++17 -Og '-Wa,-mbig-obj' test-escapes.cpp -o build\evidence\test-escapes.exe -lSDL3 -lglew32 -lopengl32 -lcairo '-Wl,--stack,33554432'
+.\build\evidence\test-escapes.exe
+```
+
 ## Run it on macOS
 
 You’ll need Apple’s Command Line Tools. If you don’t have them, run `xcode-select --install` in Terminal first.

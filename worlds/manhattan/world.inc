@@ -249,12 +249,17 @@ struct FireEscape {
   vec3 first, along, out;
   float width, rise;
   int floors;
+  bool compact=false;
+  // End the slope a body radius before the lip of the upper pad.
+  static constexpr float lip=.31f;
   vec3 landing(int level) const {
-    if (!level) return first + out * 1.65f;
+    if (!level) return first + out * (compact ? .65f : 1.65f);
     if (level > floors)
       return first + along * (width * .5f - .08f) - out * 1.75f + vec3{0, floors * rise - .55f, 0};
+    if (compact) return first+along*.92f+out*.65f+vec3{0,(level-1)*rise,0};
     float x = level == 1 ? 0 : width - 1.f;
-    return first + along * x + vec3{0, (level - 1) * rise, 0};
+    vec3 deck=first + along * x + vec3{0, (level - 1) * rise, 0};
+    return level==floors ? deck+out*.58f : deck;
   }
 };
 
@@ -348,6 +353,50 @@ struct Kit {
       q.side = w[0] < .05f && w[1] < .05f ? 0 : w[0] > w[1] ? 1 : -1;
       float t = std::max(w[0], w[1]);
       q.in = t < 1.15f ? std::max(.3f, t * .5f + .06f) : .3f;
+    }
+  }
+  struct RearEscape {
+    mat4 transform;
+    float wall,base,rise;
+    int floors,seed;
+  };
+  std::vector<RearEscape> rearEscapes;
+  // Rear walls can face another lot or a second escape. Wait until all lots
+  // have collision geometry before choosing a free span of wall.
+  void fitRearEscapes() {
+    for (const auto &r:rearEscapes) {
+      MB m=mb();
+      m.X=r.transform;
+      float w=std::min(3.f,r.wall*.5f);
+      if (w<2.8f) w=std::min(2.8f,r.wall-.2f);
+      if (w<2.8f) continue;
+      auto fits=[&](float x) {
+        vec3 base=xform(m.X,{x+.5f,0,2.25f});
+        for (auto &e:escapes) {
+          vec3 rel=e.landing(0)-xform(m.X,{x,0,0});
+          float dx=dot(rel,xdir(m.X,{1,0,0})),z=dot(rel,xdir(m.X,{0,0,1}));
+          if ((dx>-.35f && dx<w+.35f && z>-.35f && z<2.25f) || len(flat(base-e.landing(0)))<1.f) return false;
+        }
+        for (const auto &s:sol) {
+          if (s.yb<base.y+.35f || s.y0>base.y+r.base+r.floors*r.rise ||
+              fabsf(s.cx-base.x)>s.hx+s.hz+5 || fabsf(s.cz-base.z)>s.hx+s.hz+5) continue;
+          float u,v;
+          if (s.local(base.x,base.z,u,v,.34f)) return false;
+          for (float dx=.2f;dx<w;dx+=.4f)
+            for (float z=.35f;z<2;z+=.4f) {
+              vec3 q=xform(m.X,{x+dx,0,z});
+              if (s.local(q.x,q.z,u,v,.28f)) return false;
+            }
+        }
+        return true;
+      };
+      for (int i=0;i<32;i++) {
+        float x=r.wall*.25f+((i%2) ? -1 : 1)*((i+1)/2)*.5f;
+        if (x>=.1f && x+w<=r.wall-.1f && fits(x)) {
+          escapeLite(m,x,w,r.base,r.floors,r.rise,r.seed);
+          break;
+        }
+      }
     }
   }
   // Lifts fixtures out of the pavement and drops the ones that ended up inside a wall, under a low deck or on top of their double.
@@ -3570,17 +3619,27 @@ struct Kit {
         m.box({x+dx+(dx>.5f ? .44f : -.44f),h+.45f,1.9f},{.02f,.45f,.02f});
       }
       if (i+1<floors) {
-        vec3 a{x+.92f,h,1.48f},b{x+w-.92f,h+rise,1.48f};
+        vec3 a{x+.92f,h,1.48f},b{x+w-.92f-FireEscape::lip,h+rise,1.48f};
+        m.box(b+vec3{FireEscape::lip*.5f,-.015f,0},{FireEscape::lip*.5f,.015f,.38f});
         for (float z : {1.1f,1.86f}) {
           m.cyl({a.x,h,z},{b.x,h+rise,z},.035f,.035f,4,false);
           m.cyl({a.x,h+.9f,z},{b.x,h+rise+.9f,z},.023f,.023f,4,false);
         }
         for (int step=0;step<16;step++) {
           vec3 q=lerp(a,b,(step+.5f)/16);
-          m.box(q,{(w-1.84f)/32,.018f,.38f});
+          m.box(q,{(b.x-a.x)/32,.018f,.38f});
         }
       }
     }
+    // Mount the roof ladder outside the deepest cornice (.68 m).
+    float last=y+(floors-1)*rise, axis=x+(floors==1 ? .5f : w-.5f);
+    for (float dx : {-.21f,.21f}) {
+      m.cyl({axis+dx,last,.79f},{axis+dx,last+rise+1,.79f},.023f,.023f,5,false);
+      for (float dy : {.3f,rise-.95f})
+        m.cyl({axis+dx,last+dy,0},{axis+dx,last+dy,.79f},.02f,.02f,4,false);
+    }
+    for (float h=last+.28f;h<last+rise+1;h+=.34f)
+      m.cyl({axis-.21f,h,.79f},{axis+.21f,h,.79f},.015f,.015f,4,false);
     float bottom=.65f-(first.y-y);
     for (float dx : {.3f,.7f})
       m.cyl({x+dx,bottom,1.92f},{x+dx,y+.9f,1.92f},.02f,.02f,5,false);
@@ -3609,10 +3668,7 @@ struct Kit {
       for (int i = 0; i <= n; i++) if (w*i/n>=.92f && w*i/n<=w-.92f) m.bbox({x + w * i / n - .009f, y, D + .005f}, {x + w * i / n + .009f, y + .9f, D + .023f}, side);
       for (int i = 1; i < 6; i++)
         for (float s : {x, x + w - .02f}) m.bbox({s, y, D * i / 6}, {s + .016f, y + .9f, D * i / 6 + .016f}, side);
-      if (f+1==floors) {
-        for (float s : {.3f, .6f}) m.cyl({x + w * .5f + s, y, .1f}, {x + w * .5f + s, y + fh + .6f, .1f}, .018f, .018f, 5, false);
-        for (int i = 0; i < 12; i++) m.cyl({x + w * .5f + .3f, y + i * .33f, .1f}, {x + w * .5f + .6f, y + i * .33f, .1f}, .012f, .012f, 4, false);
-      }
+
       // what people keep out there: plants, laundry on the rail, a dish, a chair
       int k = r.i(6);
       if (k == 0)
@@ -4145,7 +4201,11 @@ struct Kit {
     }
     if (b.tower) waterTower(o + r * (w * .5f) - n * (depth * .5f) + vec3{0, H, 0}, 1.f);
     vec3 c = o + r * (w * .5f) - n * (depth * .5f);
-    solid(SOL_BOX, c, fabsf(r.x) > .5f ? vec3{w * .5f, 0, depth * .5f} : vec3{depth * .5f, 0, w * .5f}, 0, 0, H + 1, H + 1, SF_BRICK);
+    // The accessible roof is lower than its coping. Keep separate colliders.
+    float roofTop=b.escape ? o.y+H : H+1;
+    solid(SOL_BOX, c, fabsf(r.x) > .5f ? vec3{w * .5f, 0, depth * .5f} : vec3{depth * .5f, 0, w * .5f}, 0, 0, roofTop,roofTop,SF_BRICK);
+    if (b.escape)
+      solid(SOL_BOX,o-n*.15f,{w*.5f,0,.19f},atan2f(r.z,r.x),roofTop,roofTop+1,roofTop+1,SF_BRICK,true);
   }
   // The long flank of a corner building: lot-line windows, some bricked up or boarded, pipes, parapet. rows[f] holds one letter per bay:
   // w window, b bricked, p plywood, g glass block, space = plain wall.
@@ -7054,6 +7114,32 @@ struct Kit {
   // Fire escape with cut-out railings and gratings: cheap enough for every tenement.
   void escapeLite(MB &m, float x, float w, float base, int floors, float F, int seed) {
     const float D = 1.0f;
+    // The bridge deck leaves less than two metres of clear sidewalk.
+    vec3 first=xform(m.X,{x+.5f,base+.62f,.60f});
+    if (first.x<BR_X0+w && first.x>BR_X1-w && fabsf(first.z-BR_Z)<BR_OUT+2.6f) {
+      if (farView || floors<1) return;
+      vec3 along=norm(xdir(m.X,{1,0,0})),out=norm(xdir(m.X,{0,0,1}));
+      escapes.push_back({first,along,out,w,F,floors,true});
+      m.st=S(0x1d2322,M_METAL,.6f,0,.15f);
+      float y=base+.62f,top=y+floors*F+1,low=.65f-(first.y-y);
+      for (float dx:{.3f,.7f})
+        m.cyl({x+dx,low,.86f},{x+dx,top,.86f},.023f,.023f,5,false);
+      for (float h=low;h<top;h+=.34f)
+        m.cyl({x+.3f,h,.86f},{x+.7f,h,.86f},.014f,.014f,4,false);
+      for (int i=0;i<floors;i++) {
+        float h=y+i*F;
+        for (float dx:{.3f,.7f})
+          m.cyl({x+dx,h,0},{x+dx,h,.86f},.022f,.022f,4,false);
+        m.bbox({x+.94f,h-.08f,0},{x+w,h,1.63f});
+        vec3 c=xform(m.X,{x+(w+.94f)*.5f,h,.815f});
+        float yaw=atan2f(along.z,along.x);
+        solid(SOL_BOX,c,{(w-.94f)*.5f,0,.815f},yaw,c.y-.08f,c.y,c.y,SF_METAL);
+        solid(SOL_BOX,c+out*.815f,{(w-.94f)*.5f,0,.02f},yaw,c.y,c.y+.92f,c.y+.92f,SF_METAL,true);
+        for (float dx:{.94f,w}) m.box({x+dx,h+.46f,1.63f},{.02f,.46f,.02f});
+        for (float dy:{.45f,.9f}) m.box({x+(w+.94f)*.5f,h+dy,1.63f},{(w-.94f)*.5f,.02f,.02f});
+      }
+      return;
+    }
     Rng r(seed);
     auto iron = [&] { m.st = S(0xffffff, M_SIGN, .6f); };
     auto grate = [&](vec3 a, vec3 b, vec3 c, vec3 d, float len2) {
@@ -7082,10 +7168,7 @@ struct Kit {
         m.cyl({s, y - .05f, D}, {s, y - .85f, .02f}, .018f, .018f, 4, false);
         m.bbox({s - .02f, y - .08f, 0}, {s + .02f, y - .01f, D}, 48);
       }
-      if (f+1==floors) {
-        for (float s : {.25f, .6f}) m.cyl({x + w * .5f + s, y, .1f}, {x + w * .5f + s, y + F + .8f, .1f}, .018f, .018f, 4, false);
-        for (int i = 1; i < 11; i++) m.cyl({x + w * .5f + .25f, y + i * .37f, .1f}, {x + w * .5f + .6f, y + i * .37f, .1f}, .012f, .012f, 3, false);
-      }
+
       if (r.chance(.25f)) {
         m.st = S(0xa8583a, M_PLAIN, .8f);
         float p = x + r.r(.4f, w - .6f);
@@ -7141,6 +7224,8 @@ struct Kit {
       m.quad({w, 0, -.28f}, {0, 0, -.28f}, {0, ph, -.28f}, {w, ph, -.28f});
       m.st = S(rgb(l.trim) * .9f, M_STONE, .8f, 0, 1);
       m.bbox({0, ph, -.32f}, {w, ph + .08f, .04f}, 3);
+      if (corn && (front || t.face[i]==FC_REAR))
+        solid(SOL_BOX,xform(m.X,{w*.5f,0,-.14f}),{w*.5f,0,.18f},atan2f(rr.z,rr.x),y,y+ph+.08f,y+ph+.08f,SF_BRICK,true);
       if (!front) continue;
       if (corn) {
         m.st = S(l.trim, M_PLAIN, .7f);
@@ -7180,7 +7265,18 @@ struct Kit {
     bool high = l.H > 38;
     float bx = high ? std::min(sx * .28f, 9.f) : 1.5f, bz = high ? std::min(sz * .28f, 7.f) : 1.3f, bh = high ? r.r(4, 7) : 2.6f;
     vec2 bp = high ? c : c + vec2{r.r(-.2f, .2f) * sx, r.r(-.2f, .2f) * sz};
-    if (on(bp, std::max(bx, bz) * .8f)) {
+    // Reserve the strip behind the parapet for the final step and headroom.
+    auto clearExit=[&](vec2 q,float hx,float hz) {
+      if (!corn) return true;
+      for (size_t i=0;i<n;++i) {
+        if (t.face[i]!=FC_REAR && t.face[i]<FC_STREET) continue;
+        vec2 edge=norm(t.p[(i+1)%n]-t.p[i]),normal{-edge.y,edge.x};
+        if (fabsf(dot(q-t.p[i],normal)) < 1.65f+hx*fabsf(normal.x)+hz*fabsf(normal.y)) return false;
+      }
+      return true;
+    };
+    if (!clearExit(bp,bx,bz)) bp=c;
+    if (clearExit(bp,bx,bz) && on(bp, std::max(bx, bz) * .8f)) {
       box(bp, bx, bz, bh, l.mat == M_CURTAIN ? S(l.wall, M_CORRUGATE, .7f) : wallOf(l, .92f));
       if (!farView) {
         m.st = S(0x4a4846, M_ROOF, .9f);
@@ -7195,7 +7291,7 @@ struct Kit {
     if (tank) {
       float s = l.floors > 12 ? 1.25f : 1.f;
       vec3 p = high ? vec3{bp.x + bx * .3f, y + bh, bp.y} : vec3{lerp(lo.x, hi.x, r.chance(.5f) ? .27f : .73f), y, lerp(lo.y, hi.y, r.r(.3f, .7f))};
-      if (on({p.x, p.z}, 1.7f)) {
+      if (clearExit({p.x,p.z},1.7f,1.7f) && on({p.x, p.z}, 1.7f)) {
         if (farView)
           waterTankFar(p, s);
         else
@@ -7206,7 +7302,7 @@ struct Kit {
     for (int i = 0; i < nu; i++) {
       vec2 q{r.r(lo.x + 2, hi.x - 2), r.r(lo.y + 2, hi.y - 2)};
       float hx = r.r(.6f, high ? 2.6f : 1.2f), hz = r.r(.6f, 1.5f), h = r.r(.7f, high ? 2.6f : 1.4f);
-      if (!on(q, std::max(hx, hz)) || (fabsf(q.x - bp.x) < bx + hx + .3f && fabsf(q.y - bp.y) < bz + hz + .3f)) continue;
+      if (!clearExit(q,hx,hz) || !on(q, std::max(hx, hz)) || (fabsf(q.x - bp.x) < bx + hx + .3f && fabsf(q.y - bp.y) < bz + hz + .3f)) continue;
       box(q, hx, hz, h, S(rgb(0x8c8f90) * r.r(.8f, 1.1f), M_METAL, .6f, 0, .3f));
       if (!farView && hx > .8f) {
         m.st = S(0x2a2c2e, M_METAL, .6f);
@@ -7336,7 +7432,7 @@ struct Kit {
         }
         windows(m, l, w, 0, w, t.y0, t.y1);
         if (!farView && f == FC_REAR && small && ground0) {
-          if (l.seed & 1) escapeLite(m, w * .25f, std::min(3.f, w * .5f), l.G, l.floors, l.F, l.seed + 9);
+          if (l.seed & 1) rearEscapes.push_back({m.X,w,l.G,l.F,l.floors,l.seed+9});
           downpipe(m, .3f, 0, t.y1);
         }
       }
@@ -22906,6 +23002,7 @@ struct World {
       default:
         break;
     }
+    k.fitRearEscapes();
     k.edges();
     k.settle();
   }
