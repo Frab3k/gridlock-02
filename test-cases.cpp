@@ -16,6 +16,47 @@ int main() {
   if (!ctx || glewInit()!=GLEW_OK) return 2;
   glGetError();
   game.init();
+  // Traverse live collision geometry in both directions with normal input.
+  int tested=0;
+  auto stepPlayer=[](Key k,bool press=false) {
+    Input in{};
+    in.down[k]=true;
+    in.hit[k]=press;
+    player.step(in,DT);
+  };
+  for (auto &tile: W.tile) if (tile->state==Tile::LIVE) {
+    for (auto &e: tile->escapes) {
+      auto foot=e.landing(0);
+      foot.y=W.ground(foot.x,foot.z,e.first.y-1.6f).y;
+      player.toFoot(foot,0);
+      stepPlayer(K_ACT,true);
+      assert(player.act==Player::A_LADDER);
+      for (int i=0;i<2000 && player.level<1;i++) stepPlayer(K_UP);
+      assert(player.level==1);
+      player.step(Input{},DT);
+      for(int i=0;i<30;i++) player.step(Input{},DT);
+      assert(player.ground && fabsf(hero.p.y-e.first.y)<.2f);
+      stepPlayer(K_ACT,true);
+      assert(player.act==Player::A_LADDER);
+      for(int i=0;i<18000 && player.act==Player::A_LADDER;i++) stepPlayer(K_UP);
+      fprintf(stderr,"Roof %d: %.1f %.1f %.1f, %d balconies, level %.2f\n",tested,hero.p.x,hero.p.y,hero.p.z,e.floors,player.level);
+      assert(player.act==Player::A_MOVE && player.level==e.floors+1);
+      for(int i=0;i<30;i++) player.step(Input{},DT);
+      assert(player.ground);
+      stepPlayer(K_ACT,true);
+      assert(player.act==Player::A_LADDER);
+      for(int i=0;i<18000 && player.act==Player::A_LADDER;i++) stepPlayer(K_DOWN);
+      assert(player.level==0 && player.ground);
+      stepPlayer(K_ACT,true);
+      for(int i=0;i<60;i++) stepPlayer(K_UP);
+      stepPlayer(K_OLLIE,true);
+      assert(player.act==Player::A_AIR && player.vy>0);
+      if (++tested==5) break;
+    }
+    if (tested==5) break;
+  }
+  assert(tested>0);
+  player.toFoot({-33,0,-1},0);
   assert(hero.mode == PM_FOOT);
   assert(fabsf(VEH[VK_BMX].wheelR * 2 - .6096f) < .00001f);
   auto key = [](int k) {

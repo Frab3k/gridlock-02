@@ -244,11 +244,26 @@ static const PropDef PROPS[PR_COUNT] = {{"LAMP POST", 90, .12f, 7.2f, true}, {"S
                                         {"SCAFFOLD", 160, 1.6f, 3.5f, true}, {"NEWSSTAND", 0, 2, 2.6f, true},    {"FOOD CART", 260, 1.2f, 2.3f, true},
                                         {"PLANTER", 90, .5f, 1.1f, true},    {"TOLL ARM", 9, 1.6f, 1.2f, true}};
 
+// World-space frame for a run of balconies. Level 0 is the street.
+struct FireEscape {
+  vec3 first, along, out;
+  float width, rise;
+  int floors;
+  vec3 landing(int level) const {
+    if (!level) return first + out * .68f;
+    if (level > floors)
+      return first + along * (width * .5f - .08f) - out * 1.75f + vec3{0, floors * rise - .55f, 0};
+    float x = level % 2 ? 0 : width - 1.15f;
+    return first + along * x + vec3{0, (level - 1) * rise, 0};
+  }
+};
+
 struct Kit {
   Mesh mesh, glass;
   std::vector<Solid> sol;
   std::vector<Rail> rails;
   std::vector<Emitter> emit;
+  std::vector<FireEscape> escapes;
   std::vector<Light> lights;
   std::vector<Prop> props;
   vec3 fountain{-17, 0, 18.5f};
@@ -3528,6 +3543,25 @@ struct Kit {
     for (float y = y0 + .8f; y < y1; y += 2.6f) m.box({x, y, .06f}, {.085f, .03f, .06f}, 16);
     m.bbox({x - .13f, y1 - .1f, 0}, {x + .13f, y1 + .22f, .24f}, 16);
   }
+  void escapeAccess(MB &m, float x, float w, float y, int floors, float rise, float depth) {
+    if (farView || floors < 1) return;
+    vec3 along = norm(xdir(m.X,{1,0,0})), out = norm(xdir(m.X,{0,0,1}));
+    vec3 first = xform(m.X,{x+.5f,y,.60f});
+    escapes.push_back({first,along,out,w,rise,floors});
+    float yaw = atan2f(along.z,along.x);
+    for (int i=0; i<floors; ++i) {
+      auto c = xform(m.X,{x+w*.5f,y+i*rise,depth*.5f});
+      solid(SOL_BOX,c,{w*.5f,0,depth*.5f},yaw,c.y-.09f,c.y,c.y,SF_METAL);
+      solid(SOL_BOX,c+out*(depth*.5f),{w*.5f,0,.03f},yaw,c.y,c.y+.92f,c.y+.92f,SF_METAL,true);
+    }
+    // Extend the hanging ladder down the facade without changing the existing rungs.
+    m.st = S(0x1d2322,M_METAL,.6f,0,.15f);
+    float bottom = .65f - (first.y-y);
+    for (float dx : {.3f,.7f})
+      m.cyl({x+dx,bottom,depth-.1f},{x+dx,y-1.7f,depth-.1f},.02f,.02f,5,false);
+    for (float h=y-1.94f; h>bottom; h-=.34f)
+      m.cyl({x+.3f,h,depth-.1f},{x+.7f,h,depth-.1f},.013f,.013f,4,false);
+  }
   void fireEscape(MB &m, float x, float w, float base, int floors, float fh, int seed = 1) {
     Rng r(seed);
     Finish ir = S(0x1d2322, M_METAL, .6f, 0, .15f);
@@ -3589,6 +3623,7 @@ struct Kit {
       m.st = ir;
     }
     float y = base + .55f;
+    escapeAccess(m,x,w,y,floors,fh,D);
     for (float s : {.3f, .7f}) m.cyl({x + s, y - 1.7f, D - .1f}, {x + s, y + .9f, D - .1f}, .02f, .02f, 5, false);
     for (int i = 0; i < 8; i++) m.cyl({x + .3f, y - 1.6f + i * .33f, D - .1f}, {x + .7f, y - 1.6f + i * .33f, D - .1f}, .013f, .013f, 4, false);
   }
@@ -7055,6 +7090,7 @@ struct Kit {
     if (farView) return;
     m.st = S(0x1d2322, M_METAL, .6f, 0, .15f);
     float y = base + .62f;
+    escapeAccess(m,x,w,y,floors,F,D);
     for (float s : {.3f, .7f}) m.cyl({x + s, y - 1.7f, D - .1f}, {x + s, y + .9f, D - .1f}, .02f, .02f, 4, false);
     for (int i = 0; i < 7; i++) m.cyl({x + .3f, y - 1.6f + i * .36f, D - .1f}, {x + .7f, y - 1.6f + i * .36f, D - .1f}, .013f, .013f, 3, false);
   }
@@ -22562,6 +22598,7 @@ struct Tile {
   Cooked cm, cg;
   int sol0 = 0, nsol = 0, rail0 = 0, nrail = 0, prop0 = 0, nprop = 0;
   std::vector<Emitter> emit;
+  std::vector<FireEscape> escapes;
   std::vector<Light> lights;
   vec4 fountain{0, 0, 0, 0};
   float d = 0, swap = -9;
@@ -22954,6 +22991,7 @@ struct World {
       q.sol0 += t.sol0;
       q.rail0 += t.rail0;
     }
+    t.escapes = std::move(k.escapes);
     t.emit = k.emit;
     t.lights = k.lights;
     if (len(vec3{k.fountain.x, 0, k.fountain.z}) > 0) {

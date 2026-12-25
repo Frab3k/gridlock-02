@@ -8,7 +8,7 @@ Push-Location $PSScriptRoot
 try {
     $env:PATH = "$Bin;$oldPath"
     if (-not (Test-Path "$Bin\g++.exe")) { throw "UCRT64 g++ missing in $Bin" }
-    $output = New-Item -ItemType Directory -Force 'build\detective'
+    $output = New-Item -ItemType Directory -Force 'build\fire-escapes'
     $exe = Join-Path $output.FullName 'Urban_Explorer.exe'
     if (-not $PackageOnly) {
         & "$Bin\g++.exe" -std=c++17 -O1 '-Wa,-mbig-obj' Urban_Explorer.cpp -o $exe -lSDL3 -lglew32 -lopengl32 -lcairo '-Wl,--stack,33554432'

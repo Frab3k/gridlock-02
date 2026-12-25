@@ -31229,7 +31229,7 @@ static Look crewOf(const Vehicle &c) {
 }  // the person seen at the controls, for when he is pulled out
 struct Player {
   // ---- state ----
-  enum Act { A_MOVE, A_AIR, A_LAND, A_ROLL, A_CLIMB, A_VAULT, A_FENCE, A_HIT };
+  enum Act { A_MOVE, A_AIR, A_LAND, A_ROLL, A_CLIMB, A_VAULT, A_FENCE, A_HIT, A_LADDER };
   enum Stage { S_WALK, S_SMASH, S_OPEN, S_PULL, S_IN, S_OUT };
   struct Ledge {
     vec3 edge, n, land;
@@ -31833,7 +31833,14 @@ struct Player {
     float l = len(w);
     return l > 1 ? w / l : w;
   }
+#include "fire_escape.inc"
   void onFoot(const Input &in, float dt) {
+    if (act == A_LADDER) {
+      climbEscape(in,dt);
+      return;
+    }
+    if (in.hit[K_ACT] && grabEscape(true)) return;
+    if ((scanIn -= dt) <= 0) { grabEscape(false); scanIn=.12f; }
     if (in.hit[K_RESET] && ground && act == A_MOVE && len(hv) < .6f && sinceMode > 1) {
       vec3 p = hero.p;
       float y = hero.yaw;
@@ -33193,6 +33200,23 @@ struct Player {
     m.acc = acc;
     m.crouch = std::max(sneaking ? .8f : 0, dip);
     if (aiming && m.speed > .1f) m.dir = wrapPi(atan2f(hv.z, hv.x) - hero.yaw);
+    if (act == A_LADDER) {
+      if (!vertical) {
+        m.speed = std::min(len(hero.v),2.6f);
+        return moveBody(b,hero.yaw,m,look,clock);
+      }
+      PoseKey k = keyAt(CL_CLIMB,.2f);
+      const float beat = sinf(hero.p.y*PI/.34f);
+      k.v[KP_LY]=.20f+.15f*beat;
+      k.v[KP_RY]=.20f-.15f*beat;
+      k.v[KP_LX]=k.v[KP_RX]=.22f;
+      BodyIn pose=poseBody(b,hero.yaw,k,look);
+      vec3 rt=cross(F,U);
+      for (float side : {-1.f,1.f})
+        reachTo(pose,side>0,b+F*.35f+rt*(side*.19f)+U*(1.64f-side*.17f*beat),
+                rt*side-F*.4f-U*.4f,1);
+      return pose;
+    }
     const float grip = hero.weapon ? 1.f : 0;
     if (act == A_CLIMB || act == A_VAULT || act == A_FENCE) {
       float sc;
@@ -33537,7 +33561,7 @@ struct Player {
     s.heading = hero.yaw;
     s.flags = hero.mode == PM_FOOT && ground ? SNF_GROUND : 0;
     if (hero.mode == PM_RAGDOLL && rag.upT < 0) s.flags |= SNF_BAIL;
-    s.item = hero.mode == PM_FOOT && act != A_CLIMB && act != A_VAULT && act != A_FENCE ? hero.weapon | (flashT > 0 ? 16 : 0) : 0;
+    s.item = hero.mode == PM_FOOT && act != A_LADDER && act != A_CLIMB && act != A_VAULT && act != A_FENCE ? hero.weapon | (flashT > 0 ? 16 : 0) : 0;
     s.aim = hero.mode == PM_FOOT && gunOut() ? aimDir * aimW : vec3{0, 0, 0};
     s.boardP = hero.p;
     if (hero.mode == PM_CAR && hero.veh >= 0) s.sk = seated(cars.v[hero.veh], look);

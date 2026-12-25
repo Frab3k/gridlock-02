@@ -8,6 +8,10 @@ The second case includes a reconstruction on an Urban 24. Use **F** to mount the
 
 This branch builds on the Urban_Explorer port of GRIDLOCK '02 from Bijan Bowen’s Claude Opus 5.6 test. It keeps a separate save directory. Closed cases persist between sessions. An unfinished case starts over.
 
+## Fire escapes
+
+Approach the bottom of a fire escape on foot and press **E**. Hold **W** to climb or **S** to descend. Release the key during the short stop on a balcony to walk around, or press **E** at a landing. Press **E** again at the landing to reattach. Hold **W** through the landings to step onto the roof. Return to the top of the ladder and use **E**, then **S**, to climb down. **Space** jumps away from the ladder and normal fall damage applies.
+
 ## Manhattan world files
 
 The game generates the city from C++ at startup. [Urban_Explorer.cpp](Urban_Explorer.cpp) includes the following source files at compile time. Rebuild after editing them.
@@ -30,7 +34,7 @@ The world files are source modules. Player starting positions, pickups, map rend
 
 ## Run it on Windows x64
 
-Open `build\detective\Urban_Explorer.exe` after building. Keep the DLLs in the same folder.
+Open `build\fire-escapes\Urban_Explorer.exe` after building. Keep the DLLs in the same folder.
 The graphics driver must support OpenGL 4.1 core. Press **F11** for full screen.
 Progress is saved in `%APPDATA%\Urban_Explorer Detective\save.txt`.
 
@@ -46,7 +50,7 @@ From PowerShell in this directory, run
 
 ```powershell
 .\build-windows.ps1 -Bin C:\msys64\ucrt64\bin
-.\build\detective\Urban_Explorer.exe
+.\build\fire-escapes\Urban_Explorer.exe
 ```
 
 Omit `-Bin` for the local toolchain in `%LOCALAPPDATA%\GridlockBuild\ucrt64\bin`.
@@ -60,11 +64,11 @@ After the Windows build, run these commands from PowerShell with the same UCRT64
 
 ```powershell
 $compiler = "$env:LOCALAPPDATA\GridlockBuild\ucrt64\bin\g++.exe"
-& $compiler -std=c++17 -O0 '-Wa,-mbig-obj' test-cases.cpp -o build\detective\test-cases.exe -lSDL3 -lglew32 -lopengl32 -lcairo '-Wl,--stack,33554432'
-.\build\detective\test-cases.exe
+& $compiler -std=c++17 -O0 '-Wa,-mbig-obj' test-cases.cpp -o build\fire-escapes\test-cases.exe -lSDL3 -lglew32 -lopengl32 -lcairo '-Wl,--stack,33554432'
+.\build\fire-escapes\test-cases.exe
 ```
 
-The test initializes the game in a hidden OpenGL window, moves the player to each clue, simulates airborne and landing states and checks both rejected and accepted answers. It leaves player saves untouched.
+The test initializes the game in a hidden OpenGL window, checks fire escape traversal, moves the player to each clue, simulates airborne and landing states and checks both rejected and accepted answers. It leaves player saves untouched.
 
 ## Run it on macOS
 

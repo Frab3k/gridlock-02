@@ -593,7 +593,7 @@ struct Missions {
       }
       return true;
     }
-    if (in.hit[K_ACT]) {
+    if (in.hit[K_ACT] && player.act != Player::A_LADDER && !player.grabEscape(false)) {
       if (story && st < 2 && at(files[cur].clues[st].p, 4)) inspect = true;
       else gKeys.act = true;
     }
