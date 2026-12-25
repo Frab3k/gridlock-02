@@ -9,14 +9,14 @@ try {
     $env:PATH = "$Bin;$oldPath"
     if (-not (Test-Path "$Bin\g++.exe")) { throw "UCRT64 g++ missing in $Bin" }
     $output = New-Item -ItemType Directory -Force build
-    $exe = Join-Path $output.FullName 'gridlock.exe'
+    $exe = Join-Path $output.FullName 'Urban_Explorer.exe'
     if (-not $PackageOnly) {
-        & "$Bin\g++.exe" -std=c++17 -O1 '-Wa,-mbig-obj' gridlock.cpp -o $exe -lSDL3 -lglew32 -lopengl32 -lcairo '-Wl,--stack,33554432'
+        & "$Bin\g++.exe" -std=c++17 -O1 '-Wa,-mbig-obj' Urban_Explorer.cpp -o $exe -lSDL3 -lglew32 -lopengl32 -lcairo '-Wl,--stack,33554432'
         if ($LASTEXITCODE) { throw 'Compilation failed' }
     }
     # Follow the PE import table, copying only the UCRT64 dependencies.
     $seen = @{}
-    function Copy-GridlockDependencies([string]$File) {
+    function Copy-UrbanExplorerDependencies([string]$File) {
         $imports = & "$Bin\objdump.exe" -p $File
         if ($LASTEXITCODE) { throw "Cannot inspect $File" }
         foreach ($line in $imports) {
@@ -25,13 +25,17 @@ try {
                 $source = Join-Path $Bin $dll
                 if (!$seen[$dll] -and (Test-Path -LiteralPath $source)) {
                     $seen[$dll] = $true
-                    Copy-Item -LiteralPath $source -Destination $output.FullName -Force
-                    Copy-GridlockDependencies $source
+                    $target = Join-Path $output.FullName $dll
+                    if (!(Test-Path -LiteralPath $target) -or
+                        (Get-FileHash -LiteralPath $target).Hash -ne (Get-FileHash -LiteralPath $source).Hash) {
+                        Copy-Item -LiteralPath $source -Destination $target -Force
+                    }
+                    Copy-UrbanExplorerDependencies $source
                 }
             }
         }
     }
-    Copy-GridlockDependencies $exe
+    Copy-UrbanExplorerDependencies $exe
     Write-Output "Ready: $exe ($($seen.Count) DLLs)"
 } finally {
     $env:PATH = $oldPath

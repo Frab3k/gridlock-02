@@ -42,7 +42,7 @@ struct Desktop {
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION,1);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK,SDL_GL_CONTEXT_PROFILE_CORE);
     SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER,1);
-    win=SDL_CreateWindow("Gridlock '02",w,h,SDL_WINDOW_OPENGL|SDL_WINDOW_RESIZABLE);
+    win=SDL_CreateWindow("Urban_Explorer",w,h,SDL_WINDOW_OPENGL|SDL_WINDOW_RESIZABLE);
     if (!win) return false;
     SDL_SetWindowMinimumSize(win,640,360);
     ctx=SDL_GL_CreateContext(win);
@@ -150,7 +150,7 @@ int main(int, char **) {
   Desktop app;
   if (!app.open()) {
     fprintf(stderr,"Startup failed: %s\n",SDL_GetError());
-    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR,"Gridlock '02",SDL_GetError(),app.win);
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR,"Urban_Explorer",SDL_GetError(),app.win);
     return 1;
   }
   app.run();
