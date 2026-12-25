@@ -594,14 +594,18 @@ struct Missions {
   }
   float watched=0;
   vec3 watchPoint() const { return act[1].p + vec3{0,1.1f,0}; }
-  void observe(const View &view,float dt) {
+  bool photographed=false;
+  bool framed(const View &view) const {
     if (cur!=STAKEOUT || st!=1 || !mcam.binoculars || notebook || !act[1].on || !player.ground || hero.mode!=PM_FOOT ||
-        len(hero.p-player.lastRoof)>5 || player.act==Player::A_LADDER) return;
+        len(hero.p-player.lastRoof)>5 || player.act==Player::A_LADDER) return false;
     vec3 delta=watchPoint()-view.eye;
     float d=len(delta);
-    if (d<1 || dot(norm(view.at-view.eye),delta/d)<cosf(.32f*view.fov) || W.ray(view.eye,delta/d,d)<d-.45f) return;
-    watched+=dt;
-    if (watched>=5) {
+    return d>=1 && dot(norm(view.at-view.eye),delta/d)>=cosf(.28f*view.fov) && W.ray(view.eye,delta/d,d)>=d-.45f;
+  }
+  void observe(const View &view,float dt) {
+    if (!framed(view)) return;
+    watched=std::min(5.f,watched+dt);
+    if (watched>=5 && photographed && !photos.shutter) {
       mcam.binoculars=false;
       next();
       say(C_DEX, files[STAKEOUT].clues[1].finding);
@@ -611,10 +615,19 @@ struct Missions {
   bool keys(const Input &in) {
     if (awake < 0) awake = 0;
     if (in.hit[K_NOTES]) {
-      if (story && !hero.dead && !hero.busted) notebook = !notebook;
+      if ((story || !photos.files.empty()) && !hero.dead && !hero.busted) {
+        notebook = !notebook;
+        photos.page=notebook && !story;
+      }
       else hint_("Follow the gold case marker on the map.", 3);
     }
     if (notebook) {
+      if (story && in.hit[K_HORN] && !photos.files.empty()) photos.page=!photos.page;
+      if (photos.page) {
+        int n=int(photos.files.size());
+        photos.selected=(photos.selected+n+int(in.hit[K_RIGHT])-int(in.hit[K_LEFT]))%n;
+        return true;
+      }
       if (st == 2) {
         int delta = int(in.hit[K_DOWN]) - int(in.hit[K_UP]);
         if (delta) { answer = (answer + delta + 3) % 3; rejected = false; }
@@ -692,6 +705,7 @@ struct Missions {
       cur = m;
       startArrival=player.roofArrivals;
       watched=0;
+      photographed=false;
       story = true;
       st = 0;
       t = total = 0;
@@ -1146,10 +1160,10 @@ void Missions::script(float) {
     if (st==0) {
       man.put(C_LOTT,file.clues[1].p,PI/2);
       next();
-      say(C_MINA,"Press B for binoculars. Use the wheel to zoom. Track the man across the street for five seconds.");
+      say(C_MINA,"Press B for binoculars. Use the wheel to zoom. Left-click to photograph him and watch for five seconds.");
     }
     if (man.there()) man.walk(file.clues[1].p+vec3{man.p.x>=file.clues[1].p.x ? -3.f : 3.f,0,0},1.15f);
-    goal(watchPoint(),mcam.binoculars ? "Keep the suspect centered for 5 seconds." : "B: binoculars. Look down across the street.",1,false);
+    goal(watchPoint(),mcam.binoculars ? (photographed ? "Keep the suspect centered for 5 seconds." : "LMB: photograph the suspect. Track him for 5 seconds.") : "B: binoculars. Look down across the street.",1,false);
     return;
   }
   if (file.bikeTest && st == 1 && !landed) {

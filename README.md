@@ -2,7 +2,7 @@
 
 Manhattan, October 2002. A photographer's negatives have disappeared. Follow a cab receipt, trace a courier, reconcile two clocks and identify the author of a forged demolition order. The rooftop surveillance assignment opens a five-case campaign.
 
-Select **Open Case** or **Continue**. The first unfinished rooftop assignment starts automatically. Follow the gold marker on 46th Street, press **E** and hold **W** to reach the roof. Look down at the opposite sidewalk and press **B** for binoculars. Use the mouse wheel to zoom between 2x and 10x. Aim with the mouse. Keep the man marked in gold near the center of the screen for five seconds in total. The timer stops if you look away, lose sight of him or leave the roof. Open **G** to review your observations and identify the suspect.
+Select **Open Case** or **Continue**. The first unfinished rooftop assignment starts automatically. Follow the gold marker on 46th Street, press **E** and hold **W** to reach the roof. Look down at the opposite sidewalk and press **B** for binoculars. Use the mouse wheel to zoom between 2x and 10x. Aim with the mouse and left-click to take a required evidence photograph. Press G then H to browse photos with A/D. After the case, G opens the album directly. Photos remain in the local profile across games. Keep the man marked in gold near the center of the screen for five seconds in total. The timer stops if you look away, lose sight of him or leave the roof. Open **G** to review your observations and identify the suspect.
 
 In the following investigations, follow the gold marker. On foot, press **E** to examine evidence. **G** opens the notebook. After both entries are collected, choose a deduction with **W/S** and confirm with **Enter**. A wrong answer lets you compare the evidence again. Follow the next contact on the map after each case.
 
@@ -12,7 +12,7 @@ This branch builds on the Urban_Explorer port of GRIDLOCK '02 from Bijan Bowenâ€
 
 ## Fire escapes
 
-Approach the bottom of a fire escape on foot and press **E**. Hold **W** to climb or **S** to descend. Release the key during the short stop on a balcony to walk around, or press **E** at a landing. Press **E** again at the landing to reattach. Hold **W** through the landings to step onto the roof. Return to the top of the ladder and use **E**, then **S**, to climb down. **Space** jumps away from the ladder and normal fall damage applies.
+Approach the bottom of a fire escape on foot and press **E**. Hold **W** to climb or **S** to descend. Release the key to pause safely. Press **E** at a landing to walk around. Press **E** again at the landing to reattach. Hold **W** through the landings to step onto the roof. Return to the top of the ladder and use **E**, then **S**, to climb down. **Space** jumps away from the ladder and normal fall damage applies.
 
 ## Manhattan world files
 
@@ -36,7 +36,7 @@ The world files are source modules. Player starting positions, pickups, map rend
 
 ## Run it on Windows x64
 
-Open `build\binoculars\Urban_Explorer.exe` after building. Keep the DLLs in the same folder.
+Open `build\evidence\Urban_Explorer.exe` after building. Keep the DLLs in the same folder.
 The graphics driver must support OpenGL 4.1 core. Press **F11** for full screen.
 Progress is saved in `%APPDATA%\Urban_Explorer Detective\save.txt`.
 
@@ -52,7 +52,7 @@ From PowerShell in this directory, run
 
 ```powershell
 .\build-windows.ps1 -Bin C:\msys64\ucrt64\bin
-.\build\binoculars\Urban_Explorer.exe
+.\build\evidence\Urban_Explorer.exe
 ```
 
 Omit `-Bin` for the local toolchain in `%LOCALAPPDATA%\GridlockBuild\ucrt64\bin`.
@@ -66,11 +66,11 @@ After the Windows build, run these commands from PowerShell with the same UCRT64
 
 ```powershell
 $compiler = "$env:LOCALAPPDATA\GridlockBuild\ucrt64\bin\g++.exe"
-& $compiler -std=c++17 -O0 '-Wa,-mbig-obj' test-cases.cpp -o build\binoculars\test-cases.exe -lSDL3 -lglew32 -lopengl32 -lcairo '-Wl,--stack,33554432'
-.\build\binoculars\test-cases.exe
+& $compiler -std=c++17 -O0 '-Wa,-mbig-obj' test-cases.cpp -o build\evidence\test-cases.exe -lSDL3 -lglew32 -lopengl32 -lcairo '-Wl,--stack,33554432'
+.\build\evidence\test-cases.exe
 ```
 
-The test initializes the game in a hidden OpenGL window, checks fire escape traversal, zoom limits, surveillance and steering, moves the player to each clue, simulates airborne and landing states and checks both rejected and accepted answers. It leaves player saves untouched.
+The test initializes the game in a hidden OpenGL window, checks fire escape traversal, zoom limits, photo capture, album reload, surveillance and steering, moves the player to each clue, simulates airborne and landing states and checks both rejected and accepted answers. It leaves player saves untouched.
 
 ## Run it on macOS
 

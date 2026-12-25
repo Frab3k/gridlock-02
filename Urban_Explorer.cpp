@@ -38,6 +38,7 @@
 #include <windows.h>
 #include <io.h>
 #include <filesystem>
+#include <fstream>
 #include <GL/glew.h>
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
@@ -53,6 +54,8 @@ static bool replaceFile(const std::string &from, const std::string &to) {
 #error "This build targets macOS (Cocoa + OpenGL + Core Audio through the system frameworks)."
 #endif
 
+#include <filesystem>
+#include <fstream>
 #define GL_SILENCE_DEPRECATION
 #include <AudioToolbox/AudioToolbox.h>
 #include <CoreFoundation/CoreFoundation.h>
@@ -1444,7 +1447,7 @@ static Prog makeProg(const char *name, const char *vs, const char *fs, const std
   static const std::pair<const char *, int> un[] = {{"uNoise", TU_NOISE}, {"uAtlas", TU_ATLAS}, {"uRefl", TU_REFL}, {"uShadow", TU_SHADOW}, {"uWear", TU_WEAR},
                                                     {"uLDat", TU_LDAT},   {"uLIdx", TU_LIDX},   {"uWave", TU_WAVE}, {"uWords", TU_WORDS},   {"uDef", TU_DEF},
                                                     {"uLeaf", TU_LEAF},   {"uMeter", TU_METER}, {"uTex", TU_A},     {"uZ", TU_B},           {"uDepth", TU_C},
-                                                    {"uBloom", TU_D},     {"uSsr", TU_D},       {"uAO", TU_E},      {"uRoof", TU_E},        {"uFont", TU_A}};
+                                                    {"uBloom", TU_D},     {"uSsr", TU_D},       {"uAO", TU_E},      {"uRoof", TU_E},        {"uPhoto", TU_B}, {"uFont", TU_A}};
   for (auto &q : un) {
     GLint l = glGetUniformLocation(p.id, q.first);
     if (l >= 0) glUniform1i(l, q.second);
@@ -41746,6 +41749,18 @@ struct Places {
   static vec3 game_at() { return hero.p + vec3{0, .8f, 0}; }
 };
 static Places places;
+struct EvidencePhotos {
+  static constexpr int width=512, height=288;
+  std::string folder;
+  std::vector<std::filesystem::path> files;
+  int selected=-1, loaded=-1;
+  GLuint texture=0;
+  bool page=false, shutter=false;
+  void open(const std::string &dir);
+  bool capture(GLuint fb,int w,int h);
+  void bind();
+};
+static EvidencePhotos photos;
 #include "worlds/manhattan/missions.inc"
 // ============================================================================
 //  19. INK
@@ -41811,7 +41826,7 @@ out vec2 vU; flat out vec4 vK; flat out vec2 vM; out vec4 vC; flat out vec4 vD; 
 // vK.x says what: 0 plain with alpha from vU.x, 1 glyph, 2 rounded box, 3 arc, 4 stripes, 5 checks, 6 brush stroke, 7 spray, 8 binocular mask. Lengths are in canvas units, uPx
 // is the size of a pixel.
 static const char *FS_INK = R"GLSL(
-in vec2 vU; flat in vec4 vK; flat in vec2 vM; in vec4 vC; flat in vec4 vD; out vec4 o; uniform sampler2D uFont,uNoise; uniform float uPx;
+in vec2 vU; flat in vec4 vK; flat in vec2 vM; in vec4 vC; flat in vec4 vD; out vec4 o; uniform sampler2D uFont,uNoise,uPhoto; uniform float uPx;
 float cov(float d){ return clamp(d/uPx+.5,0.,1.); }
 float box(vec2 p,vec2 h,float r){ vec2 q=abs(p)-h+r; return r-length(max(q,0.))-min(max(q.x,q.y),0.); }
 void main(){
@@ -41821,6 +41836,7 @@ void main(){
   else if(k==2){ float d=box(vU,vK.yz,vK.w); if(vM.y>0.) a=smoothstep(-vM.y,vM.y,d); else { a=cov(d); if(vM.x>0.) c=mix(vec4(vD.rgb,vD.a*vC.a),vC,cov(d-vM.x)); } }
   else if(k==3){ float r=length(vU),d=vK.z-abs(r-vK.y),s=vM.y-vM.x; if(s<6.28){ float q=mod(atan(vU.y,vU.x)-vM.x,6.2831853),e=q<s?min(q,s-q):-min(q-s,6.2831853-q); d=min(d,e*r); } a=cov(d); }
   else if(k<6){ a=cov(box(vU,vK.yz,vK.w)); float z=abs(vM.x),m; if(k==4){ m=cov((abs(fract((vU.x+vU.y)/z+vM.y)-.5)-.25)*z*.7); } else { vec2 q=(abs(fract((vU+vK.yz)/z*.5)-.5)-.25)*z*2.; vec2 s=vec2(cov(q.x),cov(q.y)); m=s.x*s.y+(1.-s.x)*(1.-s.y); } c=mix(vec4(vD.rgb,vD.a*vC.a),vC,m); }
+  else if(k==9) c.rgb=texture(uPhoto,.5+.5*vU/vK.yz).rgb;
   else if(k==8){
     float d=length(vec2(abs(vU.x)-vK.z,vU.y))/vK.y;
     a=.24*smoothstep(.72,1.,d)+.76*smoothstep(.988,1.,d);
@@ -42372,6 +42388,7 @@ struct Ink {
     prog.v2("uScr", W, H);
     prog.f("uPx", px);
     Renderer::tex(TU_A, GL_TEXTURE_2D, tex);
+    if (missions.notebook && photos.page && photos.selected>=0) photos.bind();
     glBindVertexArray(vao);
     glBindBuffer(GL_ARRAY_BUFFER, vbo);
     glBufferData(GL_ARRAY_BUFFER, vb.size() * sizeof(V), vb.data(), GL_STREAM_DRAW);
@@ -44050,12 +44067,20 @@ struct Hud {
         for (int side : {-1,1}) ink.box(px+side*15-1,py-16,2,32,1,C(Ink::CAB));
       }
       ink.plate(X-140,66,280,48,.85f,6);
-      ink.text(FN_TAPE,16,X,81,C(Ink::PAPER),"SURVEILLANCE",0);
+      ink.text(FN_TAPE,16,X,81,C(Ink::PAPER),missions.photographed ? "PHOTO FILED" : mcam.binoculars ? "LMB   TAKE PHOTO" : "SURVEILLANCE",0);
       ink.box(X-125,97,250,6,2,C(0x444957));
       ink.box(X-125,97,250*sat(missions.watched/5.f),6,2,C(Ink::CAB));
     }
     sheet(g, helpA);
-    if (missions.notebook && missions.story) {
+    if (missions.notebook && photos.page && photos.selected>=0) {
+      float hw=std::min({360.f,X-42,(H-140)*8/9}), hh=hw*9/16;
+      ink.box(0,0,ink.W,H,0,C(0x080c16,.78f));
+      ink.box(X-hw-15,H/2-hh-52,2*hw+30,2*hh+104,8,C(0x141d2a));
+      ink.text(FN_TAPE,18,X,H/2-hh-26,C(Ink::CAB),fmt("CASE 01   /   PHOTO EVIDENCE     %d / %d",photos.selected+1,int(photos.files.size())),0);
+      ink.box(X-hw-3,H/2-hh-3,2*hw+6,2*hh+6,0,C(Ink::PAPER));
+      ink.local(9,X,H/2,hw,hh,0,hw,hh,0,0,0,C(0xffffff),C(0xffffff),{});
+      ink.text(FN_TAPE,16,X,H/2+hh+26,C(Ink::PAPER),missions.story ? "A / D   BROWSE      H   NOTES      G   CLOSE" : "A / D   BROWSE      G   CLOSE",0);
+    } else if (missions.notebook && missions.story) {
       const auto &file = files[missions.cur];
       float w = std::min(670.f, ink.W - 42), x = X - w/2, y = H/2 - 215;
       ink.box(0,0,ink.W,H,0,C(0x080c16,.65f));
@@ -44065,6 +44090,7 @@ struct Hud {
         ink.fit((Face)font,z,x+29,y+dy,C(color),text,w-58);
       };
       line(FN_TAPE,17,28,Ink::CAB,fmt("CASE  %02d   /   FIELD NOTES",missions.cur==STAKEOUT ? 1 : missions.cur+2));
+      if (!photos.files.empty()) ink.text(FN_TAPE,16,x+w-100,y+28,C(0x68dec6),fmt("H   PHOTOS (%d)",int(photos.files.size())),0);
       line(FN_STEN,34,64,Ink::PAPER,DEF[missions.cur].name);
       ink.checkRow(x+28,y+89,w-56,4,.65f);
       for (int i=0;i<2;++i) {
@@ -45359,6 +45385,7 @@ struct Saves {
   void open(const std::string &d) {
     off = false;
     dir = d;
+    photos.open(dir);
     held = SaveData();
     const std::string f = dir + "/save.txt", aside = dir + "/save.bad.txt";
 #ifdef _WIN32
@@ -45508,6 +45535,59 @@ struct Saves {
   }
 };
 static Saves saves;
+
+// A portable pixmap per exposure. Keep only the selected photograph on the GPU.
+static const std::string ppmHeader="P6\n512 288\n255\n";
+void EvidencePhotos::open(const std::string &dir) {
+  files.clear();
+  page=shutter=false;
+  loaded=selected=-1;
+  folder=dir.empty() ? "" : dir+"/evidence";
+  if (folder.empty()) return;
+  std::error_code ec;
+  for (std::filesystem::directory_iterator it(std::filesystem::u8path(folder),ec),end; !ec && it!=end; it.increment(ec)) {
+    const auto &p=it->path();
+    if (p.extension()==".ppm" && p.filename().u8string().find("stakeout-")==0 &&
+        it->file_size(ec)==ppmHeader.size()+3*width*height) files.push_back(p);
+  }
+  std::sort(files.begin(),files.end());
+  selected=int(files.size())-1;
+}
+bool EvidencePhotos::capture(GLuint fb,int w,int h) {
+  if (folder.empty() || w<16 || h<9) return false;
+  int scale=std::min(w/16,h/9), sw=16*scale, sh=9*scale;
+  std::vector<unsigned char> pixels(sw*sh*4);
+  glBindFramebuffer(GL_READ_FRAMEBUFFER,fb);
+  glReadPixels((w-sw)/2,(h-sh)/2,sw,sh,GL_RGBA,GL_UNSIGNED_BYTE,pixels.data());
+  if (glGetError()!=GL_NO_ERROR) return false;
+  std::string data=ppmHeader;
+  data.reserve(data.size()+width*height*3);
+  for (int y=0;y<height;y++) {
+    int row=sh-1-(2*y+1)*sh/(2*height);
+    for (int x=0;x<width;x++) {
+      int col=(2*x+1)*sw/(2*width);
+      data.append(reinterpret_cast<const char*>(&pixels[(row*sw+col)*4]),3);
+    }
+  }
+  auto stamp=std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+  auto name="stakeout-"+std::to_string(stamp)+".ppm";
+  if (!Saves::write(folder,name.c_str(),data)) return false;
+  files.push_back(std::filesystem::u8path(folder+"/"+name));
+  selected=int(files.size())-1;
+  return true;
+}
+void EvidencePhotos::bind() {
+  if (!texture) glGenTextures(1,&texture);
+  Renderer::tex(TU_B,GL_TEXTURE_2D,texture);
+  if (selected==loaded) return;
+  std::ifstream f(files[selected],std::ios::binary);
+  std::string header(ppmHeader.size(),0),rgb(width*height*3,0);
+  if (f.read(header.data(),header.size()) && header==ppmHeader) f.read(rgb.data(),rgb.size());
+  glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR);
+  glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
+  glTexImage2D(GL_TEXTURE_2D,0,GL_RGB8,width,height,0,GL_RGB,GL_UNSIGNED_BYTE,rgb.data());
+  loaded=selected;
+}
 // ============================================================================
 //  23. FRONT END
 //      The title over a flight through the city, the pause menu with its
@@ -46712,6 +46792,7 @@ struct Game {
     }
     if (mcam.binoculars && (in.hit[K_CAM] || in.hit[K_NOTES] || in.hit[K_ENTER] ||
         in.hit[K_ACT] || in.hit[K_OLLIE] || in.hit[K_REPLAY] || in.hit[K_HELP])) mcam.binoculars=false;
+    if (mode==PLAY && mcam.binoculars && pressed(K_FIRE)) photos.shutter=true;
     if (pressed(K_HELP)) hud.help = !hud.help;
     pressed(K_FULL);
     bool cam_ = pressed(K_CAM), pause = pressed(K_PAUSE), rep = pressed(K_REPLAY);
@@ -46840,6 +46921,15 @@ struct Game {
     R.dyn.upload(m, true);
     fx.emitQuads(v);
     R.render(v, s.pos + vec3{0, .8f, 0}, fb, pw, ph);
+    if (photos.shutter) {
+      photos.shutter=false;
+      if (mode==PLAY && missions.framed(v)) {
+        if (photos.capture(fb,pw,ph)) {
+          missions.photographed=true;
+          gDash.say("PHOTO FILED","G: notebook   H: photos",0x66eac5,2);
+        } else gDash.say("PHOTO FAILED","Check the save folder",0xff9375,2);
+      } else gDash.say("NO EVIDENCE","Center the marked suspect from the rooftop",0xff9375,2);
+    }
     front.paint(mode == PLAY, mode == REPLAY, s, v, dt, fb, pw, ph);
   }
 };

@@ -250,10 +250,10 @@ struct FireEscape {
   float width, rise;
   int floors;
   vec3 landing(int level) const {
-    if (!level) return first + out * .68f;
+    if (!level) return first + out * 1.65f;
     if (level > floors)
       return first + along * (width * .5f - .08f) - out * 1.75f + vec3{0, floors * rise - .55f, 0};
-    float x = level % 2 ? 0 : width - 1.15f;
+    float x = level == 1 ? 0 : width - 1.f;
     return first + along * x + vec3{0, (level - 1) * rise, 0};
   }
 };
@@ -3552,15 +3552,40 @@ struct Kit {
     for (int i=0; i<floors; ++i) {
       auto c = xform(m.X,{x+w*.5f,y+i*rise,depth*.5f});
       solid(SOL_BOX,c,{w*.5f,0,depth*.5f},yaw,c.y-.09f,c.y,c.y,SF_METAL);
-      solid(SOL_BOX,c+out*(depth*.5f),{w*.5f,0,.03f},yaw,c.y,c.y+.92f,c.y+.92f,SF_METAL,true);
+      // Side pads connect the continuous inner walkway to the outer stair flight.
+      float h=y+i*rise;
+      m.st=S(0x1d2322,M_METAL,.6f,0,.15f);
+      solid(SOL_BOX,c+out*(depth*.5f),{w*.5f-.92f,0,.03f},yaw,c.y,c.y+.92f,c.y+.92f,SF_METAL,true);
+      for (float dx : {.46f,w-.46f}) {
+        m.bbox({x+dx-.46f,h-.08f,depth},{x+dx+.46f,h,1.9f});
+        vec3 pad=xform(m.X,{x+dx,h,(depth+1.9f)*.5f});
+        solid(SOL_BOX,pad,{.46f,0,(1.9f-depth)*.5f},yaw,c.y-.08f,c.y,c.y,SF_METAL);
+        if (i || dx>.5f) {
+          m.box({x+dx,h+.9f,1.9f},{.46f,.022f,.022f});
+          solid(SOL_BOX,xform(m.X,{x+dx,h,1.9f}),{.46f,0,.03f},yaw,c.y,c.y+.92f,c.y+.92f,SF_METAL,true);
+        }
+        float edge=dx>.5f ? w : 0;
+        solid(SOL_BOX,xform(m.X,{x+edge,h,.95f}),{.03f,0,.95f},yaw,c.y,c.y+.92f,c.y+.92f,SF_METAL,true);
+        m.box({x+edge,h+.9f,(depth+1.9f)*.5f},{.02f,.02f,(1.9f-depth)*.5f});
+        m.box({x+dx+(dx>.5f ? .44f : -.44f),h+.45f,1.9f},{.02f,.45f,.02f});
+      }
+      if (i+1<floors) {
+        vec3 a{x+.92f,h,1.48f},b{x+w-.92f,h+rise,1.48f};
+        for (float z : {1.1f,1.86f}) {
+          m.cyl({a.x,h,z},{b.x,h+rise,z},.035f,.035f,4,false);
+          m.cyl({a.x,h+.9f,z},{b.x,h+rise+.9f,z},.023f,.023f,4,false);
+        }
+        for (int step=0;step<16;step++) {
+          vec3 q=lerp(a,b,(step+.5f)/16);
+          m.box(q,{(w-1.84f)/32,.018f,.38f});
+        }
+      }
     }
-    // Extend the hanging ladder down the facade without changing the existing rungs.
-    m.st = S(0x1d2322,M_METAL,.6f,0,.15f);
-    float bottom = .65f - (first.y-y);
+    float bottom=.65f-(first.y-y);
     for (float dx : {.3f,.7f})
-      m.cyl({x+dx,bottom,depth-.1f},{x+dx,y-1.7f,depth-.1f},.02f,.02f,5,false);
-    for (float h=y-1.94f; h>bottom; h-=.34f)
-      m.cyl({x+.3f,h,depth-.1f},{x+.7f,h,depth-.1f},.013f,.013f,4,false);
+      m.cyl({x+dx,bottom,1.92f},{x+dx,y+.9f,1.92f},.02f,.02f,5,false);
+    for (float h=y;h>bottom;h-=.34f)
+      m.cyl({x+.3f,h,1.92f},{x+.7f,h,1.92f},.013f,.013f,4,false);
   }
   void fireEscape(MB &m, float x, float w, float base, int floors, float fh, int seed = 1) {
     Rng r(seed);
@@ -3577,25 +3602,14 @@ struct Kit {
         m.cyl({s + .025f, y - .05f, D}, {s + .025f, y - .8f, .02f}, .018f, .018f, 5, false);
       }
       for (float h : {.45f, .9f}) {
-        m.bbox({x, y + h, D}, {x + w, y + h + .03f, D + .03f}, 3);
+        m.bbox({x+.92f, y + h, D}, {x + w-.92f, y + h + .03f, D + .03f}, 3);
         for (float s : {x, x + w - .03f}) m.bbox({s, y + h, 0}, {s + .03f, y + h + .03f, D}, 48);
       }
       int n = (int)(w / .19f);
-      for (int i = 0; i <= n; i++) m.bbox({x + w * i / n - .009f, y, D + .005f}, {x + w * i / n + .009f, y + .9f, D + .023f}, side);
+      for (int i = 0; i <= n; i++) if (w*i/n>=.92f && w*i/n<=w-.92f) m.bbox({x + w * i / n - .009f, y, D + .005f}, {x + w * i / n + .009f, y + .9f, D + .023f}, side);
       for (int i = 1; i < 6; i++)
         for (float s : {x, x + w - .02f}) m.bbox({s, y, D * i / 6}, {s + .016f, y + .9f, D * i / 6 + .016f}, side);
-      if (f + 1 < floors) {
-        bool fl = f & 1;
-        vec3 a{fl ? x + w - .35f : x + .35f, y, .72f}, b{fl ? x + .8f : x + w - .8f, y + fh, .72f};
-        for (float s : {-.22f, .22f}) {
-          m.cyl(a + vec3{0, 0, s}, b + vec3{0, 0, s}, .025f, .025f, 5, false);
-          m.cyl(a + vec3{0, .8f, s}, b + vec3{0, .8f, s}, .014f, .014f, 5, false);
-        }
-        for (int i = 1; i < 12; i++) {
-          vec3 q = lerp(a, b, i / 12.f);
-          m.box(q, {.07f, .012f, .22f});
-        }
-      } else {
+      if (f+1==floors) {
         for (float s : {.3f, .6f}) m.cyl({x + w * .5f + s, y, .1f}, {x + w * .5f + s, y + fh + .6f, .1f}, .018f, .018f, 5, false);
         for (int i = 0; i < 12; i++) m.cyl({x + w * .5f + .3f, y + i * .33f, .1f}, {x + w * .5f + .6f, y + i * .33f, .1f}, .012f, .012f, 4, false);
       }
@@ -3624,8 +3638,6 @@ struct Kit {
     }
     float y = base + .55f;
     escapeAccess(m,x,w,y,floors,fh,D);
-    for (float s : {.3f, .7f}) m.cyl({x + s, y - 1.7f, D - .1f}, {x + s, y + .9f, D - .1f}, .02f, .02f, 5, false);
-    for (int i = 0; i < 8; i++) m.cyl({x + .3f, y - 1.6f + i * .33f, D - .1f}, {x + .7f, y - 1.6f + i * .33f, D - .1f}, .013f, .013f, 4, false);
   }
   static void dish(MB &m, vec3 p, float r, float a) {
     m.st = S(0x8c9296, M_METAL, .5f);
@@ -7061,7 +7073,7 @@ struct Kit {
       iron();
       vec4 e = tRail;
       e.z = lerp(e.x, e.z, .42f);
-      m.quadUV({x, y, D}, {x + w, y, D}, {x + w, y + .95f, D}, {x, y + .95f, D}, tRail);
+      m.quadUV({x+.92f,y,D},{x+w-.92f,y,D},{x+w-.92f,y+.95f,D},{x+.92f,y+.95f,D},tRail);
       m.quadUV({x, y, 0}, {x, y, D}, {x, y + .95f, D}, {x, y + .95f, 0}, e);
       m.quadUV({x + w, y, D}, {x + w, y, 0}, {x + w, y + .95f, 0}, {x + w, y + .95f, D}, e);
       m.st = S(0x1d2322, M_METAL, .6f, 0, .15f);
@@ -7070,13 +7082,7 @@ struct Kit {
         m.cyl({s, y - .05f, D}, {s, y - .85f, .02f}, .018f, .018f, 4, false);
         m.bbox({s - .02f, y - .08f, 0}, {s + .02f, y - .01f, D}, 48);
       }
-      if (f + 1 < floors) {
-        bool fl = f & 1;
-        vec3 a{fl ? x + w - .3f : x + .3f, y, .55f}, b{fl ? x + .7f : x + w - .7f, y + F, .55f};
-        for (float s : {-.24f, .24f}) m.cyl(a + vec3{0, 0, s}, b + vec3{0, 0, s}, .028f, .028f, 4, false);
-        vec3 k{0, 0, .22f};
-        grate(a - k, a + k, b + k, b - k, 1.0f);
-      } else {
+      if (f+1==floors) {
         for (float s : {.25f, .6f}) m.cyl({x + w * .5f + s, y, .1f}, {x + w * .5f + s, y + F + .8f, .1f}, .018f, .018f, 4, false);
         for (int i = 1; i < 11; i++) m.cyl({x + w * .5f + .25f, y + i * .37f, .1f}, {x + w * .5f + .6f, y + i * .37f, .1f}, .012f, .012f, 3, false);
       }
@@ -7091,8 +7097,6 @@ struct Kit {
     m.st = S(0x1d2322, M_METAL, .6f, 0, .15f);
     float y = base + .62f;
     escapeAccess(m,x,w,y,floors,F,D);
-    for (float s : {.3f, .7f}) m.cyl({x + s, y - 1.7f, D - .1f}, {x + s, y + .9f, D - .1f}, .02f, .02f, 4, false);
-    for (int i = 0; i < 7; i++) m.cyl({x + .3f, y - 1.6f + i * .36f, D - .1f}, {x + .7f, y - 1.6f + i * .36f, D - .1f}, .013f, .013f, 3, false);
   }
   void waterTankFar(vec3 p, float s) {
     MB m = mb();

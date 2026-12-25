@@ -12,13 +12,13 @@
   }
   bool grabEscape(bool grab) {
     if (hero.mode != PM_FOOT || act != A_MOVE || !ground || hero.dead || hero.busted) return false;
-    float best = 1.65f;
+    float best = 1.55f;
     int here = -1;
     for (auto &t : W.tile) {
       if (t->state != Tile::LIVE || t->dist(hero.p) > 8) continue;
       for (const auto &e : t->escapes) {
         vec3 rel = hero.p - e.first;
-        if (fabsf(dot(rel,e.out)) > 3 || fabsf(dot(rel,e.along)) > e.width+2) continue;
+        if (fabsf(dot(rel,e.out)) > 3.5f || fabsf(dot(rel,e.along)) > e.width+2) continue;
         vec3 base = e.landing(0), top = e.landing(e.floors+1);
         float groundY = W.ground(base.x,base.z,e.first.y-1.6f).y;
         float roof = W.ground(top.x,top.z,top.y+2.f).y;
@@ -66,7 +66,7 @@
       return;
     }
     int dir=int(in.down[K_UP])-int(in.down[K_DOWN]);
-    if (atDeck && (in.hit[K_ACT] || (pauseAtDeck>0 && !dir))) {
+    if (atDeck && in.hit[K_ACT]) {
       toFoot(stopAt(deck),hero.yaw);
       return;
     }
@@ -80,21 +80,43 @@
       gDash.hint("No safe roof landing. [E] Step off",.25f);
       return;
     }
-    float speed=(lo==0 || lo==escape.floors) ? 2.15f : 2.9f;
-    level=clampf(level+dir*dt*speed/std::max(1.f,len(b-a)),float(lo),float(lo+1));
-    float u=level-lo;
-    vec3 p=lerp(a,b,u);
-    vertical=lo==0 || lo==escape.floors;
+    // Parameterize by distance so reversing direction retraces the same route.
+    vec3 path[7]={a};
+    int count=1;
     if (!lo) {
-      p=lerp(a,b,smooth(.80f,1,u));
-      p.y=lerp(a.y,b.y+1.f,u)-smooth(.90f,1,u);
+      path[count++]={a.x,b.y+.08f,a.z};
     } else if (lo==escape.floors) {
       vec3 ladder=escape.first+escape.along*(escape.width*.5f-.08f);
-      p=lerp(lerp(a,ladder,smooth(0,.27f,u)),b,smooth(.70f,1,u));
-      p.y=lerp(a.y,b.y+1.05f,smooth(.22f,.82f,u))-1.05f*smooth(.90f,1,u);
-      vertical=u>.22f;
+      ladder.y=a.y;
+      float clearance=std::max(b.y+1.35f,a.y+escape.rise+.15f);
+      path[count++]=ladder;
+      path[count++]={ladder.x,clearance,ladder.z};
+      path[count++]={b.x,clearance,b.z};
+    } else {
+      vec3 left=escape.first+vec3{0,(lo-1)*escape.rise,0};
+      vec3 start=left+escape.out*.88f,end=b+escape.out*.88f;
+      if (lo>1) path[count++]=left;
+      path[count++]=start;
+      path[count++]=start+escape.along*.42f;
+      path[count++]=end-escape.along*.42f;
+      path[count++]=end;
     }
-    hero.yaw=Life::toYaw(vertical ? -escape.out : norm(flat(b-a)));
+    path[count++]=b;
+    float total=0;
+    for (int i=1;i<count;i++) total+=len(path[i]-path[i-1]);
+    float speed=(lo==0 || lo==escape.floors) ? 2.45f : 3.25f;
+    level=clampf(level+dir*dt*speed/total,float(lo),float(lo+1));
+    float remaining=(level-lo)*total;
+    int leg=1;
+    while (leg<count-1 && remaining>len(path[leg]-path[leg-1])) {
+      remaining-=len(path[leg]-path[leg-1]);
+      ++leg;
+    }
+    vec3 travel=path[leg]-path[leg-1];
+    vec3 p=path[leg-1]+travel*sat(remaining/std::max(.001f,len(travel)));
+    vertical=len(flat(travel))<.01f;
+    vec3 face=vertical ? -escape.out : norm(flat(travel))*float(dir);
+    hero.yaw=lerpAng(hero.yaw,Life::toYaw(face),1-expf(-14*dt));
     hero.v=(p-hero.p)/dt;
     hero.p=p;
     phase+=len(hero.v)*dt*6;
@@ -106,6 +128,6 @@
       vertical=false;
       if (level==top) { ++roofArrivals; lastRoof=hero.p; }
       if (level==0 || level==top) toFoot(hero.p,hero.yaw);
-      else pauseAtDeck=.42f;
+      else pauseAtDeck=.14f;
     }
   }
