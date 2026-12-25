@@ -16,11 +16,11 @@
 //  CONTROLS (always listed at the bottom of the screen; TAB shows all of them)
 //    W A S D / arrows  walk, drive, ride, steer      MOUSE ... look around
 //    F ............... get in, steal it, get out     G ....... investigation notebook
-//    SPACE ........... jump, handbrake, bunny hop   SHIFT ... sprint, manual, wheelie
+//    SPACE ........... jump, handbrake, bunny hop   CTRL ... sprint    SHIFT ... sneak, manual, wheelie
 //    J K L U I O N M . tricks on Urban 24 and motorcycle
 //    J or left click . punch, swing, fire            Q or right click ... aim
 //    1 2 3 4 ......... fists, bat, pistol, SMG       X ....... crouch
-//    E ............... talk, buy, answer the phone, grab a bumper on the board
+//    E ............... inspect evidence, use a ladder, talk, buy, answer the phone
 //    Z ............... cinematic replay of the last trick, stunt or crash
 //    H horn, siren     B radio, music     V look back     C camera     R back on the wheels
 //    M city map        P or ESC pause     CMD F full screen
@@ -395,10 +395,11 @@ enum Key {
   K_4,
   K_5,
   K_OK,
+  K_SPRINT,
   K_FIRE,
   K_AIM,
   K_COUNT
-};  // F G H E Q X V T 1-5 RETURN, left mouse (or ctrl), right mouse
+};  // F G H E Q X V T 1-5 RETURN, left mouse, right mouse
 struct Input {
   bool down[K_COUNT] = {}, hit[K_COUNT] = {}, rel[K_COUNT] = {};
   bool any = false;
@@ -31271,8 +31272,6 @@ struct Player {
   vec3 aimDir{1, 0, 0}, aimAt, camEye;
   bool aiming = false, lookBack = false;
   GpuMesh gun[WP_N];
-  float turn = 0,
-        mouseT = 0;  // aimAt: the point being aimed at; camEye: written by the camera; turn: aiming with the keys alone, left and right turn the camera
 
   static float axis(const Input &in, Key a, Key b) { return (in.down[a] ? 1.f : 0) - (in.down[b] ? 1.f : 0); }
   vec3 base() const { return hero.p + vec3{0, visY, 0}; }
@@ -31809,6 +31808,20 @@ struct Player {
   void steerBody(vec3 want, float top, float dt, bool strafe) {
     float w = len(want), y0 = hero.yaw, s0 = len(hv);
     vec3 to;
+    if (hero.mode == PM_FOOT && !strafe) {
+      // Keep WASD independent of body rotation. The response is measured in seconds.
+      vec3 target = want * top;
+      float rate = ground ? (w>.1f ? 16.f : 22.f) : (w>.1f ? 5.f : .75f);
+      hv = damp(hv,target,rate,dt);
+      if (sneaking) {
+        vec3 probe=hero.p+hv*dt;
+        if (floorAt(probe,hero.p.y+.35f)<hero.p.y-.65f) hv={};
+      }
+      hero.yaw = lerpAng(hero.yaw,atan2f(hero.look.z,hero.look.x),1-expf(-20*dt));
+      lean = damp(lean,0,10,dt);
+      acc = damp(acc,clampf((len(hv)-s0)/dt/25,-1,1),10,dt);
+      return;
+    }
     if (strafe) {
       to = want * top;
       float ay = atan2f(aimDir.z, aimDir.x);
@@ -31861,15 +31874,9 @@ struct Player {
     vec3 w = wish(in);
     arms(in, dt);
     if (hero.mode != PM_FOOT) return;
-    mouseT = in.mx != 0 || in.my != 0 ? 3 : mouseT - dt;
-    turn = aiming && in.down[K_Q] && lockNpc < 0 && lockCar < 0 && mouseT < 0 ? axis(in, K_RIGHT, K_LEFT) : 0;
-    if (turn != 0) {
-      vec3 c = norm(flat(hero.look));
-      w = c * dot(w, c);
-    }
     float wl = len(w);
-    sneaking = in.down[K_X] && ground;
-    bool sprint = in.down[K_MANUAL] && wl > .1f && !aiming && windedT <= 0;
+    sneaking = (in.down[K_X] || in.down[K_MANUAL]) && ground;
+    bool sprint = in.down[K_SPRINT] && !sneaking && in.down[K_UP] && wl > .1f && !aiming && windedT <= 0;
     if (sprint) {
       hero.stamina -= dt / 14;
       if (hero.stamina <= 0) {
@@ -33199,7 +33206,7 @@ struct Player {
     m.lean = lean;
     m.acc = acc;
     m.crouch = std::max(sneaking ? .8f : 0, dip);
-    if (aiming && m.speed > .1f) m.dir = wrapPi(atan2f(hv.z, hv.x) - hero.yaw);
+    if (m.speed > .1f) m.dir = wrapPi(atan2f(hv.z, hv.x) - hero.yaw);
     if (act == A_LADDER) {
       if (!vertical) {
         m.speed = std::min(len(hero.v),2.6f);
@@ -37520,11 +37527,18 @@ struct ModeCam {
   bool through = false;
   int mode = 0, was = -1;  // mode: C key, 0 normal 1 far 2 close. lift: looking down on him when his back is to a wall. climb: looking over the car behind his.
                            // dodge: a step sideways when something slim hides him. over: seconds since it all ended
-  void look(float mx, float my) {
+  float eyeHeight=1.61f, pendingX=0, pendingY=0;
+  void look(float mx, float my, float dt) {
+    if (hero.mode==PM_FOOT) {
+      float a=1-expf(-65*dt);
+      pendingX+=mx; pendingY+=my;
+      mx=pendingX*a; my=pendingY*a;
+      pendingX-=mx; pendingY-=my;
+    } else pendingX=pendingY=0;
     if (mx == 0 && my == 0) return;
     float k = player.aimW > .5f ? .6f : 1;
     yaw = wrapPi(yaw + mx * .0032f * k);
-    pitch = clampf(pitch + my * .0028f * k, player.aimW > .5f ? -1.15f : std::min(-.75f, pitch), 1.25f);
+    pitch = clampf(pitch + my * .0028f * k, hero.mode==PM_FOOT ? -1.5f : -.95f, hero.mode==PM_FOOT ? 1.5f : 1.25f);
     freeT = 1.6f;
   }
   // How far the camera may stand from o towards d: feelers to the four sides keep the near plane out of walls, and samples along the way out of quays.
@@ -37659,14 +37673,13 @@ struct ModeCam {
         D = player.gunOut() ? 1.9f : 2.9f;
         wantSide = .52f;
         wantFov = player.gunOut() ? .88f : 1.0f;
-        yaw = wrapPi(yaw + player.turn * 2.0f * dt);
         if (player.lockNpc >= 0 || player.lockCar >= 0) {
           vec3 d = player.aimAt - piv;
           yaw = lerpAng(yaw, atan2f(d.z, d.x) - .10f, 1 - expf(-7 * dt));
           pitch = damp(pitch, clampf(.10f - d.y / std::max(1.f, len(flat(d))), -.5f, .7f), 6, dt);
           freeT = -1;
         }
-      } else if (freeT < 0 && !ended && sp > .5f && s.mode != PM_RAGDOLL) {
+      } else if (freeT < 0 && !ended && sp > .5f && s.mode != PM_RAGDOLL && s.mode != PM_FOOT) {
         float d = wrapPi(atan2f(s.vel.z, s.vel.x) - yaw);
         yaw = wrapPi(yaw + sinf(d) * smooth(-.97f, -.3f, cosf(d)) * 1.45f * sat(sp / 3.5f) * dt);
         pitch = damp(pitch, .15f, .8f, dt);
@@ -37816,6 +37829,15 @@ struct ModeCam {
       v.roll += sinf(clock * 43) * k * .06f;
     }
     if (ended) v.dof = .4f, v.focus = len(piv - v.eye);
+    if (s.mode==PM_FOOT && mode==0 && !ended && !player.lookBack) {
+      eyeHeight=damp(eyeHeight,player.sneaking ? 1.24f : 1.61f,15,dt);
+      v.eye=s.pos+vec3{0,eyeHeight,0};
+      v.at=v.eye+yawDir(yaw)*cosf(pitch)+vec3{0,-sinf(pitch),0};
+      v.roll=0;
+      v.fov=player.aiming ? .76f : 1.06f;
+      oldEye=v.eye;
+      oldAt=v.at;
+    }
     player.camEye = v.eye;
     v.keep = piv;
     v.low = vs && !bike ? .3f + tall * .7f : .5f;
@@ -42628,9 +42650,9 @@ static const KeySheet &keySheet(int g) {
   static const KeySheet S[GU_N] = {
       {"ON FOOT",
        IC_WALK,
-       {{"W A S D", "Move"}, {"SHIFT", "Sprint"}, {"SPACE", "Jump"}, {"F", "Take a ride"}, {"G", "Notebook"}, {"J", "Punch"}, {"M", "Map"}},
+       {{"W A S D", "Move"}, {"CTRL", "Sprint"}, {"SPACE", "Jump"}, {"F", "Take a ride"}, {"G", "Notebook"}, {"J", "Punch"}, {"M", "Map"}},
        {{"MOVE",
-         {{"W A S D", "Walk"}, {"SHIFT", "Sprint"}, {"SPACE", "Jump, climb, vault"}, {"X", "Crouch, sneak"}, {"MOUSE", "Look around"}, {"V", "Look back"}}},
+         {{"W A S D", "Walk"}, {"CTRL", "Sprint"}, {"SPACE", "Jump, climb, vault"}, {"SHIFT", "Crouch, sneak"}, {"MOUSE", "Look around"}, {"V", "Look back"}}},
         {"RIDES, SHOPS", {{"F", "Get in, steal it"}, {"G", "Open case notebook"}, {"E", "Inspect, talk, buy"}}},
         {"FIGHT",
          {{"J", "Punch, swing, fire"},
@@ -43498,7 +43520,7 @@ struct Hud {
     const float X = ink.W * .5f;
     float y = 20;
     static const char *BM[] = {"CHASE CAMERA", "WIDE CAMERA", "LOW CAMERA"}, *CM[] = {"NORMAL CAMERA", "FAR CAMERA", "HOOD CAMERA"},
-                      *FM[] = {"NORMAL CAMERA", "FAR CAMERA", "SHOULDER CAMERA"};
+                      *FM[] = {"FIRST PERSON", "FAR CAMERA", "SHOULDER CAMERA"};
     if (!seeded) {
       camSeen[0] = cam.mode;
       camSeen[1] = mcam.mode;
@@ -43971,6 +43993,24 @@ struct Hud {
       if (gDash.big.empty()) banner(k, yc + 14);
       title(dt);
     }
+    if (s.mode==PM_FOOT && !mcam.mode && !player.aiming && !help && !missions.notebook) {
+      ink.box(X-2,H*.5f-2,4,4,2,C(0xffffff,.90f));
+    }
+    if (missions.cur==STAKEOUT && missions.st==1 && !missions.notebook) {
+      float px,py;
+      if (!project(missions.watchPoint(),px,py)) {
+        auto toMan=missions.watchPoint()-v.eye;
+        float sign=dot(toMan,cross(f,vec3{0,1,0}))>0 ? 1.f : -1.f;
+        ink.text(FN_CAPS,20,X,H*.39f,C(Ink::CAB),sign>0 ? "TURN RIGHT  >" : "<  TURN LEFT",0);
+      } else {
+        px=clampf(px,30,ink.W-30); py=clampf(py,55,H-60);
+        for (int side : {-1,1}) ink.box(px+side*15-1,py-16,2,32,1,C(Ink::CAB));
+      }
+      ink.plate(X-140,66,280,48,.85f,6);
+      ink.text(FN_TAPE,16,X,81,C(Ink::PAPER),"SURVEILLANCE",0);
+      ink.box(X-125,97,250,6,2,C(0x444957));
+      ink.box(X-125,97,250*sat(missions.watched/5.f),6,2,C(Ink::CAB));
+    }
     sheet(g, helpA);
     if (missions.notebook && missions.story) {
       const auto &file = files[missions.cur];
@@ -43981,7 +44021,7 @@ struct Hud {
       auto line = [&](int font,float z,float dy,unsigned color,const std::string &text) {
         ink.fit((Face)font,z,x+29,y+dy,C(color),text,w-58);
       };
-      line(FN_TAPE,17,28,Ink::CAB,fmt("CASE  %02d   /   FIELD NOTES",missions.cur+1));
+      line(FN_TAPE,17,28,Ink::CAB,fmt("CASE  %02d   /   FIELD NOTES",missions.cur==STAKEOUT ? 1 : missions.cur+2));
       line(FN_STEN,34,64,Ink::PAPER,DEF[missions.cur].name);
       ink.checkRow(x+28,y+89,w-56,4,.65f);
       for (int i=0;i<2;++i) {
@@ -45408,6 +45448,7 @@ struct Saves {
   static std::string line(const SaveData &d) {
     int m = 0;
     while (m < DEF_N && d.jobs >> m & 1) m++;
+    if (!(d.jobs >> STAKEOUT & 1)) m=STAKEOUT;
     const int s = (int)d.secs, n = __builtin_popcountll(d.jobs);
     return (m == DEF_N ? std::string("All cases closed") : fmt("Case %d of %d: ", n + 1, DEF_N) + DEF[m].name) + ",  $" + commas(d.cash) +
            (s < 3600 ? fmt(",  %d min", std::max(1, s / 60)) : fmt(",  %d h %d min", s / 3600, s / 60 % 60));
@@ -46674,7 +46715,7 @@ struct Game {
     if (mode != REPLAY) {
       if (mode == PLAY) {
         float g = Front::gainOf(front.gain);
-        mcam.look(in.mx * g, in.my * (front.invert ? -g : g));
+        mcam.look(in.mx * g, in.my * (front.invert ? -g : g),dt);
       }
       if (mode != PAUSE && !was) acc += dt;
       int n = 0;
@@ -46699,6 +46740,7 @@ struct Game {
       if (mode == TITLE) v = front.fly(dt);
       if (mode == PLAY) {
         missions.film(v);
+        missions.observe(v,dt);
         saves.step(dt);
       }
     }
@@ -46734,7 +46776,7 @@ struct Game {
     MB b(&m);
     const Snap &s = shown;
     Kit::westLive(b, v.eye);
-    player.draw(b, s, v);
+    if (!(mode==PLAY && s.mode==PM_FOOT && !mcam.mode && !player.lookBack && !missions.talking())) player.draw(b,s,v);
     life.draw(b, s, v);
     police.draw(b, s, v);
     drawRiders(b, s, v);
@@ -46760,14 +46802,14 @@ static int mapKey(int code) {
       {46, K_METHOD},     {6, K_REPLAY},      {8, K_CAM},        {15, K_RESET}, {11, K_MUSIC}, {35, K_PAUSE}, {53, K_PAUSE}, {48, K_HELP},
       {3, K_ENTER},       {5, K_NOTES},       {4, K_HORN},       {14, K_ACT},   {12, K_Q},     {7, K_X},      {9, K_V},      {17, K_T},
       {18, K_1},          {19, K_2},          {20, K_3},         {21, K_4},     {23, K_5},     {36, K_OK},    {76, K_OK},    {SRC_SHIFT, K_MANUAL},
-      {SRC_CTRL, K_FIRE}, {SRC_LEFT, K_FIRE}, {SRC_RIGHT, K_AIM}};
+      {SRC_CTRL, K_SPRINT}, {SRC_LEFT, K_FIRE}, {SRC_RIGHT, K_AIM}};
   for (auto &q : k)
     if (q.first == code) return q.second;
   return -1;
 }
 struct Held {
   bool on[SRC_N] = {};
-  // An action stays down as long as one of its sources is: letting go of the mouse does not stop the fire that CTRL holds.
+  // An action stays down as long as one of its sources is: letting go of the mouse does not affect other held actions.
   void set(int src, bool d, Input &in) {
     if (src < 0 || src >= SRC_N || on[src] == d) return;
     on[src] = d;

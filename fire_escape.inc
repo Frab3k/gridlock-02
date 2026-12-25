@@ -1,5 +1,7 @@
   // A copy survives tile rebuilds. Only detached players query nearby live tiles.
   FireEscape escape{};
+  unsigned roofArrivals=0;
+  vec3 lastRoof{};
   float level = 0, roofY = 0, streetY = 0, pauseAtDeck = 0, scanIn = 0;
   bool vertical = false;
   vec3 stopAt(int i) const {
@@ -102,6 +104,7 @@
       hero.v={};
       ground=true;
       vertical=false;
+      if (level==top) { ++roofArrivals; lastRoof=hero.p; }
       if (level==0 || level==top) toFoot(hero.p,hero.yaw);
       else pauseAtDeck=.42f;
     }

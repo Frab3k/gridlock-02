@@ -65,13 +65,38 @@ int main() {
     missions.keys(in);
   };
   auto &m = missions;
+  hero.look={1,0,0};
+  for (int i=0;i<60;++i) stepPlayer(K_RIGHT);
+  assert(player.hv.z>3 && fabsf(hero.yaw)<.1f);
+  for (int i=0;i<60;++i) stepPlayer(K_DOWN);
+  assert(player.hv.x < -3 && fabsf(hero.yaw)<.1f);
   for (int i=0; i<DEF_N; ++i) {
     assert(m.open(i));
-    if (i+1<DEF_N) assert(!m.open(i+1));
+    if (i+1<STAKEOUT) assert(!m.open(i+1));
     auto &file = files[i];
     W.stream(DEF[i].at,{},true);
     m.begin(i,false);
-    for (int j=0;j<2;j++) {
+    if (i==STAKEOUT) {
+      m.step(DT);
+      assert(m.located);
+      player.toFoot(m.ladderBase,0);
+      stepPlayer(K_ACT,true);
+      for(int n=0;n<15000 && player.act==Player::A_LADDER;++n) stepPlayer(K_UP);
+      m.step(DT);
+      assert(m.st==1 && m.act[1].on);
+      View v;
+      v.eye=hero.p+vec3{0,1.61f,0};
+      v.at=v.eye+vec3{0,1,0};
+      m.observe(v,1);
+      assert(!m.watched);
+      for (int n=0;n<720 && m.st==1;++n) {
+        m.step(DT);
+        v.at=m.watchPoint();
+        m.observe(v,DT);
+      }
+      fprintf(stderr,"Observed %.2fs from %.1f %.1f %.1f to %.1f %.1f %.1f\n",m.watched,v.eye.x,v.eye.y,v.eye.z,v.at.x,v.at.y,v.at.z);
+      assert(m.st==2);
+    } else for (int j=0;j<2;j++) {
       auto point = file.clues[j].p;
       W.stream(point,{},true);
       player.toFoot(onLand(point),0);

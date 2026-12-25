@@ -6,9 +6,12 @@ static const Def DEF[] = {
     {"THE WRONG CLOCK", C_MO, {253.5f,1,200}, 0, {1,-1,-1}, 500, false,
      "Mo at dispatch. Our courier has an alibi. Come to Eighth and 44th."},
     {"FRAME THIRTEEN", C_MINA, {429.5f,1,126}, 0, {2,-1,-1}, 900, false,
-     "The negatives show a forged demolition order. Meet me in Times Square. We can still save the block."}
+     "The negatives show a forged demolition order. Meet me in Times Square. We can still save the block."},
+    {"EYES ABOVE 47TH", C_MINA, {-225,1,86}, 0, {-1,-1,-1}, 450, true,
+     "Take the fire escape on 46th. Watch the man across the street."}
 };
 static const int DEF_N = sizeof DEF / sizeof *DEF;
+static constexpr int STAKEOUT=4; // Appended to preserve previous save IDs.
 struct Evidence {
   vec3 p;
   const char *target, *finding;
@@ -41,6 +44,11 @@ static constexpr CaseFile files[] = {
    {{{429.5f,1,126},"Collect frame 13 in Times Square","The order bears a triangular seal and the initials P.L."},
     {{626.5f,1,40},"Check the permit register on 47th","P. Lake uses a square. P. Lott and D. Lane both use triangles."}},
    "Who stamped the forged demolition order?", {"P. Lake","P. Lott","D. Lane"}, 1,
-   "The paper printed frame 13. The city stopped the demolition. 47th Street is safe.", false}
+   "The paper printed frame 13. The city stopped the demolition. 47th Street is safe.", false},
+  {"Use the marked fire escape. The suspect is on the opposite sidewalk. Watch him from the roof.",
+   {{{-225,1,86},"Climb the fire escape","From the roof you see a man pacing across 46th Street."},
+    {{-225,1,67},"Track the suspect","He counts three steps, stops, and checks a watch. His coat carries a P.L. badge."}},
+   "Which initials are on the suspect's badge?", {"M.R.","D.L.","P.L."}, 2,
+   "P.L. Keep those initials in mind. The photographer may have caught him on film.", false}
 };
 static_assert(sizeof files / sizeof *files == DEF_N);

@@ -1,10 +1,12 @@
 # Urban_Explorer • Midtown Case Files
 
-Manhattan, October 2002. A photographer's negatives have disappeared. Follow a cab receipt, trace a courier, reconcile two clocks and identify the author of a forged demolition order. The four linked cases start on 47th Street and end in Times Square and the surrounding streets.
+Manhattan, October 2002. A photographer's negatives have disappeared. Follow a cab receipt, trace a courier, reconcile two clocks and identify the author of a forged demolition order. The rooftop surveillance assignment opens a five-case campaign.
 
-Select **Open Case** and follow the gold marker. On foot, press **E** to examine evidence. **G** opens the notebook. After both entries are collected, choose a deduction with **W/S** and confirm with **Enter**. A wrong answer lets you compare the evidence again. Follow the next contact on the map after each case.
+Select **Open Case** or **Continue**. The first unfinished rooftop assignment starts automatically. Follow the gold marker on 46th Street, press **E** and hold **W** to reach the roof. Look down at the opposite sidewalk. Keep the man marked in gold near the center of the screen for five seconds in total. The timer stops if you look away, lose sight of him or leave the roof. Open **G** to review your observations and identify the suspect.
 
-The second case includes a reconstruction on an Urban 24. Use **F** to mount the bike, hold **Space** and release to jump. Land on both wheels, then dismount to inspect the tracks. The 24-inch wheels use a radius of 0.3048 metres. The bicycle retains manuals, grinds and aerial tricks.
+In the following investigations, follow the gold marker. On foot, press **E** to examine evidence. **G** opens the notebook. After both entries are collected, choose a deduction with **W/S** and confirm with **Enter**. A wrong answer lets you compare the evidence again. Follow the next contact on the map after each case.
+
+The Silent Courier includes a reconstruction on an Urban 24. Use **F** to mount the bike, hold **Space** and release to jump. Land on both wheels, then dismount to inspect the tracks. The 24-inch wheels use a radius of 0.3048 metres. The bicycle retains manuals, grinds and aerial tricks.
 
 This branch builds on the Urban_Explorer port of GRIDLOCK '02 from Bijan Bowen’s Claude Opus 5.6 test. It keeps a separate save directory. Closed cases persist between sessions. An unfinished case starts over.
 
@@ -34,7 +36,7 @@ The world files are source modules. Player starting positions, pickups, map rend
 
 ## Run it on Windows x64
 
-Open `build\fire-escapes\Urban_Explorer.exe` after building. Keep the DLLs in the same folder.
+Open `build\stakeout\Urban_Explorer.exe` after building. Keep the DLLs in the same folder.
 The graphics driver must support OpenGL 4.1 core. Press **F11** for full screen.
 Progress is saved in `%APPDATA%\Urban_Explorer Detective\save.txt`.
 
@@ -50,7 +52,7 @@ From PowerShell in this directory, run
 
 ```powershell
 .\build-windows.ps1 -Bin C:\msys64\ucrt64\bin
-.\build\fire-escapes\Urban_Explorer.exe
+.\build\stakeout\Urban_Explorer.exe
 ```
 
 Omit `-Bin` for the local toolchain in `%LOCALAPPDATA%\GridlockBuild\ucrt64\bin`.
@@ -64,8 +66,8 @@ After the Windows build, run these commands from PowerShell with the same UCRT64
 
 ```powershell
 $compiler = "$env:LOCALAPPDATA\GridlockBuild\ucrt64\bin\g++.exe"
-& $compiler -std=c++17 -O0 '-Wa,-mbig-obj' test-cases.cpp -o build\fire-escapes\test-cases.exe -lSDL3 -lglew32 -lopengl32 -lcairo '-Wl,--stack,33554432'
-.\build\fire-escapes\test-cases.exe
+& $compiler -std=c++17 -O0 '-Wa,-mbig-obj' test-cases.cpp -o build\stakeout\test-cases.exe -lSDL3 -lglew32 -lopengl32 -lcairo '-Wl,--stack,33554432'
+.\build\stakeout\test-cases.exe
 ```
 
 The test initializes the game in a hidden OpenGL window, checks fire escape traversal, moves the player to each clue, simulates airborne and landing states and checks both rejected and accepted answers. It leaves player saves untouched.
@@ -95,7 +97,9 @@ The game uses macOS frameworks and needs no extra assets or libraries.
 | G | Open or close the notebook |
 | W / S, Enter | Choose and submit a deduction |
 | Space | Jump, charge a bunny hop or use the handbrake |
-| Shift | Sprint, manual or wheelie |
+| Ctrl + W | Sprint forward |
+| Shift | Sneak near ledges, manual or wheelie |
+| C | Cycle first person and two external views on foot |
 | E | Inspect evidence, talk or shop |
 | M | Open the city map |
 | Z | Replay the last trick, stunt or crash |

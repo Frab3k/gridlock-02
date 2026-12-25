@@ -576,6 +576,37 @@ struct Missions {
   // Sees the keys before the player does. True while his hands are tied.
   bool notebook = false, inspect = false, inAir = false, landed = false, rejected = false;
   int answer = 0;
+  vec3 ladderBase{};
+  bool located=false;
+  unsigned startArrival=0;
+  void locateLadder() {
+    if (located) return;
+    ladderBase=DEF[STAKEOUT].at;
+    for (auto &tile: W.tile) if (tile->state==Tile::LIVE) {
+      for (auto &e: tile->escapes) {
+        if (len(flat(e.landing(e.floors+1)-vec3{-225,18.2f,88.7f}))>.45f) continue;
+        ladderBase=e.landing(0);
+        ladderBase.y=W.ground(ladderBase.x,ladderBase.z,e.first.y-1.6f).y;
+        located=true;
+        return;
+      }
+    }
+  }
+  float watched=0;
+  vec3 watchPoint() const { return act[1].p + vec3{0,1.1f,0}; }
+  void observe(const View &view,float dt) {
+    if (cur!=STAKEOUT || st!=1 || notebook || !act[1].on || !player.ground || hero.mode!=PM_FOOT ||
+        len(hero.p-player.lastRoof)>5 || player.act==Player::A_LADDER) return;
+    vec3 delta=watchPoint()-view.eye;
+    float d=len(delta);
+    if (d<1 || dot(norm(view.at-view.eye),delta/d)<.994f || W.ray(view.eye,delta/d,d)<d-.45f) return;
+    watched+=dt;
+    if (watched>=5) {
+      next();
+      say(C_DEX, files[STAKEOUT].clues[1].finding);
+      gDash.say("OBSERVATION COMPLETE","G: examine the evidence",0x66eac5,3);
+    }
+  }
   bool keys(const Input &in) {
     if (awake < 0) awake = 0;
     if (in.hit[K_NOTES]) {
@@ -658,6 +689,8 @@ struct Missions {
     rerun = again;
     auto go_ = [this, m] {
       cur = m;
+      startArrival=player.roofArrivals;
+      watched=0;
       story = true;
       st = 0;
       t = total = 0;
@@ -709,6 +742,7 @@ struct Missions {
     return i;
   }  // one of Lott's Boot Boys, on guard until roused
   void clean() {
+    if (cur==STAKEOUT) act[1].on=false;
     notebook = inspect = inAir = landed = rejected = false;
     answer = 0;
     police.callOff();
@@ -755,7 +789,7 @@ struct Missions {
     gDash.say("CASE CLOSED", std::string(d.name) + (again ? "  (again)  $" : "  $") + commas(again ? d.pay / 4 : d.pay), 0xffc020, 5);
     snd.play(SX_PASSED, .75f);
     if (last) say(d.who, last);
-    if (m == DEF_N - 1 && !again) park(VK_BMX, 0xff6a20);
+    if (m == 3 && !again) park(VK_BMX, 0xff6a20);
     clean();
     cur = -1;
     story = false;
@@ -776,6 +810,7 @@ struct Missions {
     }
   }
   bool open(int m) const {
+    if (m==STAKEOUT) return true;
     if (m && !(done & 1)) return false;
     for (int n : DEF[m].need)
       if (n >= 0 && !(done >> n & 1)) return false;
@@ -1096,6 +1131,24 @@ void Missions::script(float) {
   }
   if (st == 2) {
     noGoal("G: open the notebook and solve the case");
+    return;
+  }
+  if (cur==STAKEOUT) {
+    if (fresh || (!located && len(flat(hero.p-DEF[cur].at))<90)) locateLadder();
+    const vec3 foot=ladderBase;
+    const bool above=player.roofArrivals!=startArrival && len(flat(player.lastRoof-vec3{-225,18.2f,88.7f}))<1;
+    if (!above || len(hero.p-player.lastRoof)>5) {
+      goal(foot,player.act==Player::A_LADDER ? "Hold W to the roof" : "46th Street: E at the gold ladder, then hold W",1.3f);
+      return;
+    }
+    auto &man=act[1];
+    if (st==0) {
+      man.put(C_LOTT,file.clues[1].p,PI/2);
+      next();
+      say(C_MINA,"Turn toward the street. Keep the man between the gold brackets in the center for five seconds.");
+    }
+    if (man.there()) man.walk(file.clues[1].p+vec3{man.p.x>=file.clues[1].p.x ? -3.f : 3.f,0,0},1.15f);
+    goal(watchPoint(),"Look down across the street. Keep the suspect centered for 5 seconds.",1,false);
     return;
   }
   if (file.bikeTest && st == 1 && !landed) {
@@ -1720,6 +1773,11 @@ void Missions::offers(float dt) {
 }
 void Missions::idle(float dt) {
   if (awake < 0) return;
+  if (!(done & (1u<<STAKEOUT))) {
+    if (awake>.5f && restT<=0 && !hero.dead && !hero.busted) begin(STAKEOUT,false);
+    return;
+  }
+  if (restT>0) return;
   offers(dt);
   if (cur >= 0) return;
   if (awake > 2.2f && !(done & 1) && !(told & 1)) {
