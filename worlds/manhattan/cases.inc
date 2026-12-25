@@ -1,0 +1,46 @@
+// Adventure campaign. Keep entries in story order: the save stores one bit per case.
+static const Def DEF[] = {
+    {"THE EMPTY ENVELOPE", C_MINA, {-38,1,8.4f}, -PI/2, {-1,-1,-1}, 150, true, nullptr},
+    {"THE SILENT COURIER", C_MURRAY, {-77.2f,1,20}, PI, {0,-1,-1}, 300, false,
+     "Murray here. The cab camera caught a courier. Meet me on Tenth, just south of 47th."},
+    {"THE WRONG CLOCK", C_MO, {253.5f,1,200}, 0, {1,-1,-1}, 500, false,
+     "Mo at dispatch. Our courier has an alibi. Come to Eighth and 44th."},
+    {"FRAME THIRTEEN", C_MINA, {429.5f,1,126}, 0, {2,-1,-1}, 900, false,
+     "The negatives show a forged demolition order. Meet me in Times Square. We can still save the block."}
+};
+static const int DEF_N = sizeof DEF / sizeof *DEF;
+struct Evidence {
+  vec3 p;
+  const char *target, *finding;
+};
+struct CaseFile {
+  const char *brief;
+  Evidence clues[2];
+  const char *question, *answers[3];
+  int correct;
+  const char *resolution;
+  bool bikeTest;
+};
+static constexpr CaseFile files[] = {
+  {"My negatives vanished. The thief left an envelope by the phone. Check the postmark.",
+   {{{-38,1,8.4f},"Inspect the pay phone on 47th","The envelope was stamped at 8:12. A cab receipt is tucked inside."},
+    {{-28.6f,1,7.7f},"Read the receipt beside the Urban 24","Three cabs stopped here. 14 left at 8:05, 41 at 8:09 and 17 at 8:15."}},
+   "Which cab could have taken the stamped envelope?", {"Cab 14","Cab 17","Cab 41"}, 1,
+   "Cab 17. That's Murray's cab. He keeps a camera on the dash.", false},
+  {"A courier rode away with the film. Check the dash camera, then test the shortcut on the Urban 24.",
+   {{{-77.2f,1,20},"Review Murray's dash camera","The rider wore a green bag. Their rear wheel left a double stripe."},
+    {{-78.1f,1,-27.7f},"Inspect the tracks north of 47th","Green riders A and C signed in. Only B and C use twin-rib tires."}},
+   "Which rider matches both pieces of evidence?", {"Courier A","Courier B","Courier C"}, 2,
+   "C is our witness. Someone changed the collection time on her slip.", true},
+  {"The depot clock ran fast. Check the time against the street camera, then find the dispatch slip.",
+   {{{253.5f,1,200},"Compare the two clocks at dispatch","The depot clock reads 9:17 when the street camera reads 9:05."},
+    {{301,1,-299.3f},"Read the dispatch slip at the pickup point","The slip records a pickup at 9:30 on the depot clock."}},
+   "When was the envelope really collected?", {"9:18","9:30","9:42"}, 0,
+   "9:18. The building was empty by then. The courier hid the film at a newsstand.", false},
+  {"Find the missing frame and compare its seal to the city's permit register.",
+   {{{429.5f,1,126},"Collect frame 13 in Times Square","The order bears a triangular seal and the initials P.L."},
+    {{626.5f,1,40},"Check the permit register on 47th","P. Lake uses a square. P. Lott and D. Lane both use triangles."}},
+   "Who stamped the forged demolition order?", {"P. Lake","P. Lott","D. Lane"}, 1,
+   "The paper printed frame 13. The city stopped the demolition. 47th Street is safe.", false}
+};
+static_assert(sizeof files / sizeof *files == DEF_N);

@@ -1,13 +1,12 @@
-# Urban_Explorer
+# Urban_Explorer • Midtown Case Files
 
-New York City, fall 2002. Skate through Hell’s Kitchen, take a cab through Midtown, or cross the bridge into New Jersey. There are twelve jobs to play through and a whole city to explore between them.
+Manhattan, October 2002. A photographer's negatives have disappeared. Follow a cab receipt, trace a courier, reconcile two clocks and identify the author of a forged demolition order. The four linked cases start on 47th Street and end in Times Square and the surrounding streets.
 
-<p align="center">
-  <a href="hells-kitchen.jpg"><img src="hells-kitchen.jpg" width="49%" alt="Skating toward a block party in Hell’s Kitchen"></a>
-  <a href="midtown.jpg"><img src="midtown.jpg" width="49%" alt="Driving a yellow cab through Midtown at dusk"></a>
-</p>
+Select **Open Case** and follow the gold marker. On foot, press **E** to examine evidence. **G** opens the notebook. After both entries are collected, choose a deduction with **W/S** and confirm with **Enter**. A wrong answer lets you compare the evidence again. Follow the next contact on the map after each case.
 
-Urban_Explorer is a Windows port of GRIDLOCK '02 from Bijan Bowen’s Claude Opus 5.6 test. It retains the original save folder and file format.
+The second case includes a reconstruction on an Urban 24. Use **F** to mount the bike, hold **Space** and release to jump. Land on both wheels, then dismount to inspect the tracks. The 24-inch wheels use a radius of 0.3048 metres. The bicycle retains manuals, grinds and aerial tricks.
+
+This branch builds on the Urban_Explorer port of GRIDLOCK '02 from Bijan Bowen’s Claude Opus 5.6 test. It keeps a separate save directory. Closed cases persist between sessions. An unfinished case starts over.
 
 ## Manhattan world files
 
@@ -17,22 +16,23 @@ The game generates the city from C++ at startup. [Urban_Explorer.cpp](Urban_Expl
 | --- | --- |
 | [map.inc](worlds/manhattan/map.inc) | Districts, dimensions in metres, road network, lanes, signals, blocks and population settings |
 | [world.inc](worlds/manhattan/world.inc) | Procedural meshes, signs, building and prop placement, collision shapes and tile streaming |
-| [missions.inc](worlds/manhattan/missions.inc) | Cast, 12 story jobs, prerequisites, start positions, rewards, dialogue, mission stages and side jobs |
+| [missions.inc](worlds/manhattan/missions.inc) | Investigation stages, notebook input, contacts, bike challenge and side jobs |
+| [cases.inc](worlds/manhattan/cases.inc) | Case order, prerequisites, locations, evidence, possible answers, solutions and rewards |
 
 In the map, x points east, z points south and y points up. 47th Street is at z = 0.
 The two population settings at the top of the map default to 0.5. Set either to 1.0 to restore the original targets.
 `TRAFFIC_SHARE` scales normal road traffic and parked civilian cars. `PEDESTRIAN_SHARE` scales both nearby and distant passers-by.
 Actual counts vary by location, time and events. Police and scripted mission spawns retain their own rules.
 
-To edit a job, find its entry in `DEF` and the corresponding stage logic in `Missions::script`.
+Each entry in `DEF` has a matching entry at the same index in `files`. The stage logic is in `Missions::script`.
 Keep the order of `DEF` stable because mission prerequisites and saves use numeric IDs.
 The world files are source modules. Player starting positions, pickups, map rendering and some other city-specific logic remain in the main file. Switching cities at runtime would require a loader.
 
 ## Run it on Windows x64
 
-Open `build\Urban_Explorer.exe` after building. Keep the DLLs in the same folder.
+Open `build\detective\Urban_Explorer.exe` after building. Keep the DLLs in the same folder.
 The graphics driver must support OpenGL 4.1 core. Press **F11** for full screen.
-Progress is saved in `%APPDATA%\GRIDLOCK 02\save.txt`.
+Progress is saved in `%APPDATA%\Urban_Explorer Detective\save.txt`.
 
 ### Build from source
 
@@ -46,13 +46,25 @@ From PowerShell in this directory, run
 
 ```powershell
 .\build-windows.ps1 -Bin C:\msys64\ucrt64\bin
-.\build\Urban_Explorer.exe
+.\build\detective\Urban_Explorer.exe
 ```
 
 Omit `-Bin` for the local toolchain in `%LOCALAPPDATA%\GridlockBuild\ucrt64\bin`.
 The script copies runtime dependencies into `build`. Close the game before rebuilding.
 SDL3 handles input, window management and sound. Cairo uses Windows fonts for
 signs and menus, so lettering can differ from the Mac version.
+
+### Check the campaign on Windows
+
+After the Windows build, run these commands from PowerShell with the same UCRT64 compiler. Adjust the toolchain path if necessary.
+
+```powershell
+$compiler = "$env:LOCALAPPDATA\GridlockBuild\ucrt64\bin\g++.exe"
+& $compiler -std=c++17 -O0 '-Wa,-mbig-obj' test-cases.cpp -o build\detective\test-cases.exe -lSDL3 -lglew32 -lopengl32 -lcairo '-Wl,--stack,33554432'
+.\build\detective\test-cases.exe
+```
+
+The test initializes the game in a hidden OpenGL window, moves the player to each clue, simulates airborne and landing states and checks both rejected and accepted answers. It leaves player saves untouched.
 
 ## Run it on macOS
 
@@ -69,22 +81,21 @@ clang++ -std=c++17 -O2 Urban_Explorer.cpp -o Urban_Explorer \
 
 The game uses macOS frameworks and needs no extra assets or libraries.
 
-## First ride
-
-Press **G** to grab your skateboard, **W** to push and **Space** to ollie. Land a trick or wreck a car, then hit **Z** to watch the replay.
+## Controls
 
 | Key | Action |
 | --- | --- |
 | WASD or arrow keys | Move or steer |
 | Mouse | Look around |
 | F | Get in or out of a vehicle |
-| G | Get on or off the skateboard |
-| Space | Jump, ollie, hop or use the handbrake |
+| G | Open or close the notebook |
+| W / S, Enter | Choose and submit a deduction |
+| Space | Jump, charge a bunny hop or use the handbrake |
 | Shift | Sprint, manual or wheelie |
-| E | Talk, buy something or answer the phone |
+| E | Inspect evidence, talk or shop |
 | M | Open the city map |
 | Z | Replay the last trick, stunt or crash |
 | Tab | Show all controls |
 | Esc | Pause |
 
-On macOS, progress is saved in `~/Library/Application Support/GRIDLOCK 02/save.txt`.
+On macOS, progress is saved in `~/Library/Application Support/Urban_Explorer Detective/save.txt`.
