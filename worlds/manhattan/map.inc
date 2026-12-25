@@ -7,6 +7,9 @@
 //     blocks, land and water are. No geometry is made here.
 // ============================================================================
 
+// Ambient population targets as fractions of the original Manhattan settings.
+static constexpr float TRAFFIC_SHARE = .5f, PEDESTRIAN_SHARE = .5f;
+
 static const int AV_N = 14, ST_LO = 33, ST_HI = 60;  // avenues 12..1 (index 0..13), streets by their number
 static const float AV_P = 176, ST_P = 76, AV_X0 = -440, CURB = .14f, WALK_AV = 5, WALK_ST = 5.5f;
 static const float WATER_Y = -2.2f, SHORE_W = -478, SHORE_E = 1908, NJ_SHORE = -1270, NJ_TOP = -1375, NJ_Y = 40, NJ_LOW = 2, RIVERBED = -9;

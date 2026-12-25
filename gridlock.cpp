@@ -26381,6 +26381,9 @@ struct Life {
     for (rOut = 150; rOut > 90 && mass(rOut) - wantIn > FAR_N - 14; rOut -= 6) {
     }
     wantFar = std::min(FAR_N - 14.f, mass(rOut) - wantIn);
+    // Scale after both radii have been chosen so the visible area stays the same.
+    wantIn *= PEDESTRIAN_SHARE;
+    wantFar *= PEDESTRIAN_SHARE;
     pool.clear();
     float sum = 0;
     for (auto &u : v)
@@ -28789,7 +28792,7 @@ struct Life {
   };  // mate: the figure he walks behind. to: where he would rather walk, to pass a lamp post
   Fig fig[FAR_N];
   int figs = 0;
-  float rIn = 60, rOut = 130, wantIn = 30, wantFar = 100;  // rIn: people live within, rOut: figures within
+  float rIn = 60, rOut = 130, wantIn = 30 * PEDESTRIAN_SHARE, wantFar = 100 * PEDESTRIAN_SHARE;  // rIn: people live within, rOut: figures within
   vec3 spot(const WalkNet::Link &l, float s, float lat) const { return l.p + l.d * s + side(l.d) * lat; }
   static float figPhase(int kit, float s, float scale) { return kit & (FG_JOG | FG_RUN) ? s * TAU / strideOf(kit & FG_RUN ? 4.5f : 3.1f) : s * 4.75f / scale; }
   int blank() const {
@@ -29055,7 +29058,7 @@ struct Life {
       const bool hid = L > 24 && !seen(n.p);
       if (L > rIn + 5 && demote(i))
         count--;
-      else if (L > rIn + 45 || fabsf(d.y) > 40 || (hid && (L > rIn + 8 || (spd > 7 && L > 45) || count > wantIn + 14 || n.downT > 40))) {
+      else if (L > rIn + 45 || fabsf(d.y) > 40 || (hid && (L > rIn + 8 || (spd > 7 && L > 45) || count > wantIn + 14 * PEDESTRIAN_SHARE || n.downT > 40))) {
         drop(i);
         count--;
       } else if (n.on && gEnv.rain > .3f && !n.kit && !n.jog && n.mode == M_WALK && !n.look.hold && r.chance(.08f))
@@ -38855,6 +38858,14 @@ inline void Traffic::init() {
   for (auto &o : spot)
     if (o.kind >= 0) o.col = cars.paintFor(o.kind);
   cars.r = keep;
+  // Thin the final parking list without changing the original random choices or IDs.
+  float carry = 0;
+  for (auto &o : spot)
+    if (o.kind >= 0 && VEH[o.kind].cls == VC_CAR && o.kind != VK_POLICE) {
+      carry += TRAFFIC_SHARE;
+      if (carry < 1.f) o.kind = -1;
+      else carry -= 1.f;
+    }
   spotBin.assign(64 * 64, {});
   for (int i = 0; i < (int)spot.size(); i++)
     if (spot[i].kind >= 0) spotBin[((int)floorf(spot[i].p.x / 40) & 63) * 64 + ((int)floorf(spot[i].p.z / 40) & 63)].push_back(i);
@@ -39102,8 +39113,9 @@ inline void Traffic::coverage(vec3 c) {
     sum += w * l.len;
   }
   const float most = AG * .9f;
-  if (sum > most)
-    for (auto &q : act) q.want *= most / sum;
+  // Scale the capped targets for both initial seeding and later refills.
+  const float share = TRAFFIC_SHARE * (sum > most ? most / sum : 1.f);
+  for (auto &q : act) q.want *= share;
 }
 inline void Traffic::refill(vec3 c) {
   // jam: share of drivers who have been standing for long without a red light. The more it is, the fewer come and the sooner those out of sight leave, so that
@@ -39114,7 +39126,7 @@ inline void Traffic::refill(vec3 c) {
   const float few = ease * (1 - .6f * sat(jam * 8 - .1f)) * (hero.heat > 2 ? .38f : hero.heat > 1 ? .55f : 1.f), soon = 1 + 2.5f * sat(jam * 8 - .1f);
   float all = 0;
   for (auto &q : act) all += q.want * gMap.lane[q.lane].len;
-  all = (all * 1.2f + 60) * few;
+  all = (all * 1.2f + 60 * TRAFFIC_SHARE) * few;
   for (int k = 0; k < 4 && ord.size() < all; k++) {
     const Act &q = act[r.i((int)act.size())];
     const float L = gMap.lane[q.lane].len, n = (float)(hi[q.lane] - lo[q.lane]);
