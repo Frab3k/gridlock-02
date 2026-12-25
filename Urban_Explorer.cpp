@@ -377,6 +377,7 @@ enum Key {
   K_REPLAY,
   K_CAM,
   K_RESET,
+  K_SOUND,
   K_MUSIC,
   K_PAUSE,
   K_FULL,
@@ -32897,7 +32898,18 @@ struct Player {
       c.p.y = floorAt(c.p, c.p.y + 1.5f) + .35f;
       c.v = c.w = {0, 0, 0};
     }
-    c.in = two ? bikeCtl(in, c) : k;
+    if (two) k=bikeCtl(in,c);
+    // Soften the initial steering impulse, but release quickly for counter-steering.
+    if (!two || !air) {
+      auto ramp=[dt](float prev,float target,float rate) {
+        float value=damp(prev,target,rate,dt);
+        return fabsf(value-target)<.006f ? target : value;
+      };
+      k.steer=ramp(c.in.steer,k.steer,k.steer*c.in.steer<=0 ? 23.f : 14.f);
+      if (k.brk==0 && !k.hand && wire<=0 && !hero.dead)
+        k.thr=ramp(c.in.thr,k.thr,k.thr==0 ? 26.f : 15.f);
+    }
+    c.in=k;
     hero.p = two ? bikePos(c) : c.p;
     hero.v = c.v;
     hero.yaw = two ? bikeHeading(c) : c.yaw();
@@ -37527,16 +37539,30 @@ struct ModeCam {
   bool through = false;
   int mode = 0, was = -1;  // mode: C key, 0 normal 1 far 2 close. lift: looking down on him when his back is to a wall. climb: looking over the car behind his.
                            // dodge: a step sideways when something slim hides him. over: seconds since it all ended
+  bool binoculars=false;
+  float zoom=3, targetZoom=3, driverYaw=0, driverPitch=.055f;
+  bool canObserve() const {
+    return hero.mode==PM_FOOT && player.ground && player.act==Player::A_MOVE && !hero.dead && !hero.busted;
+  }
+  void wheel(float ticks) {
+    if (binoculars) targetZoom=clampf(targetZoom+ticks*.5f,2.f,10.f);
+  }
   float eyeHeight=1.61f, pendingX=0, pendingY=0;
   void look(float mx, float my, float dt) {
-    if (hero.mode==PM_FOOT) {
+    if (binoculars) zoom=damp(zoom,targetZoom,12,dt);
+    if (hero.mode==PM_FOOT || hero.riding()) {
       float a=1-expf(-65*dt);
       pendingX+=mx; pendingY+=my;
       mx=pendingX*a; my=pendingY*a;
       pendingX-=mx; pendingY-=my;
     } else pendingX=pendingY=0;
     if (mx == 0 && my == 0) return;
-    float k = player.aimW > .5f ? .6f : 1;
+    if (hero.riding() && mode==0) {
+      driverYaw=wrapPi(driverYaw+mx*.0032f);
+      driverPitch=clampf(driverPitch+my*.0028f,-1.25f,1.25f);
+      return;
+    }
+    float k = binoculars ? 1.f/zoom : player.aimW > .5f ? .6f : 1;
     yaw = wrapPi(yaw + mx * .0032f * k);
     pitch = clampf(pitch + my * .0028f * k, hero.mode==PM_FOOT ? -1.5f : -.95f, hero.mode==PM_FOOT ? 1.5f : 1.25f);
     freeT = 1.6f;
@@ -37647,7 +37673,7 @@ struct ModeCam {
       if (bike) wantRoll = vs->lean * .38f;
       vy = yaw;
       if (player.lookBack) vy = s.heading + (revT > .8f ? 0 : PI);
-      hood = mode == 2 && !ended;
+      hood = mode == 0 && !ended;
     } else {
       seat = back = revT = 0;
       const bool aim = player.aiming && s.mode == PM_FOOT;
@@ -37705,7 +37731,8 @@ struct ModeCam {
     side = damp(side, wantSide, 6, dt);
     roll = damp(roll, wantRoll, 5, dt);
     vec3 at;
-    if (hood) {  // on the bonnet, or over the bars; looks out of the back with V
+    if (!hood) { driverYaw=0; driverPitch=.055f; }
+    if (hood) {  // Keep the eye clear of the solid vehicle shells.
       const VehSpec &q = VEH[vs->kind];
       float x = bike ? .30f : q.half.x * .30f, y = bike ? q.seat.y + .78f : bodyTop(vs->kind, x) + .24f;
       if (!bike && bodyTop(vs->kind, q.half.x * .9f) > q.cy + q.half.y * .6f) {
@@ -37715,12 +37742,12 @@ struct ModeCam {
       float sg = player.lookBack ? -1.f : 1.f;
       if (sg < 0 && !bike) x = -q.half.x * .82f, y = std::max(y, bodyTop(vs->kind, x) + .3f);
       eye = vs->p + qrot(vs->q, {x, y, 0});
-      vec3 f = qrot(vs->q, {sg, 0, 0});
-      float a = freeT > 0 ? wrapPi(yaw - s.heading) : 0;
-      f = qrot(qaxis({0, 1, 0}, -a), f);
-      at = eye + f * 6 - vec3{0, freeT > 0 ? pitch * 3 : .35f, 0};
-      v.up = norm(lerp(vec3{0, 1, 0}, qrot(vs->q, {0, 1, 0}), .85f));
-      if (freeT < 0) yaw = s.heading;
+      // Mouse look is relative to the vehicle, independent of steering and reverse.
+      yaw=wrapPi(s.heading+driverYaw);
+      pitch=driverPitch;
+      float bearing=yaw+(sg<0 ? PI : 0);
+      at=eye+yawDir(bearing)*cosf(pitch)+vec3{0,-sinf(pitch),0};
+      v.up={0,1,0};
       dist = 2;
     } else {
       {
@@ -37829,12 +37856,12 @@ struct ModeCam {
       v.roll += sinf(clock * 43) * k * .06f;
     }
     if (ended) v.dof = .4f, v.focus = len(piv - v.eye);
-    if (s.mode==PM_FOOT && mode==0 && !ended && !player.lookBack) {
+    if (s.mode==PM_FOOT && (mode==0 || binoculars) && !ended && (!player.lookBack || binoculars)) {
       eyeHeight=damp(eyeHeight,player.sneaking ? 1.24f : 1.61f,15,dt);
       v.eye=s.pos+vec3{0,eyeHeight,0};
       v.at=v.eye+yawDir(yaw)*cosf(pitch)+vec3{0,-sinf(pitch),0};
       v.roll=0;
-      v.fov=player.aiming ? .76f : 1.06f;
+      v.fov=binoculars ? 2*atanf(tanf(.53f)/zoom) : player.aiming ? .76f : 1.06f;
       oldEye=v.eye;
       oldAt=v.at;
     }
@@ -41781,7 +41808,7 @@ static const char *VS_INK = R"GLSL(
 layout(location=0) in vec2 aP; layout(location=1) in vec2 aU; layout(location=2) in vec4 aK; layout(location=3) in vec2 aM; layout(location=4) in vec4 aC; layout(location=5) in vec4 aD; uniform vec2 uScr;
 out vec2 vU; flat out vec4 vK; flat out vec2 vM; out vec4 vC; flat out vec4 vD; void main(){ vU=aU; vK=aK; vM=aM; vC=aC; vD=aD; gl_Position=vec4(aP.x/uScr.x*2.-1.,1.-aP.y/uScr.y*2.,0.,1.); }
 )GLSL";
-// vK.x says what: 0 plain with alpha from vU.x, 1 glyph, 2 rounded box, 3 arc, 4 stripes, 5 checks, 6 brush stroke, 7 spray. Lengths are in canvas units, uPx
+// vK.x says what: 0 plain with alpha from vU.x, 1 glyph, 2 rounded box, 3 arc, 4 stripes, 5 checks, 6 brush stroke, 7 spray, 8 binocular mask. Lengths are in canvas units, uPx
 // is the size of a pixel.
 static const char *FS_INK = R"GLSL(
 in vec2 vU; flat in vec4 vK; flat in vec2 vM; in vec4 vC; flat in vec4 vD; out vec4 o; uniform sampler2D uFont,uNoise; uniform float uPx;
@@ -41794,6 +41821,11 @@ void main(){
   else if(k==2){ float d=box(vU,vK.yz,vK.w); if(vM.y>0.) a=smoothstep(-vM.y,vM.y,d); else { a=cov(d); if(vM.x>0.) c=mix(vec4(vD.rgb,vD.a*vC.a),vC,cov(d-vM.x)); } }
   else if(k==3){ float r=length(vU),d=vK.z-abs(r-vK.y),s=vM.y-vM.x; if(s<6.28){ float q=mod(atan(vU.y,vU.x)-vM.x,6.2831853),e=q<s?min(q,s-q):-min(q-s,6.2831853-q); d=min(d,e*r); } a=cov(d); }
   else if(k<6){ a=cov(box(vU,vK.yz,vK.w)); float z=abs(vM.x),m; if(k==4){ m=cov((abs(fract((vU.x+vU.y)/z+vM.y)-.5)-.25)*z*.7); } else { vec2 q=(abs(fract((vU+vK.yz)/z*.5)-.5)-.25)*z*2.; vec2 s=vec2(cov(q.x),cov(q.y)); m=s.x*s.y+(1.-s.x)*(1.-s.y); } c=mix(vec4(vD.rgb,vD.a*vC.a),vC,m); }
+  else if(k==8){
+    float d=length(vec2(abs(vU.x)-vK.z,vU.y))/vK.y;
+    a=.24*smoothstep(.72,1.,d)+.76*smoothstep(.988,1.,d);
+    c.rgb+=vec3(.09,.16,.17)*(1.-smoothstep(.0,.007,abs(d-1.012)));
+  }
   else if(k==6){ vec2 h=vK.yz; float n=texture(uNoise,vec2(vU.x*.0009,vU.y*.016)+vM.y).r,e=texture(uNoise,vec2(vU.x*.004+vM.y,vU.y*.011)).g,g=texture(uNoise,vU*.013+vM.y).b,x=vU.x/h.x*.5+.5; float d=min(h.x-abs(vU.x)-h.y*(.15+1.1*smoothstep(.35,.7,n)),h.y-abs(vU.y)-h.y*.24*smoothstep(.40,.66,e)); a=smoothstep(-.7,.9,d)*(1.-.96*smoothstep(.0,.09,x*1.02-.70-(1.-n)*.52-g*.06))*clamp((vM.x-x)*24.,0.,1.); }
   else { float r=length(vU)/vK.y,g=texture(uNoise,vU*.0065+vM.y).b,f=texture(uNoise,vU*.0026+vM.y).r; a=smoothstep(1.,.05,r+(f-.5)*.5); a=clamp(a*1.25,0.,1.)*mix(smoothstep(1.02-a,1.32-a,g+.32),1.,smoothstep(.55,.95,a)); }
   o=vec4(c.rgb,c.a*a);
@@ -42637,7 +42669,7 @@ static const KeySheet &keySheet(int g) {
                                  {"P", "Pause, options"},
                                  {"Z", "Replay"},
                                  {"C", "Camera"},
-                                 {"B", "Music on / off"},
+                                 {"Y", "Music on / off"},
                                  {FULLSCREEN_KEY, "Full screen"}}},
                         DIAL = {"GAME",
                                 {{"M", "City map"},
@@ -42650,10 +42682,10 @@ static const KeySheet &keySheet(int g) {
   static const KeySheet S[GU_N] = {
       {"ON FOOT",
        IC_WALK,
-       {{"W A S D", "Move"}, {"CTRL", "Sprint"}, {"SPACE", "Jump"}, {"F", "Take a ride"}, {"G", "Notebook"}, {"J", "Punch"}, {"M", "Map"}},
+       {{"W A S D", "Move"}, {"CTRL", "Sprint"}, {"SPACE", "Jump"}, {"F", "Take a ride"}, {"G", "Notebook"}, {"B", "Binoculars"}, {"M", "Map"}},
        {{"MOVE",
          {{"W A S D", "Walk"}, {"CTRL", "Sprint"}, {"SPACE", "Jump, climb, vault"}, {"SHIFT", "Crouch, sneak"}, {"MOUSE", "Look around"}, {"V", "Look back"}}},
-        {"RIDES, SHOPS", {{"F", "Get in, steal it"}, {"G", "Open case notebook"}, {"E", "Inspect, talk, buy"}}},
+        {"RIDES, SHOPS", {{"F", "Get in, steal it"}, {"G", "Open case notebook"}, {"B", "Binoculars / wheel zoom"}, {"E", "Inspect, talk, buy"}}},
         {"FIGHT",
          {{"J", "Punch, swing, fire"},
           {"K", "Kick"},
@@ -42713,7 +42745,7 @@ static const KeySheet &keySheet(int g) {
        IC_CAR,
        {{"W", "Gas"}, {"S", "Brake"}, {"A D", "Steer"}, {"SPACE", "Handbrake"}, {"F", "Get out"}, {"B", "Radio"}, {"M", "Map"}, {"H", "Horn"}},
        {{"DRIVE", {{"W", "Gas"}, {"S", "Brake, reverse"}, {"A D", "Steer"}, {"SPACE", "Handbrake"}, {"V", "Look back"}, {"MOUSE", "Look around"}}},
-        {"CAR", {{"F", "Get out, bail at speed"}, {"H", "Horn, siren in a patrol car"}, {"R", "Back on the wheels"}, {"C", "Chase, far, hood view"}}},
+        {"CAR", {{"F", "Get out, bail at speed"}, {"H", "Horn, siren in a patrol car"}, {"R", "Back on the wheels"}, {"C", "Driver, far, chase view"}}},
         DIAL}},
       {"IN THE WATER",
        IC_SWIM,
@@ -43519,7 +43551,7 @@ struct Hud {
   float topCentre(const Snap &s, float dt) {
     const float X = ink.W * .5f;
     float y = 20;
-    static const char *BM[] = {"CHASE CAMERA", "WIDE CAMERA", "LOW CAMERA"}, *CM[] = {"NORMAL CAMERA", "FAR CAMERA", "HOOD CAMERA"},
+    static const char *BM[] = {"CHASE CAMERA", "WIDE CAMERA", "LOW CAMERA"}, *CM[] = {"DRIVER VIEW", "FAR CAMERA", "CHASE CAMERA"},
                       *FM[] = {"FIRST PERSON", "FAR CAMERA", "SHOULDER CAMERA"};
     if (!seeded) {
       camSeen[0] = cam.mode;
@@ -43531,7 +43563,7 @@ struct Hud {
     if (cam.mode != camSeen[0] || mcam.mode != camSeen[1]) {
       camSeen[0] = cam.mode;
       camSeen[1] = mcam.mode;
-      say(s.mode == PM_BOARD ? BM[cam.mode % 3] : s.mode == PM_CAR ? CM[mcam.mode % 3] : FM[mcam.mode % 3], IC_TAPE);
+      say(s.mode == PM_BOARD ? BM[cam.mode % 3] : (s.mode == PM_CAR || s.mode == PM_BIKE) ? CM[mcam.mode % 3] : FM[mcam.mode % 3], IC_TAPE);
     }
     if (snd.music != musicSeen) {
       musicSeen = snd.music;
@@ -43993,7 +44025,18 @@ struct Hud {
       if (gDash.big.empty()) banner(k, yc + 14);
       title(dt);
     }
-    if (s.mode==PM_FOOT && !mcam.mode && !player.aiming && !help && !missions.notebook) {
+    if (mcam.binoculars && !missions.notebook) {
+      float r=std::min(H*.45f,ink.W*.33f), y=H*.5f;
+      ink.local(8,X,y,X,y,0,r,r*.49f,0,0,0,C(0x04090c),C(0x04090c),{});
+      for (int i=-5;i<=5;i++) if (i) {
+        float h=abs(i)==5 ? 7 : 3;
+        ink.box(X+i*11-1,y-h,2,h*2,0,C(0xf0ffef,.8f));
+        ink.box(X-h,y+i*11-1,h*2,2,0,C(0xf0ffef,.8f));
+      }
+      ink.disc(X,y,2,C(Ink::CAB));
+      ink.plate(X-158,H-92,316,38,.85f,6);
+      ink.text(FN_TAPE,17,X,H-73,C(Ink::PAPER),fmt("%.1fx   WHEEL: ZOOM   B: CLOSE",mcam.zoom),0);
+    } else if (s.mode==PM_FOOT && !mcam.mode && !player.aiming && !help && !missions.notebook) {
       ink.box(X-2,H*.5f-2,4,4,2,C(0xffffff,.90f));
     }
     if (missions.cur==STAKEOUT && missions.st==1 && !missions.notebook) {
@@ -46526,7 +46569,7 @@ struct Game {
   // One 120 Hz step of the whole world.
   void tick(bool control) {
     Input none;
-    const Input &k = control && !missions.keys(in) ? in : none;
+    const Input &k = control && !missions.keys(in) && !mcam.binoculars ? in : none;
     static double clock = 0;
     if ((float)clock != gTime) clock = gTime;
     clock += DT;
@@ -46661,7 +46704,14 @@ struct Game {
       front.openMap(true);
       return;
     }  // M is a grab in the air and the map everywhere else
-    if (pressed(K_MUSIC)) snd.button();
+    if (pressed(K_SOUND)) snd.button();
+    if (pressed(K_MUSIC)) {
+      if (mode==PLAY && hero.mode==PM_FOOT) {
+        if (mcam.canObserve()) mcam.binoculars=!mcam.binoculars;
+      } else snd.button();
+    }
+    if (mcam.binoculars && (in.hit[K_CAM] || in.hit[K_NOTES] || in.hit[K_ENTER] ||
+        in.hit[K_ACT] || in.hit[K_OLLIE] || in.hit[K_REPLAY] || in.hit[K_HELP])) mcam.binoculars=false;
     if (pressed(K_HELP)) hud.help = !hud.help;
     pressed(K_FULL);
     bool cam_ = pressed(K_CAM), pause = pressed(K_PAUSE), rep = pressed(K_REPLAY);
@@ -46695,6 +46745,7 @@ struct Game {
     View v;
     bool was = mode == REPLAY;
     menu(dt);
+    if (mode!=PLAY || !mcam.canObserve() || missions.notebook) mcam.binoculars=false;
     if (mode == REPLAY) {
       float sdt = 0;
       if (!replay.step(dt, sdt))
@@ -46776,7 +46827,9 @@ struct Game {
     MB b(&m);
     const Snap &s = shown;
     Kit::westLive(b, v.eye);
-    if (!(mode==PLAY && s.mode==PM_FOOT && !mcam.mode && !player.lookBack && !missions.talking())) player.draw(b,s,v);
+    bool firstPerson = mcam.binoculars || (mcam.mode==0 && !player.lookBack &&
+        (s.mode==PM_FOOT || s.mode==PM_BIKE || s.mode==PM_CAR));
+    if (!(mode==PLAY && firstPerson && !missions.talking())) player.draw(b,s,v);
     life.draw(b, s, v);
     police.draw(b, s, v);
     drawRiders(b, s, v);
@@ -46799,7 +46852,7 @@ static int mapKey(int code) {
   static const std::pair<int, int> k[] = {
       {13, K_UP},         {126, K_UP},        {1, K_DOWN},       {125, K_DOWN}, {0, K_LEFT},   {123, K_LEFT}, {2, K_RIGHT},  {124, K_RIGHT},
       {49, K_OLLIE},      {38, K_KICK},       {40, K_HEEL},      {37, K_SHOVE}, {32, K_TRE},   {34, K_HARD},  {31, K_IMP},   {45, K_INDY},
-      {46, K_METHOD},     {6, K_REPLAY},      {8, K_CAM},        {15, K_RESET}, {11, K_MUSIC}, {35, K_PAUSE}, {53, K_PAUSE}, {48, K_HELP},
+      {46, K_METHOD},     {6, K_REPLAY},      {8, K_CAM},        {15, K_RESET}, {16, K_SOUND}, {11, K_MUSIC}, {35, K_PAUSE}, {53, K_PAUSE}, {48, K_HELP},
       {3, K_ENTER},       {5, K_NOTES},       {4, K_HORN},       {14, K_ACT},   {12, K_Q},     {7, K_X},      {9, K_V},      {17, K_T},
       {18, K_1},          {19, K_2},          {20, K_3},         {21, K_4},     {23, K_5},     {36, K_OK},    {76, K_OK},    {SRC_SHIFT, K_MANUAL},
       {SRC_CTRL, K_SPRINT}, {SRC_LEFT, K_FIRE}, {SRC_RIGHT, K_AIM}};
@@ -47195,6 +47248,10 @@ struct Window {
     if (msg<id>(ev, "window") != win || !msg<signed char>(app, "isActive")) return false;
     const CGPoint q = msg<CGPoint>(ev, "locationInWindow");
     const CGSize b = msgRect(view, "bounds").size;  // a click that only brings the window back does nothing else
+    if (ty == 22 && game.mode == Game::PLAY) {
+      mcam.wheel((float)msg<double>(ev, "deltaY"));
+      return true;
+    }
     if (game.mode == Game::TITLE || game.mode == Game::PAUSE) {
       if (ty == 22)
         front.wheel += (float)msg<double>(ev, "deltaY");

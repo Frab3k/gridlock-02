@@ -88,6 +88,8 @@ struct Desktop {
         break;
       case SDL_EVENT_MOUSE_WHEEL:
         if (menu) front.wheel+=e.wheel.y;
+        else if (game.mode==Game::PLAY)
+          mcam.wheel(e.wheel.direction==SDL_MOUSEWHEEL_FLIPPED ? -e.wheel.y : e.wheel.y);
         break;
       case SDL_EVENT_MOUSE_BUTTON_DOWN:
       case SDL_EVENT_MOUSE_BUTTON_UP: {

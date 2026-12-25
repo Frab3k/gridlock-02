@@ -2,7 +2,7 @@
 
 Manhattan, October 2002. A photographer's negatives have disappeared. Follow a cab receipt, trace a courier, reconcile two clocks and identify the author of a forged demolition order. The rooftop surveillance assignment opens a five-case campaign.
 
-Select **Open Case** or **Continue**. The first unfinished rooftop assignment starts automatically. Follow the gold marker on 46th Street, press **E** and hold **W** to reach the roof. Look down at the opposite sidewalk. Keep the man marked in gold near the center of the screen for five seconds in total. The timer stops if you look away, lose sight of him or leave the roof. Open **G** to review your observations and identify the suspect.
+Select **Open Case** or **Continue**. The first unfinished rooftop assignment starts automatically. Follow the gold marker on 46th Street, press **E** and hold **W** to reach the roof. Look down at the opposite sidewalk and press **B** for binoculars. Use the mouse wheel to zoom between 2x and 10x. Aim with the mouse. Keep the man marked in gold near the center of the screen for five seconds in total. The timer stops if you look away, lose sight of him or leave the roof. Open **G** to review your observations and identify the suspect.
 
 In the following investigations, follow the gold marker. On foot, press **E** to examine evidence. **G** opens the notebook. After both entries are collected, choose a deduction with **W/S** and confirm with **Enter**. A wrong answer lets you compare the evidence again. Follow the next contact on the map after each case.
 
@@ -36,7 +36,7 @@ The world files are source modules. Player starting positions, pickups, map rend
 
 ## Run it on Windows x64
 
-Open `build\stakeout\Urban_Explorer.exe` after building. Keep the DLLs in the same folder.
+Open `build\binoculars\Urban_Explorer.exe` after building. Keep the DLLs in the same folder.
 The graphics driver must support OpenGL 4.1 core. Press **F11** for full screen.
 Progress is saved in `%APPDATA%\Urban_Explorer Detective\save.txt`.
 
@@ -52,7 +52,7 @@ From PowerShell in this directory, run
 
 ```powershell
 .\build-windows.ps1 -Bin C:\msys64\ucrt64\bin
-.\build\stakeout\Urban_Explorer.exe
+.\build\binoculars\Urban_Explorer.exe
 ```
 
 Omit `-Bin` for the local toolchain in `%LOCALAPPDATA%\GridlockBuild\ucrt64\bin`.
@@ -66,11 +66,11 @@ After the Windows build, run these commands from PowerShell with the same UCRT64
 
 ```powershell
 $compiler = "$env:LOCALAPPDATA\GridlockBuild\ucrt64\bin\g++.exe"
-& $compiler -std=c++17 -O0 '-Wa,-mbig-obj' test-cases.cpp -o build\stakeout\test-cases.exe -lSDL3 -lglew32 -lopengl32 -lcairo '-Wl,--stack,33554432'
-.\build\stakeout\test-cases.exe
+& $compiler -std=c++17 -O0 '-Wa,-mbig-obj' test-cases.cpp -o build\binoculars\test-cases.exe -lSDL3 -lglew32 -lopengl32 -lcairo '-Wl,--stack,33554432'
+.\build\binoculars\test-cases.exe
 ```
 
-The test initializes the game in a hidden OpenGL window, checks fire escape traversal, moves the player to each clue, simulates airborne and landing states and checks both rejected and accepted answers. It leaves player saves untouched.
+The test initializes the game in a hidden OpenGL window, checks fire escape traversal, zoom limits, surveillance and steering, moves the player to each clue, simulates airborne and landing states and checks both rejected and accepted answers. It leaves player saves untouched.
 
 ## Run it on macOS
 
@@ -92,14 +92,20 @@ The game uses macOS frameworks and needs no extra assets or libraries.
 | Key | Action |
 | --- | --- |
 | WASD or arrow keys | Move or steer |
-| Mouse | Look around |
+| Mouse | Look around on foot or in a vehicle |
+| B | Toggle binoculars on foot or change the radio station while driving |
+| Mouse wheel | Adjust binocular magnification |
+| Y | Music control |
+| W / S in vehicles | Accelerate, brake and reverse |
+| A / D in vehicles | Steer with progressive input |
+| V | Look back |
 | F | Get in or out of a vehicle |
 | G | Open or close the notebook |
 | W / S, Enter | Choose and submit a deduction |
 | Space | Jump, charge a bunny hop or use the handbrake |
 | Ctrl + W | Sprint forward |
 | Shift | Sneak near ledges, manual or wheelie |
-| C | Cycle first person and two external views on foot |
+| C | Cycle first person, far and chase or shoulder views |
 | E | Inspect evidence, talk or shop |
 | M | Open the city map |
 | Z | Replay the last trick, stunt or crash |

@@ -86,6 +86,18 @@ int main() {
       assert(m.st==1 && m.act[1].on);
       View v;
       v.eye=hero.p+vec3{0,1.61f,0};
+      v.at=m.watchPoint();
+      m.observe(v,1);
+      assert(!m.watched && mcam.canObserve());
+      mcam.binoculars=true;
+      mcam.wheel(40);
+      assert(mcam.targetZoom==10);
+      mcam.wheel(-40);
+      assert(mcam.targetZoom==2);
+      mcam.wheel(4);
+      mcam.look(0,0,1);
+      assert(fabsf(mcam.zoom-4)<.001f);
+      v.fov=2*atanf(tanf(.53f)/mcam.zoom);
       v.at=v.eye+vec3{0,1,0};
       m.observe(v,1);
       assert(!m.watched);
@@ -95,7 +107,7 @@ int main() {
         m.observe(v,DT);
       }
       fprintf(stderr,"Observed %.2fs from %.1f %.1f %.1f to %.1f %.1f %.1f\n",m.watched,v.eye.x,v.eye.y,v.eye.z,v.at.x,v.at.y,v.at.z);
-      assert(m.st==2);
+      assert(m.st==2 && !mcam.binoculars);
     } else for (int j=0;j<2;j++) {
       auto point = file.clues[j].p;
       W.stream(point,{},true);
@@ -108,6 +120,14 @@ int main() {
         assert(m.veh(0) && m.veh(0)->kind==VK_BMX);
         int id=m.car[0].i;
         player.enter(id);
+        Input steer{};
+        steer.down[K_RIGHT]=true;
+        cars.v[id].contact[0]=true;
+        player.driving(steer,DT);
+        assert(cars.v[id].in.steer>0 && cars.v[id].in.steer<1);
+        mcam.mode=0;
+        mcam.look(80,0,.03f);
+        assert(mcam.driverYaw>0);
         auto &b=gBikes[id];
         b.mode=BM_AIR;
         b.airT=.23f;
