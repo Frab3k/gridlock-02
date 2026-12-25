@@ -34,6 +34,23 @@
 //    replays - pickups - jobs - screens and saved progress - game loop and window
 // ============================================================================
 
+#ifdef _WIN32
+#define NOMINMAX
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <io.h>
+#include <filesystem>
+#include <GL/glew.h>
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_main.h>
+#include "win_draw.hpp"
+static bool replaceFile(const std::string &from, const std::string &to) {
+  return MoveFileExW(std::filesystem::u8path(from).c_str(), std::filesystem::u8path(to).c_str(),
+                     MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
+}
+#define FULLSCREEN_KEY "F11"
+#else
+#define FULLSCREEN_KEY "CMD F"
 #ifndef __APPLE__
 #error "This build targets macOS (Cocoa + OpenGL + Core Audio through the system frameworks)."
 #endif
@@ -55,6 +72,7 @@
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#endif
 
 #include <algorithm>
 #include <array>
@@ -3549,6 +3567,9 @@ struct Paint {  // thin drawing helper around a CGContext, y up, pixels
   // Centred text, shrunk to fit maxW. align: -1 left, 0 centre, 1 right. outline > 0 draws a stroke behind the fill.
   void text(const char *s, const char *font, float size, float x, float y, unsigned c, float maxW = 1e9f, int align = 0, unsigned oc = 0, float outline = 0,
             float rot = 0) {
+#ifdef _WIN32
+    winText(g, s, font, size, x, y, c, maxW, align, oc, outline, rot);
+#else
     CFStringRef fs = CFStringCreateWithCString(nullptr, font, kCFStringEncodingUTF8), str = CFStringCreateWithCString(nullptr, s, kCFStringEncodingUTF8);
     for (int pass = 0; pass < 2; pass++) {
       CTFontRef f = CTFontCreateWithName(fs, size, nullptr);
@@ -3587,6 +3608,7 @@ struct Paint {  // thin drawing helper around a CGContext, y up, pixels
     }
     CFRelease(fs);
     CFRelease(str);
+#endif
   }
 };
 
@@ -3597,7 +3619,11 @@ struct Atlas {  // pages of a texture array. A UV's page is the whole part of it
   std::vector<CGContextRef> ctx;
   int cx = 4, cy = 4, rowH = 0;
   void turn() {
+#ifdef _WIN32
+    page.push_back(new uint8_t[BYTES]());
+#else
     page.push_back((uint8_t *)mmap(nullptr, BYTES, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0));
+#endif
     CGColorSpaceRef cs = CGColorSpaceCreateDeviceRGB();
     ctx.push_back(CGBitmapContextCreate(page.back(), N, N, 8, N * 4, cs, kCGImageAlphaPremultipliedLast));
     CGColorSpaceRelease(cs);
@@ -3637,6 +3663,9 @@ struct Atlas {  // pages of a texture array. A UV's page is the whole part of it
     for (size_t k = 0; k < page.size(); k++) {
       uint8_t *px = page[k];
       for (size_t i = 0; i < BYTES; i += 4) {
+#ifdef _WIN32
+        std::swap(px[i], px[i + 2]); // Cairo ARGB32 is BGRA on x64.
+#endif
         int a = px[i + 3];
         if (a && a < 255)
           for (int c = 0; c < 3; c++) px[i + c] = (uint8_t)std::min(255, px[i + c] * 255 / a);
@@ -3644,7 +3673,11 @@ struct Atlas {  // pages of a texture array. A UV's page is the whole part of it
       glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, (GLint)k, N, N, 1, GL_RGBA, GL_UNSIGNED_BYTE, px);
       glFinish();
       CGContextRelease(ctx[k]);
+#ifdef _WIN32
+      delete[] px;
+#else
       munmap(px, BYTES);
+#endif
     }  // from the system and back to it: freed the usual way these pages would stay with the program
     glGenerateMipmap(GL_TEXTURE_2D_ARRAY);
     glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
@@ -42324,7 +42357,11 @@ struct Mixer {
   Radio radio;
   std::atomic<bool> music{true};
   std::atomic<int> station{0};
+#ifdef _WIN32
+  SDL_AudioStream *unit = nullptr;
+#else
   AudioUnit unit = nullptr;
+#endif
   std::vector<Wave> bank[SX_N];
   std::atomic<bool> up[SX_N] = {}, songUp{false}, talkUp{false};
   Wave song, babble[4];
@@ -43356,6 +43393,9 @@ struct Audio : Mixer {
     while (!unit && !settled()) std::this_thread::sleep_for(std::chrono::milliseconds(1));
     Mixer::render(L, Rr, n);
   }  // offline: waits for the sounds to be made
+#ifdef _WIN32
+#include "win_audio.hpp"
+#else
   static OSStatus cb(void *self, AudioUnitRenderActionFlags *, const AudioTimeStamp *, UInt32, UInt32 n, AudioBufferList *io) {
     if (io->mNumberBuffers < 2) {
       for (UInt32 i = 0; i < io->mNumberBuffers; i++) memset(io->mBuffers[i].mData, 0, io->mBuffers[i].mDataByteSize);
@@ -43394,6 +43434,7 @@ struct Audio : Mixer {
       AudioComponentInstanceDispose(unit);
       unit = nullptr;
     }
+#endif
     job = SX_N + 3;
     join();
     radio.stop();
@@ -69869,7 +69910,7 @@ static const KeySheet &keySheet(int g) {
                                  {"Z", "Replay"},
                                  {"C", "Camera"},
                                  {"B", "Music on / off"},
-                                 {"CMD F", "Full screen"}}},
+                                 {FULLSCREEN_KEY, "Full screen"}}},
                         DIAL = {"GAME",
                                 {{"M", "City map"},
                                  {"TAB", "This list"},
@@ -69877,7 +69918,7 @@ static const KeySheet &keySheet(int g) {
                                  {"Z", "Replay"},
                                  {"C", "Camera"},
                                  {"B", "Next radio station"},
-                                 {"CMD F", "Full screen"}}};
+                                 {FULLSCREEN_KEY, "Full screen"}}};
   static const KeySheet S[GU_N] = {
       {"ON FOOT",
        IC_WALK,
@@ -72441,12 +72482,17 @@ struct Saves {
   }  // result: 1 written, 2 not
 
   static std::string folder() {
+#ifdef _WIN32
+    std::unique_ptr<char, decltype(&SDL_free)> path(SDL_GetPrefPath("", "GRIDLOCK 02"), SDL_free);
+    return path ? path.get() : "";
+#else
     const char *h = getenv("HOME");
     if (!h || *h != '/') {
       const passwd *w = getpwuid(getuid());
       h = w ? w->pw_dir : nullptr;
     }
     return h && *h == '/' ? std::string(h) + "/Library/Application Support/GRIDLOCK 02" : "";
+#endif
   }
   static std::string text(SaveData d) {
     SaveOut o;
@@ -72479,6 +72525,19 @@ struct Saves {
     return known >= 3;
   }
   static bool write(const std::string &dir, const char *name, const std::string &s) {
+#ifdef _WIN32
+    if (dir.empty()) return false;
+    std::error_code ec;
+    std::filesystem::create_directories(std::filesystem::u8path(dir), ec);
+    if (ec) return false;
+    auto to = dir + "/" + name, tmp = to + "." + std::to_string(GetCurrentProcessId());
+    FILE *f = _wfopen(std::filesystem::u8path(tmp).c_str(), L"wb");
+    if (!f) return false;
+    bool ok = fwrite(s.data(), 1, s.size(), f) == s.size() && !fflush(f) && !_commit(_fileno(f));
+    ok = !fclose(f) && ok && replaceFile(tmp, to);
+    if (!ok) std::filesystem::remove(std::filesystem::u8path(tmp), ec);
+    return ok;
+#else
     if (dir.empty()) return false;
     for (size_t i = 1; i <= dir.size(); i++)
       if (i == dir.size() || dir[i] == '/') mkdir(dir.substr(0, i).c_str(), 0755);
@@ -72497,6 +72556,7 @@ struct Saves {
     ok = !close(f) && ok && !rename(tmp.c_str(), to.c_str());
     if (!ok) unlink(tmp.c_str());
     return ok;
+#endif
   }
   // At the start: looks for a game to go on with and takes over its options. A file that is no save is put aside, and of one that does not come back word for
   // word (damaged, edited, from another version) there is a copy.
@@ -72505,6 +72565,17 @@ struct Saves {
     dir = d;
     held = SaveData();
     const std::string f = dir + "/save.txt", aside = dir + "/save.bad.txt";
+#ifdef _WIN32
+    std::error_code ec;
+    auto path = std::filesystem::u8path(f);
+    if (!dir.empty() && std::filesystem::exists(path, ec)) {
+      std::string s;
+      auto bytes = std::filesystem::file_size(path, ec);
+      bool ok = !ec && bytes < (1 << 18);
+      if (ok) {
+        if (FILE *q = _wfopen(path.c_str(), L"rb")) {
+          s.resize(bytes);
+#else
     struct stat st;
     if (!dir.empty() && !stat(f.c_str(), &st)) {
       std::string s;
@@ -72512,6 +72583,7 @@ struct Saves {
       if (ok) {
         if (FILE *q = fopen(f.c_str(), "rb")) {
           s.resize((size_t)st.st_size);
+#endif
           s.resize(fread(&s[0], 1, s.size(), q));
           fclose(q);
         } else
@@ -72520,7 +72592,11 @@ struct Saves {
       SaveData q;
       const bool blank = ok && s.find_first_not_of(" \t\r\n") == std::string::npos;
       if (!ok || (!blank && !parse(s, q)))
+#ifdef _WIN32
+        replaceFile(f, aside);
+#else
         rename(f.c_str(), aside.c_str());
+#endif
       else if (!blank) {
         held = q;
         if (text(q) != s) write(dir, "save.bad.txt", s);
@@ -74087,6 +74163,9 @@ struct Pacer {
 };
 
 #ifndef GAME_TEST
+#ifdef _WIN32
+#include "win_window.hpp"
+#else
 // ---- Cocoa, spoken through the Objective-C runtime --------------------------
 template <class Ret, class... A>
 static Ret msg(id o, const char *s, A... a) {
@@ -74534,4 +74613,5 @@ int main() {
   msg<void>(pool, "drain");
   return 0;
 }
+#endif
 #endif
