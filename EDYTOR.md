@@ -8,6 +8,10 @@ Przy oznaczonych drzwiach Elektrowni od strony Zajęczej naciśnij **E** i trzym
 
 To pomniejszony model do gry. Lokalne osie podążają wzdłuż Wisły i mostu. Układ ulic, proporcje obiektów i ich detale są przybliżone. W pliku world.json parametr escarpment opisuje położenie górnej i dolnej krawędzi skarpy oraz jej wysokość w metrach. Pole stadium zawiera środek stadionu. Modele regionalne znajdują się w worlds/powisle/architecture.inc i worlds/district.inc.
 
+## Powiśle 1:1
+
+Pozycja **GO TO POWISLE 1:1** w menu otwiera mapę zbudowaną z danych OpenStreetMap i wysokości terenu GUGiK. Edytor F2 jest na niej wyłączony. Plik worlds/powisle-osm/geo.json tworzy skrypt tools/import_osm.py. Opcja --refresh pobiera aktualne dane OSM. Dane mapy: © autorzy OpenStreetMap, licencja ODbL.
+
 ## Pierwsza zmiana
 
 1. Wybierz **Open Case** lub **Continue**. Stań na chodniku i zamknij notes.

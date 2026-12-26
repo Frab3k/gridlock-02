@@ -1,0 +1,147 @@
+[
+  {
+    "title": "BELOW THE ESCARPMENT",
+    "brief": "Follow the parcel from the old power station up to Tamka.",
+    "clues": [
+      {
+        "x": -11.4,
+        "z": 33.3,
+        "target": "Examine the loading gate",
+        "finding": "The parcel left by the south gate, addressed to Tamka."
+      },
+      {
+        "x": -317.2,
+        "z": 319.6,
+        "target": "Check the courier drop",
+        "finding": "Crate A holds lamps, B holds coal, C holds costumes."
+      }
+    ],
+    "question": "Which crate belongs to the theatre?",
+    "answers": [
+      "A",
+      "B",
+      "C"
+    ],
+    "correct": 2,
+    "solution": "Crate C. The label belongs to a theatre.",
+    "call": "",
+    "bike": false,
+    "reward": 400
+  },
+  {
+    "title": "THE HIGH TERRACE",
+    "brief": "Compare the marks at the foot and at the top of the escarpment.",
+    "clues": [
+      {
+        "x": -257.6,
+        "z": 76.1,
+        "target": "Read the lower survey mark",
+        "finding": "The lower mark reads 5.6 metres."
+      },
+      {
+        "x": -518.7,
+        "z": 61.0,
+        "target": "Read the upper survey mark",
+        "finding": "The upper mark reads 26.6 metres."
+      }
+    ],
+    "question": "How high is the climb between the marks?",
+    "answers": [
+      "16 m",
+      "21 m",
+      "35 m"
+    ],
+    "correct": 1,
+    "solution": "21 metres. The thief carried the crate up the stairs.",
+    "call": "",
+    "bike": false,
+    "reward": 400
+  },
+  {
+    "title": "THE LIBRARY CIPHER",
+    "brief": "Search the university library and the science centre.",
+    "clues": [
+      {
+        "x": -172.3,
+        "z": -154.9,
+        "target": "Inspect the book return",
+        "finding": "A bookmark reads 4, 2, 1."
+      },
+      {
+        "x": 81.6,
+        "z": -118.5,
+        "target": "Read the visitor's key",
+        "finding": "Numbers refer to positions in the word LAMP."
+      }
+    ],
+    "question": "What does the message say?",
+    "answers": [
+      "MAP",
+      "PAL",
+      "LAP"
+    ],
+    "correct": 1,
+    "solution": "PAL is the old station call sign.",
+    "call": "",
+    "bike": false,
+    "reward": 400
+  },
+  {
+    "title": "LAST SIGNAL",
+    "brief": "Follow the river from the bridge to the boulevards.",
+    "clues": [
+      {
+        "x": 240.0,
+        "z": 39.9,
+        "target": "Check the receiver below the bridge",
+        "finding": "The locker number is odd and greater than 20."
+      },
+      {
+        "x": 325.3,
+        "z": 130.5,
+        "target": "Inspect the river lockers",
+        "finding": "Only lockers 17, 22 and 25 were used today."
+      }
+    ],
+    "question": "Which locker holds the archive?",
+    "answers": [
+      "22",
+      "17",
+      "25"
+    ],
+    "correct": 2,
+    "solution": "The original river plans are safe. The case is closed.",
+    "call": "",
+    "bike": false,
+    "reward": 400
+  },
+  {
+    "title": "LIGHTS ON THE VISTULA",
+    "brief": "Climb the outside ladder at Elektrownia Powisle. Photograph the lookout from the roof.",
+    "clues": [
+      {
+        "x": 9.5,
+        "z": -36.4,
+        "target": "Take the ladder to the power station roof",
+        "finding": "The lookout is standing on the path below."
+      },
+      {
+        "x": 1.6,
+        "z": -75.4,
+        "target": "Photograph the lookout",
+        "finding": "A gallery pass hangs from his coat. Its code is G7."
+      }
+    ],
+    "question": "Which pass was the lookout wearing?",
+    "answers": [
+      "G7",
+      "R3",
+      "P8"
+    ],
+    "correct": 0,
+    "solution": "G7 opens the gallery loading bay. Start there.",
+    "call": "",
+    "bike": false,
+    "reward": 400
+  }
+]

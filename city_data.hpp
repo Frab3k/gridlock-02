@@ -23,7 +23,9 @@ static const std::string &label(const Json &v,const char *key) {
   return v.get(key).get<std::string>();
 }
 static void putNumber(Json &v,const char *k,float value) { v.get<Fields>()[k]=Json(double(value)); }
+#include "osm_data.hpp"
 struct CityData {
+  std::shared_ptr<const OsmWorld> osm;  // set for the OpenStreetMap world only
   bool custom=false, loaded=false;
   std::filesystem::path dir;
   Json info,buildings,objects,streets,cases;
@@ -34,6 +36,7 @@ struct CityData {
   vec3 start{-33,0,-1},roof{-225,0,88.7f};
   vec3 point(const Json &q) const {
     vec3 p{field(q,"x"),1,field(q,"z")};
+    if(osm) p.y=osm->at(p.x,p.z)+.1f;
     if(q.contains("building")) {
       auto it=index.find(label(q,"building"));
       checkCity(it!=index.end(),"unknown building");
@@ -51,9 +54,31 @@ struct CityData {
     if(!err.empty()) throw std::runtime_error(std::string(file)+" "+err.substr(0,160));
     return v;
   }
-  void load(const std::filesystem::path &root,bool warsaw) {
-    custom=warsaw;
-    dir=root/(custom?"powisle":"manhattan");
+  void readCases() const {
+    for(auto &m:rows(cases,5)) {
+      for(auto k:{"title","brief","question","solution","call"}) label(m,k);
+      checkCity(m.get("bike").is<bool>(),"bike");
+      field(m,"reward",0,100000);field(m,"correct",0,2);
+      for(auto &a:rows(m.get("answers"),3)) checkCity(a.is<std::string>(),"answer");
+      for(auto &q:rows(m.get("clues"),2)) {point(q);label(q,"target");label(q,"finding");}
+    }
+  }
+  void loadOsm() {
+    info=read("world.json");cases=read("missions.json");
+    label(info,"name");
+    Json pop=read("population.json");
+    traffic=field(pop,"traffic",0,1);people=field(pop,"pedestrians",0,1);
+    buildings=objects=streets=Json(Rows());
+    osm=std::make_shared<const OsmWorld>(read("geo.json"));
+    start={osm->spawn.x,osm->at(osm->spawn.x,osm->spawn.y)+.05f,osm->spawn.y};
+    roof={osm->roof.x,0,osm->roof.y};
+    readCases();
+    loaded=true;
+  }
+  void load(const std::filesystem::path &root,const std::string &name) {
+    custom=name!="manhattan";
+    dir=root/name;
+    if(name=="powisle-osm") {loadOsm();return;}
     info=read("world.json"); buildings=read("buildings.json"); objects=read("objects.json");
     streets=read("streets.json"); cases=read("missions.json");
     Json pop=read("population.json");
@@ -101,16 +126,11 @@ struct CityData {
     auto it=index.find(label(r,"building"));checkCity(it!=index.end(),"roof building");
     auto &b=rows(buildings)[it->second];
     roof={field(b,"x")+field(r,"dx"),0,field(b,"z")+field(r,"dz")};
-    for(auto &m:rows(cases,5)) {
-      for(auto k:{"title","brief","question","solution","call"}) label(m,k);
-      checkCity(m.get("bike").is<bool>(),"bike");
-      field(m,"reward",0,100000);field(m,"correct",0,2);
-      for(auto &a:rows(m.get("answers"),3)) checkCity(a.is<std::string>(),"answer");
-      for(auto &q:rows(m.get("clues"),2)) {point(q);label(q,"target");label(q,"finding");}
-    }
+    readCases();
     loaded=true;
   }
 };
 static CityData city;
 
-static bool switchCity=false,editingCity=false;
+static std::string nextCity;
+static bool editingCity=false;

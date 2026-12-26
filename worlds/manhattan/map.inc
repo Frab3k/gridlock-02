@@ -38,7 +38,7 @@ static const float PARK_X0 = 277, PARK_X1 = 779, PARK_Z0 = -1420, PARK_Z1 = -926
 static const vec2 POND{655, -1010};
 static const float POND_R = 46, POND_Y = -.35f;
 static inline bool inPark(float x, float z) { return x > PARK_X0 && x < PARK_X1 && z < PARK_Z1; }
-static inline bool inRiver(float x) { if(city.custom) return x>city.west && x<city.east; return (x < SHORE_W && x > NJ_SHORE) || x > SHORE_E; }
+static inline bool inRiver(float x, float z) { if(city.osm) return city.osm->wet(x,z); if(city.custom) return x>city.west && x<city.east; return (x < SHORE_W && x > NJ_SHORE) || x > SHORE_E; }
 
 // The bridge: up the 57th Street corridor from 10th Avenue, over 11th and 12th, across the Hudson onto the cliff top.
 static const float BR_Z = -760, BR_HW = 10, BR_OUT = 12.8f, BR_X0 = -98, BR_X1 = -470, BR_X2 = NJ_TOP, BR_Y1 = 28, BR_YM = 43, BR_TOWER_E = -590,
@@ -404,18 +404,19 @@ static float parkHill(float x, float z) {
 }
 // Height of the land itself (no kerbs, decks or buildings).
 static float terrainY(float x, float z) {
-  if(city.custom) return inRiver(x)?RIVERBED:city.relief*sat((city.toe-x)/(city.toe-city.crest));
+  if(city.osm) return city.osm->at(x,z);
+  if(city.custom) return inRiver(x,z)?RIVERBED:city.relief*sat((city.toe-x)/(city.toe-city.crest));
   if (x >= SHORE_W && x <= SHORE_E) return inPark(x, z) ? parkHill(x, z) : 0;
   return x > SHORE_E ? RIVERBED : njY(x, z);
 }
-static inline bool terrainFlat(float x, float z) { if(city.custom) return x<=city.crest || x>=city.toe; return x >= SHORE_W && x <= SHORE_E ? !inPark(x, z) : x < NjLand::CX0 && !inPit(x, z); }
+static inline bool terrainFlat(float x, float z) { if(city.osm) return false; if(city.custom) return x<=city.crest || x>=city.toe; return x >= SHORE_W && x <= SHORE_E ? !inPark(x, z) : x < NjLand::CX0 && !inPit(x, z); }
 static vec3 terrainN(float x, float z) {
   if (terrainFlat(x, z)) return {0, 1, 0};
   const float e = .4f;
   return norm(vec3{terrainY(x - e, z) - terrainY(x + e, z), 2 * e, terrainY(x, z - e) - terrainY(x, z + e)});
 }
 static inline float waterY(float x, float z) {
-  return inRiver(x) ? WATER_Y : len(vec2{x, z} - POND) < POND_R + 6 && inPark(x, z) ? POND_Y : -1e9f;
+  return inRiver(x, z) ? WATER_Y : len(vec2{x, z} - POND) < POND_R + 6 && inPark(x, z) ? POND_Y : -1e9f;
 }  // surface height, or far below when there is none
 
 // ---- blocks ----------------------------------------------------------------
@@ -509,6 +510,7 @@ static int specialAt(int i, int n) {
   return BK_CITY;
 }
 static int districtAt(vec3 p) {
+  if(city.osm) return inRiver(p.x,p.z)?DS_BRIDGE:OsmWorld::east(p.x,p.z)?DS_EAST:DS_HELLS;
   if(city.custom) return p.x<=city.west?DS_HELLS:p.x>=city.east?DS_EAST:DS_BRIDGE;
   if (p.x < NJ_SHORE || onFill(p.x, p.z)) return DS_JERSEY;
   if (fabsf(p.z - BR_Z) < 16 && p.x < BR_X0 && p.y > 4) return DS_BRIDGE;
@@ -1069,8 +1071,19 @@ struct RoadMap {
   }
   // Street name under a point, for the HUD.
   const char *nameAt(vec3 p) const {
+    if(city.osm) {
+      if(inRiver(p.x,p.z)) return p.y>3 ? "Most Swietokrzyski" : "Wisla";
+      const char *result="Powisle";float best=45;
+      for(auto &r:city.osm->roads) if(!r.name.empty())
+        for(size_t i=0;i+1<r.p.size();i++) {
+          vec2 a=r.p[i],d=r.p[i+1]-a,q=vec2{p.x,p.z}-a;
+          float s=len(q-d*sat(dot(q,d)/std::max(dot(d,d),.01f)))-r.width*.5f;
+          if(s<best) {best=s;result=r.name.c_str();}
+        }
+      return result;
+    }
     if(city.custom) {
-      if(inRiver(p.x)) return "Most Swietokrzyski";
+      if(inRiver(p.x,p.z)) return "Most Swietokrzyski";
       const char *result="Bulwary Wislane";float best=40;
       for(auto &r:rows(city.streets)) {
         float d=std::max(0.f,fabsf(p.x-field(r,"x"))-field(r,"width")/2)+std::max(0.f,fabsf(p.z-field(r,"z"))-field(r,"depth")/2);

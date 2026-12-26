@@ -110,12 +110,13 @@ struct CityEditor {
     checkCity(Saves::write(path,(std::string(file)+".bak").c_str(),old),"backup failed");
     checkCity(Saves::write(path,file,data.serialize(true)),"write failed");
     CityData next;
-    try {next.load(city.dir.parent_path(),city.custom);}
+    try {next.load(city.dir.parent_path(),city.dir.filename().string());}
     catch(...) {Saves::write(path,file,old);throw;}
     reload(next);
     status="Saved   /   "+std::string(file);
   }
   void key(SDL_Scancode code) {
+    if(city.osm) {gDash.hint("This map is generated from OpenStreetMap. Edit geo.json with tools/import_osm.py",4);return;}
     try {
       if(code==SDL_SCANCODE_F2 || code==SDL_SCANCODE_ESCAPE) {
         if(editingCity) {
@@ -125,7 +126,7 @@ struct CityEditor {
           editingCity=true;focus=hero.p;focus.y=0;selection.clear();tool=0;status="Select a building or object";
         }
       } else if(code==SDL_SCANCODE_F5) {
-        CityData next;next.load(city.dir.parent_path(),city.custom);reload(next);
+        CityData next;next.load(city.dir.parent_path(),city.dir.filename().string());reload(next);
         gDash.hint("City reloaded",3);
       } else if(code==SDL_SCANCODE_SPACE) select();
       else if(code==SDL_SCANCODE_RETURN) edit(false);

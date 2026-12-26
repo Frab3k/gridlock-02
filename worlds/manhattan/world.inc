@@ -270,8 +270,24 @@ struct FireEscape {
   }
 };
 
+// A leaf that turns on its hinge. Leaves of one group move together; id is the solid that stands in the closed doorway.
+struct DoorLeaf {
+  vec3 hinge, dir;
+  float w, h;
+  vec3 col;
+  bool glassy;
+  int group, id;
+  float open = 0, want = 0;
+  bool shut = true;
+};
+struct HouseBlock { int house, first, n; float y0, y1; };
 struct Kit {
   Mesh mesh, glass;
+  std::vector<DoorLeaf> doors;
+  std::vector<HouseBlock> blocks;
+  std::vector<vec3> bulbs;  // indoor lamps
+  vec3 pendulum{0, 0, 0};
+  float pendulumTop = 0;
   std::vector<Solid> sol;
   std::vector<Rail> rails;
   std::vector<Emitter> emit;
@@ -22715,6 +22731,7 @@ struct Kit {
     });
   }
 #include "../district.inc"
+#include "../osm.inc"
   void waterFar() {
     MB m = mb();
     m.st = S(0x2a4a50, M_RIVER, .05f, 0, .3f);
@@ -22727,7 +22744,7 @@ struct Kit {
 // ---- the loaded city ---------------------------------------------------------
 static void paintBikes();
 static void paintPlaces();
-enum TileKind { TK_BLOCK, TK_SHORE, TK_EAST, TK_PARK, TK_EDGE_N, TK_EDGE_S, TK_BRIDGE, TK_JERSEY, TK_WATER };
+enum TileKind { TK_BLOCK, TK_SHORE, TK_EAST, TK_PARK, TK_EDGE_N, TK_EDGE_S, TK_BRIDGE, TK_JERSEY, TK_WATER, TK_HOUSE };
 struct Tile {
   enum State { EMPTY, QUEUED, BUILT, LIVE };
   int id = 0;
@@ -22742,6 +22759,11 @@ struct Tile {
   std::vector<Emitter> emit;
   std::vector<FireEscape> escapes;
   std::vector<Light> lights;
+  std::vector<DoorLeaf> doors;
+  std::vector<HouseBlock> blocks;
+  std::vector<vec3> bulbs;
+  vec3 pendulum{0, 0, 0};
+  float pendulumTop = 0, nearR = 150, dropR = 230;
   vec4 fountain{0, 0, 0, 0};
   float d = 0, swap = -9;
   bool going = false;  // swap: when its near and far looks last changed places; going: on the way back to the far one
@@ -22996,6 +23018,24 @@ struct World {
     tile.push_back(std::move(t));
   }
   void listTiles() {
+    if(auto g=::city.osm.get()) {
+      const int side=int(28*g->step);
+      for(int j=0;j*28<g->nz-1;j++) for(int i=0;i*28<g->nx-1;i++) {
+        float x=g->tx+i*side,z=g->tz+j*side;
+        addTile(TK_BLOCK,i,j,x,std::min(x+side,g->tx+(g->nx-1)*g->step),z,std::min(z+side,g->tz+(g->nz-1)*g->step));
+      }
+      addTile(TK_WATER,0,0,-3000,3000,-3000,3000);
+      houseTile.clear();houseAt.clear();
+      for(size_t i=0;i<g->houses.size();i++) {
+        auto &b=g->houses[i];
+        if(!b.plan) {houseAt.push_back(nullptr);continue;}
+        addTile(TK_HOUSE,int(i),0,b.lo.x,b.hi.x,b.lo.y,b.hi.y);
+        const bool small=b.plan->kind=="house" || b.plan->kind=="small";
+        tile.back()->nearR=small?62.f:120.f;tile.back()->dropR=small?95.f:170.f;
+        houseTile.push_back(tile.back().get());houseAt.push_back(tile.back().get());
+      }
+      return;
+    }
     if(::city.custom){addTile(TK_BLOCK,0,0,-270,350,-180,180);return;}
     for (auto &b : gMap.block)
       if (b.special != BK_PARK) addTile(TK_BLOCK, b.id, 0, avX(b.i), avX(b.i + 1), stZ(b.n + 1), stZ(b.n));
@@ -23019,6 +23059,8 @@ struct World {
     addTile(TK_WATER, 0, 0, MAP_X0 - 1500, MAP_X1 + 1500, MAP_Z0 - 1500, MAP_Z1 + 1500);
   }
   static void buildNear(const Tile &t, Kit &k) {
+    if(t.kind==TK_HOUSE) { Kit::OsmTile{k,*::city.osm,-9999,9999,-9999,9999,false}.whole(t.a); return; }
+    if(::city.osm) { Kit::OsmTile{k,*::city.osm,t.x0,t.x1,t.z0,t.z1,false}.build(); k.edges(); k.settle(); return; }
     if(::city.custom) { k.district(); k.edges(); k.settle(); return; }
     if(::city.loaded) for(auto &o:rows(::city.objects)) {
       float x=field(o,"x"),z=field(o,"z");
@@ -23055,6 +23097,12 @@ struct World {
     k.settle();
   }
   static void buildFar(const Tile &t, Kit &k) {
+    if(::city.osm) {
+      if(t.kind==TK_WATER) k.osmBackdrop();
+      else if(t.kind==TK_HOUSE) Kit::OsmTile{k,*::city.osm,-9999,9999,-9999,9999,true}.whole(t.a);
+      else Kit::OsmTile{k,*::city.osm,t.x0,t.x1,t.z0,t.z1,true}.build();
+      return;
+    }
     if(::city.custom) return;
     switch (t.kind) {
       case TK_BLOCK:
@@ -23144,6 +23192,13 @@ struct World {
     t.escapes = std::move(k.escapes);
     t.emit = k.emit;
     t.lights = k.lights;
+    t.doors = std::move(k.doors);
+    for (auto &d : t.doors) d.id += t.sol0;
+    t.blocks = std::move(k.blocks);
+    for (auto &q : t.blocks) q.first += t.sol0;
+    t.bulbs = std::move(k.bulbs);
+    t.pendulum = k.pendulum;
+    t.pendulumTop = k.pendulumTop;
     if (len(vec3{k.fountain.x, 0, k.fountain.z}) > 0) {
     }
     t.mesh.commit(t.cm);
@@ -23156,6 +23211,7 @@ struct World {
     t.going = false;
     t.swap = -9;
     live++;
+    houseBlocks();
     relist();
     version++;
   }
@@ -23197,10 +23253,112 @@ struct World {
     t.glass.free();
     t.emit.clear();
     t.lights.clear();
+    t.doors.clear();
+    t.blocks.clear();
+    t.bulbs.clear();
     t.state = Tile::EMPTY;
+    houseBlocks();
     live--;
     relist();
     version++;
+  }
+  // ---- doors, and the solid stand-ins of houses that are not loaded ----
+  std::vector<Tile *> houseTile, houseAt;  // the tiles of all houses that can be entered; the same by house number, with gaps
+  void houseBlocks() {
+    if (houseTile.empty()) return;
+    for (auto &t : tile)
+      for (auto &q : t->blocks) {
+        const bool on = houseAt[q.house]->state != Tile::LIVE;
+        for (int i = q.first; i < q.first + q.n; i++) {
+          sol[i].y0 = on ? q.y0 : 9000;
+          sol[i].ya = sol[i].yb = on ? q.y1 : 9000;
+        }
+      }
+  }
+  static bool inDoorway(const DoorLeaf &d, vec3 p) {
+    if (p.y > d.hinge.y + d.h || p.y < d.hinge.y - 1.5f) return false;
+    vec3 q = p - d.hinge;
+    float s = clampf(dot(q, d.dir), 0, d.w);
+    return len(flat(q - d.dir * s)) < .42f;
+  }
+  void stepDoors(vec3 p, float dt) {
+    for (Tile *t : houseTile) {
+      if (t->state != Tile::LIVE) continue;
+      for (auto &d : t->doors) {
+        if (d.want == 0 && !d.shut && inDoorway(d, p)) d.want = d.open < 0 ? -1.f : 1.f;  // never close on the player
+        if (d.open != d.want) d.open += clampf(d.want - d.open, -dt * 2.4f, dt * 2.4f);
+        const bool shut = d.want == 0 && fabsf(d.open) < .3f;
+        if (shut == d.shut) continue;
+        d.shut = shut;
+        sol[d.id].y0 = shut ? d.hinge.y : 9000;
+        sol[d.id].ya = sol[d.id].yb = shut ? d.hinge.y + d.h : 9000;
+      }
+    }
+  }
+  // The door in front of p: 0 none, 1 closed, 2 open. With act set it is opened or closed.
+  int useDoor(vec3 p, vec3 look, bool act) {
+    Tile *in = nullptr;
+    DoorLeaf *best = nullptr;
+    float bd = 1.9f;
+    look = norm(flat(look));
+    for (Tile *t : houseTile) {
+      if (t->state != Tile::LIVE || t->dist(p) > 3) continue;
+      for (auto &d : t->doors) {
+        if (fabsf(d.hinge.y - p.y) > 1.3f) continue;
+        vec3 q = flat(d.hinge + d.dir * (d.w * .5f) - p);
+        float l = len(q), k = l - .8f * dot(look, q) / std::max(l, .01f);
+        if (l > 1.9f || (l > .7f && dot(look, q) < .1f * l) || k > bd) continue;
+        bd = k;
+        best = &d;
+        in = t;
+      }
+    }
+    if (!best) return 0;
+    const bool open = best->want != 0;
+    if (!act) return open ? 2 : 1;
+    for (auto &d : in->doors) {
+      if (&d != best && (!best->group || d.group != best->group)) continue;
+      vec3 away = flat(d.hinge - p), swing{-d.dir.z, 0, d.dir.x};
+      d.want = open ? 0.f : dot(away, swing) >= 0 ? 1.f : -1.f;
+    }
+    return open ? 2 : 1;
+  }
+  void drawDoors(MB &m, vec3 eye) {
+    for (Tile *t : houseTile) {
+      if (t->state != Tile::LIVE || t->dist(eye) > 55) continue;
+      for (auto &d : t->doors) {
+        if (len(d.hinge - eye) > (d.group ? 55 : 26) || (!d.group && fabsf(d.hinge.y - eye.y) > 7)) continue;
+        const float yaw = atan2f(d.dir.z, d.dir.x) + d.open * 1.62f;
+        m.X = mAt(d.hinge, yaw);
+        m.st = S(d.col, d.glassy ? M_METAL : M_WOOD, .5f);
+        const float w = d.w, h = d.h;
+        if (d.glassy) {
+          for (float x : {.04f, w - .04f}) m.box({x, h * .5f, 0}, {.04f, h * .5f, .025f});
+          for (float y : {.09f, h * .42f, h - .05f}) m.box({w * .5f, y, 0}, {w * .5f, y < .2f ? .09f : .04f, .022f});
+          m.st = S(0xc8ccd0, M_METAL, .3f, 0, .9f);
+          for (float s : {-.06f, .06f}) m.cyl({w - .16f, .8f, s}, {w - .16f, 1.5f, s}, .016f, .016f, 6, true);
+        } else {
+          m.box({w * .5f, h * .5f, 0}, {w * .5f, h * .5f, .02f});
+          m.st = S(d.col * .8f, M_WOOD, .55f);
+          for (float s : {-1.f, 1.f})
+            for (float y : {h * .27f, h * .72f}) m.box({w * .5f, y, s * .024f}, {w * .33f, h * .17f, .006f});
+          m.st = S(0xc9b06a, M_METAL, .3f, 0, .9f);
+          for (float s : {-1.f, 1.f}) m.cyl({w - .08f, 1.02f, s * .02f}, {w - .08f, 1.02f, s * .075f}, .03f, .03f, 8, true);
+        }
+      }
+      if (t->pendulumTop > 0) {
+        const float a = .075f * sinf(gTime * 1.02f), turn = gTime * .002f, L = t->pendulumTop - t->pendulum.y;
+        vec3 top{t->pendulum.x, t->pendulumTop, t->pendulum.z}, bob = top + vec3{sinf(a) * cosf(turn), 0, sinf(a) * sinf(turn)} * (L - .75f);
+        bob.y = top.y - cosf(a) * (L - .75f);
+        m.X = mTrans({0, 0, 0});
+        m.st = S(0x8d9296, M_METAL, .3f);
+        m.cyl(bob, top, .012f, .012f, 4, false);
+        m.st = S(0xd8b45a, M_METAL, .18f, 0, 1);
+        m.ball(bob, {.32f, .32f, .32f}, 20, 12);
+        m.cyl(bob - vec3{0, .5f, 0}, bob - vec3{0, .3f, 0}, .004f, .03f, 8, true);
+      }
+    }
+    m.X = mTrans({0, 0, 0});
   }
   void relist() {
     emit.clear();
@@ -23305,14 +23463,14 @@ struct World {
         int s = t->state;
         if (s == Tile::QUEUED) busy++;
         if (s == Tile::LIVE) {
-          const bool out = t->d > DROP_R && !hold;
+          const bool out = t->d > t->dropR && !hold;
           if (out != t->going) {
             t->going = out;
             t->swap = gTime - std::max(0.f, SWAP - (gTime - t->swap));
           }
           if (out && (block || gTime - t->swap >= SWAP)) drop(*t);
         }
-        if (s == Tile::EMPTY && t->d < NEAR_R) want.push_back(t.get());
+        if (s == Tile::EMPTY && t->d < t->nearR) want.push_back(t.get());
         if (s == Tile::BUILT || (s == Tile::QUEUED && t->d < 1)) {
         }
       }
@@ -23340,7 +23498,7 @@ struct World {
         done++;
       }
       for (auto &t : tile)
-        if (t->state != Tile::LIVE && t->kind != TK_WATER) gap |= block ? t->d < NEAR_R : t->d < 1;
+        if (t->state != Tile::LIVE && t->kind != TK_WATER) gap |= block ? t->d < t->nearR : t->d < 1;
       if (!gap) return;
       std::this_thread::sleep_for(std::chrono::milliseconds(1));  // the ground under the player must exist before the next step
     }
@@ -23362,6 +23520,9 @@ struct World {
       } else if (t->far.n)
         R.statics.push_back(&t->far);
       if (t->state != Tile::LIVE) continue;
+      if (!t->bulbs.empty() && t->dist(eye) < 24)
+        for (vec3 q : t->bulbs)
+          if (fabsf(q.y - eye.y) < 9 && len(q - eye) < 34) R.light(q, vec3{1.f, .86f, .66f} * .8f, 7.5f);
       if (gEnv.lamps())
         for (auto &l : t->lights)
           if (len(l.p - eye) < l.r + 160) R.light(l.p, l.c * (gEnv.night() * .5f), l.r, l.d, l.cone);

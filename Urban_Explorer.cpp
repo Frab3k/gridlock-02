@@ -19815,7 +19815,7 @@ struct Ears {
     o.crowd = (o.crowd + FOLK[ds] * (1 - .30f * night) * (1 - .8f * late) * (1 - .8f * gEnv.rain)) * cold;
     const float north = smooth(PARK_Z1 + 30, PARK_Z1 - 60, p.z) * smooth(PARK_X0 - 30, PARK_X0 + 40, p.x) * smooth(PARK_X1 + 30, PARK_X1 - 40, p.x),
                 jersey = ds == DS_JERSEY ? smooth(NJ_SHORE, NJ_TOP - 80, p.x) : 0,
-                dw = std::min(std::min(fabsf(p.x - SHORE_W), fabsf(p.x - SHORE_E)), fabsf(p.x - NJ_SHORE)), over = inRiver(p.x) ? 1.f : 0.f,
+                dw = std::min(std::min(fabsf(p.x - SHORE_W), fabsf(p.x - SHORE_E)), fabsf(p.x - NJ_SHORE)), over = inRiver(p.x, p.z) ? 1.f : 0.f,
                 shore = std::max(over, smooth(170, 15, dw));
     const bool bridge = onBridge(p);
     const float dry = 1 - gEnv.rain, dawn = 1 + .8f * smooth(4.5f, 5.8f, h) * smooth(9.5f, 7, h);
@@ -21369,7 +21369,7 @@ static void scatter(Vehicle &c, vec3 at, vec3 v, float bang) {
   fx.burst(at, v + vec3{0, 1.2f, 0}, 5 + (int)(24 * k), 2 + 3 * k, {.05f, .05f, .055f}, 1, .017f, Fx::DROP, 9.8f, 1.3f);
   if (bang > 9)
     fx.burst(at, v + vec3{0, 2.2f + 2 * k, 0}, 2 + (int)(9 * k), 2 + 3 * k, k > .7f ? c.col * .6f : vec3{.06f, .06f, .065f}, 1, .034f, Fx::DROP, 9.8f, 1.5f);
-  if (const float g = W.ground(at.x, at.z, at.y + .3f).y; at.y - g < 1.6f && !inRiver(at.x))
+  if (const float g = W.ground(at.x, at.z, at.y + .3f).y; at.y - g < 1.6f && !inRiver(at.x, at.z))
     fx.litter({at.x + c.v.x * .06f, g, at.z + c.v.z * .06f}, .6f + 1.1f * k, .30f + .60f * k, c.col);
 }
 // A moment after a hard hit it shows what else has gone: the radiator, the horn.
@@ -24240,7 +24240,7 @@ inline void Garage::draw(const Snap &s, const View &vw) {
 // Is every tile under a point built, so that a wheel finds the road there? Beyond the loaded city there are no decks, kerbs or walls.
 static bool tileReady(vec3 p) {
   for (auto &t : W.tile)
-    if (t->kind != TK_WATER && t->state != Tile::LIVE && p.x >= t->x0 && p.x <= t->x1 && p.z >= t->z0 && p.z <= t->z1) return false;
+    if (t->kind != TK_WATER && t->kind != TK_HOUSE && t->state != Tile::LIVE && p.x >= t->x0 && p.x <= t->x1 && p.z >= t->z0 && p.z <= t->z1) return false;
   return true;
 }
 // Can things appear or vanish at p without the player noticing? near: never closer than this.
@@ -31858,7 +31858,11 @@ struct Player {
       return;
     }
     if (in.hit[K_ACT] && grabEscape(true)) return;
-    if ((scanIn -= dt) <= 0) { grabEscape(false); scanIn=.12f; }
+    if (in.hit[K_ACT] && W.useDoor(hero.p, hero.look, true)) {snd.play(SX_DOOR, .45f);return;}
+    if ((scanIn -= dt) <= 0) {
+      if (!grabEscape(false)) if (int d = W.useDoor(hero.p, hero.look, false)) gDash.hint(d == 1 ? "[E] Open door" : "[E] Close door", .22f);
+      scanIn=.12f;
+    }
     if (in.hit[K_RESET] && ground && act == A_MOVE && len(hv) < .6f && sinceMode > 1) {
       vec3 p = hero.p;
       float y = hero.yaw;
@@ -35128,7 +35132,7 @@ void Police::fly(float dt) {
     float s = 0;
     int w = streets.nearest(who, s);
     vec3 d{1, 0, 0}, t = w >= 0 ? streets.at(2 * w, s, &d) : who;
-    const bool open = w < 0 || len(flat(t - who)) > 45 || inRiver(who.x) || (w < (int)gMap.road.size() && gMap.road[w].kind == RK_BRIDGE);
+    const bool open = w < 0 || len(flat(t - who)) > 45 || inRiver(who.x, who.z) || (w < (int)gMap.road.size() && gMap.road[w].kind == RK_BRIDGE);
     vec3 back = norm(flat(c.p - who) + vec3{.01f, 0, 0});
     if (open)
       c.via = who + back * 24.f + vec3{-d.z, 0, d.x} * 20.f;
@@ -44321,6 +44325,23 @@ struct Chart {
     auto C = [](unsigned h, float a = 1) { return Ink::C(h, a); };
     const float FAR = 4200;
     const vec4 road = C(ROAD), walk = C(WALK), dim = C(0x403e46);
+    if(auto g=city.osm.get()) {
+      rect(g->x0,g->z0,g->x1,g->z1,walk);
+      for(float z=g->z0;z<g->z1;z+=8) for(float x=g->x0;x<g->x1;x+=8)
+        if(g->wet(x+4,z+4)) rect(x,z,x+8,z+8,C(WATER));
+      for(auto &a:g->areas) if(a.kind!="plaza" && a.kind!="sand" && a.kind!="pitch")
+        for(auto &p:a.tri) fill(p,C(a.kind=="water"?WATER:GREEN));
+      for(auto &r:g->roads) if(r.kind=="walk" || r.kind=="steps") band(r.p,r.width*.5f,.4f,C(0x68636b));
+      for(auto &r:g->roads) if(r.kind=="rail") band(r.p,.8f,.6f,C(0x2a2830));
+      for(auto &r:g->roads) if(r.kind=="road") band(r.p,r.width*.5f,.9f,road);
+      for(auto &d:g->decks) {
+        std::vector<vec2> p;
+        for(vec3 q:d.p) p.push_back({q.x,q.z});
+        band(p,d.width*.5f,1,d.kind=="rail"?C(0x2a2830):d.kind=="road"?road:C(0x68636b));
+      }
+      for(auto &b:g->houses) for(auto &p:b.tri) fill(p,C(0x282f3e));
+      return;
+    }
     if(city.custom) {
       rect(-270,-180,city.west,180,walk);
       rect(city.crest,-180,city.toe,180,C(GREEN));
@@ -44590,6 +44611,10 @@ struct Chart {
     glBufferData(GL_ARRAY_BUFFER, vb.size() * sizeof(V), vb.data(), GL_STATIC_DRAW);
     arrays(rao, rbo);
     std::vector<V>().swap(vb);
+    if(city.osm) {
+      marks={{"POWISLE",{-120,230},0},{"WISLA",{470,70},0},{"SKARPA",{-520,40},1},{"ELEKTROWNIA",{0,0},1},{"CN KOPERNIK",{55,-120},1},{"BUW",{-190,-205},1},{"MOST SWIETOKRZYSKI",{440,-125},1}};
+      return;
+    }
     if(city.custom) {
       marks={{"POWISLE",{-60,-45},0},{"PRAGA",{250,-45},0},{"STADION NARODOWY",city.stadium,0},{"CN KOPERNIK",{22,-61},1},{"ELEKTROWNIA",{-33,-26},1},{"SKARPA",{-148,44},1},{"WISLA",{110,70},0},{"MOST SWIETOKRZYSKI",{110,city.bridge},1}};
       return;
@@ -44715,7 +44740,7 @@ struct Chart {
     }
     if(city.custom) {
       way={from};
-      if((from.x<city.west && to.x>city.east)||(from.x>city.east && to.x<city.west)) {
+      if(!city.osm) if((from.x<city.west && to.x>city.east)||(from.x>city.east && to.x<city.west)) {
         bool east=from.x<to.x;
         way.push_back({east?city.west-5:city.east+5,0,city.bridge});
         way.push_back({east?city.east+5:city.west-5,0,city.bridge});
@@ -45029,6 +45054,7 @@ struct Chart {
         {"MIDTOWN EAST", {1300, -420}},  {"TURTLE BAY", {1580, 114}},       {"PALISADE HEIGHTS", {-1600, -520}}, {"HUDSON PIERS", {-420, 560}},
         {"MURRAY HILL", {1320, 800}}};
     if(city.custom) {
+      if(city.osm && k>.85f) for(auto &r:city.osm->names) name(FN_DIN,13,r.p,Ink::C(Ink::PAPER),r.text.c_str(),r.angle,.03f,2);
       if(k>.85f) for(auto &r:rows(city.streets))
         name(FN_DIN,13,{field(r,"x"),field(r,"z")},Ink::C(Ink::PAPER),label(r,"name").c_str(),
              field(r,"width")<field(r,"depth") ? -PI/2 : 0,.03f,2);
@@ -45740,6 +45766,14 @@ struct Front {
   }
   // Called once per frame on the title. Cuts happen in the dark, where a moment's wait for the new surroundings does not show.
   View fly(float dt) {
+    if(city.osm) {
+      View v;
+      focus={0,8,0};
+      float a=.9f+.16f*sinf(t*.05f);
+      v.eye={190*cosf(a),74,190*sinf(a)};
+      v.at={-40,8,-20};
+      return v;
+    }
     if(city.custom) {
       focus={city.west,0,city.bridge};
       View v;
@@ -45842,9 +45876,9 @@ struct Front {
       return {{"RESUME", 0}, {"MAP", 1},     {"CONTROLS", 2},
               {"STATS", 3},  {"OPTIONS", 4}, {!asked ? "QUIT" : saves.lost ? "QUIT AND LOSE IT?" : "SAVE AND QUIT?", 5}};
 #ifdef _WIN32
-    const char *other=city.custom?"GO TO MANHATTAN":"GO TO POWISLE";
-    if (saves.held.begun()) return {{"CONTINUE", 6}, {asked ? "START OVER?" : "NEW GAME", 7}, {other,8}, {"CONTROLS", 2}, {"OPTIONS", 4}, {"QUIT", 5}};
-    return {{"OPEN CASE", 0}, {other,8}, {"CONTROLS", 2}, {"OPTIONS", 4}, {"QUIT", 5}};
+    const char *other=city.custom?"GO TO MANHATTAN":"GO TO POWISLE",*osm=city.osm?"GO TO POWISLE":"GO TO POWISLE 1:1";
+    if (saves.held.begun()) return {{"CONTINUE", 6}, {asked ? "START OVER?" : "NEW GAME", 7}, {other,8}, {osm,9}, {"CONTROLS", 2}, {"OPTIONS", 4}, {"QUIT", 5}};
+    return {{"OPEN CASE", 0}, {other,8}, {osm,9}, {"CONTROLS", 2}, {"OPTIONS", 4}, {"QUIT", 5}};
 #else
     if (saves.held.begun()) return {{"CONTINUE",6},{asked?"START OVER?":"NEW GAME",7},{"CONTROLS",2},{"OPTIONS",4},{"QUIT",5}};
     return {{"OPEN CASE",0},{"CONTROLS",2},{"OPTIONS",4},{"QUIT",5}};
@@ -45944,7 +45978,11 @@ struct Front {
         switch (it[sel].second) {
 #ifdef _WIN32
           case 8:
-            switchCity=true;
+            nextCity=city.custom?"manhattan":"powisle";
+            quit=true;
+            break;
+          case 9:
+            nextCity=city.osm?"powisle":"powisle-osm";
             quit=true;
             break;
 #endif
@@ -46103,7 +46141,7 @@ struct Front {
         logo(66, 152, z, t * .8f);
         Hud::Fx f = Hud::ol(2);
         f.track = .06f;
-        ink.text(FN_CAPS, 19, 70, 152 + z * .60f + 42, C(Ink::PAPER, smooth(.9f, 1.3f, t)), city.custom ? "WARSZAWA   /   POWISLE     +     PRAGA" : "MIDTOWN CASE FILES   /   THE MISSING NEGATIVES", -1, f);
+        ink.text(FN_CAPS, 19, 70, 152 + z * .60f + 42, C(Ink::PAPER, smooth(.9f, 1.3f, t)), city.osm ? "POWISLE 1:1   /   (C) OPENSTREETMAP CONTRIBUTORS, GUGIK" : city.custom ? "WARSZAWA   /   POWISLE     +     PRAGA" : "MIDTOWN CASE FILES   /   THE MISSING NEGATIVES", -1, f);
       } else
         logo(66, 104, z * .72f, 9);
       column(74, page == HOME ? 322 : 300, 1);
@@ -46601,11 +46639,21 @@ struct Game {
     missions.init();
     if(city.custom) {
       W.fountainR=0;
+      if(city.osm) {
+        vec3 p=city.start;
+        cars.spawn(VK_BMX,onLand({p.x+2,p.y+1,p.z+1}),0,VM_PARKED,rgb(0xe1562a));
+        auto &list=city.osm->parked;
+        for(int i=0;i<int(list.size()*city.traffic);i++) {
+          vec3 at{list[i].x,city.osm->at(list[i].x,list[i].y)+.1f,list[i].y};
+          cars.spawn(i%3?VK_SEDAN:VK_VAN,onLand(at),list[i].z,VM_PARKED);
+        }
+      } else {
       cars.spawn(VK_BMX,onLand({-28,1,7.8f}),0,VM_PARKED,rgb(0xe1562a));
       cars.spawn(VK_SEDAN,onLand({-17,1,4.6f}),0,VM_PARKED,rgb(0x235368));
       for(int i=0;i<int(city.traffic*24);i++) {
         float x=i%2 ? 187.4f:17.5f,z=-137.f+float(i/2)*24;
         cars.spawn(i%3?VK_SEDAN:VK_VAN,onLand({x,1,z}),PI/2,VM_PARKED);
+      }
       }
     }
     show(.95f);
@@ -46738,6 +46786,7 @@ struct Game {
     hero.look = norm(hero.mode == PM_BOARD ? yawDir(cam.yaw) : yawDir(mcam.yaw) + vec3{0, -sinf(mcam.pitch), 0});
     stuntStep(DT);
     player.step(k, DT);
+    W.stepDoors(hero.p, DT);
     if (hero.mode == PM_BOARD) {
       sk8.step(k);
       hero.p = sk8.pos;
@@ -46985,6 +47034,7 @@ struct Game {
     MB b(&m);
     const Snap &s = shown;
     Kit::westLive(b, v.eye);
+    W.drawDoors(b, v.eye);
     bool firstPerson = (player.act==Player::A_LADDER && player.escape.interior) || mcam.binoculars || (mcam.mode==0 && !player.lookBack &&
         (s.mode==PM_FOOT || s.mode==PM_BIKE || s.mode==PM_CAR));
     if (!(mode==PLAY && firstPerson && !missions.talking())) player.draw(b,s,v);

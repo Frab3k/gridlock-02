@@ -139,7 +139,7 @@ struct Desktop {
     SDL_GL_SwapWindow(win);
   }
   void run() {
-    saves.open(Saves::folder()+(city.custom?"/powisle":""));
+    saves.open(Saves::folder()+(city.custom?"/"+city.dir.filename().string():std::string()));
     game.init([this](float k){ loading(k); });
     game.warm(0,w,h,scale,[this](float k){ loading(.95f+.05f*k); });
     game.in=Input();
@@ -173,9 +173,11 @@ struct Desktop {
   }
 };
 int main(int argc, char **argv) {
-  bool warsaw=argc<2 || std::string(argv[1])!="--manhattan";
+  std::string world=argc<2?"powisle":argv[1];
+  if(world.rfind("--",0)==0) world=world.substr(2);
+  if(world!="manhattan" && world!="powisle-osm") world="powisle";
   try {
-    city.load(std::filesystem::u8path(SDL_GetBasePath())/"worlds",warsaw);
+    city.load(std::filesystem::u8path(SDL_GetBasePath())/"worlds",world);
     applyCityCases();
   } catch(const std::exception &e) {
     fprintf(stderr,"%s\n",e.what());
@@ -193,10 +195,10 @@ int main(int argc, char **argv) {
   SDL_GL_DestroyContext(app.ctx);
   SDL_DestroyWindow(app.win);
   SDL_Quit();
-  if(switchCity) {
+  if(!nextCity.empty()) {
     wchar_t exe[32768];
     GetModuleFileNameW(nullptr,exe,32768);
-    std::wstring cmd=L"\""+std::wstring(exe)+L"\" "+(city.custom?L"--manhattan":L"--powisle");
+    std::wstring cmd=L"\""+std::wstring(exe)+L"\" --"+std::wstring(nextCity.begin(),nextCity.end());
     STARTUPINFOW si{}; si.cb=sizeof(si); PROCESS_INFORMATION proc{};
     if(!CreateProcessW(exe,cmd.data(),nullptr,nullptr,FALSE,0,nullptr,nullptr,&si,&proc)) return 1;
     CloseHandle(proc.hThread); CloseHandle(proc.hProcess);

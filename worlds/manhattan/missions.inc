@@ -427,6 +427,11 @@ struct Missions {
       auto &p=walkers[i];
       p.on=false;
       if(i>=int(32*city.people)) continue;
+      if(city.osm) {
+        auto &s=city.osm->strolls;
+        if(i<int(s.size())) p.put(C_FARE,onLand({s[i].x,city.osm->at(s[i].x,s[i].y)+.1f,s[i].y}),0,500+i);
+        continue;
+      }
       float bank=i%2 ? city.west-11.f : city.east+10.f;
       vec3 at=i%4==0 ? vec3{city.west+6+i*3.f,1,city.bridge+(i%8?7.f:-7.f)}
                        : vec3{bank+(i%3)*1.25f,1,float(-139+(i*61)%275)};
@@ -1168,7 +1173,7 @@ void Missions::script(float) {
     const vec3 foot=ladderBase;
     const bool above=player.roofArrivals!=startArrival && len(flat(player.lastRoof-city.roof))<1;
     if (!above || len(hero.p-player.lastRoof)>5) {
-      goal(foot,player.act==Player::A_LADDER ? "Hold W to the roof" : city.custom ? "E at the marked doorway, then hold W" : "E at the gold ladder, then hold W",1.3f);
+      goal(foot,player.act==Player::A_LADDER ? "Hold W to the roof" : city.custom && !city.osm ? "E at the marked doorway, then hold W" : "E at the gold ladder, then hold W",1.3f);
       return;
     }
     auto &man=act[1];
@@ -1900,7 +1905,12 @@ void Missions::step(float dt) {
     if(!p.on) continue;
     if(p.there()) {
       vec3 q=p.home;
-      if(i%4==0) q.x=p.p.x>(city.east+city.west)/2?city.west+3:city.east-3;
+      if(city.osm) {
+        vec4 s=city.osm->strolls[i];
+        vec3 a{s.x,0,s.y},b{s.z,0,s.w};
+        q=len2(flat(p.p-a))<len2(flat(p.p-b))?b:a;
+        q.y=city.osm->at(q.x,q.z);
+      } else if(i%4==0) q.x=p.p.x>(city.east+city.west)/2?city.west+3:city.east-3;
       else q.z=p.p.z>0?-149.f:149.f;
       p.walk(q,1.1f+.15f*(i%4));
     }

@@ -15,7 +15,7 @@ int main() {
   glewExperimental = GL_TRUE;
   if (!ctx || glewInit()!=GLEW_OK) return 2;
   glGetError();
-  city.load("worlds",false);
+  city.load("worlds","manhattan");
   applyCityCases();
   game.init();
 

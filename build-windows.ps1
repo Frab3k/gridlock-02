@@ -38,11 +38,11 @@ try {
     Copy-UrbanExplorerDependencies $exe
     Copy-Item -LiteralPath EDYTOR.md -Destination $output.FullName
     Copy-Item -LiteralPath vendor/picojson.h -Destination (Join-Path $output.FullName "picojson-notice.txt")
-    foreach ($city in 'manhattan','powisle') {
+    foreach ($city in 'manhattan','powisle','powisle-osm') {
         $dest = New-Item -ItemType Directory -Force (Join-Path $output.FullName "worlds\$city")
         foreach ($json in Get-ChildItem "worlds\$city\*.json") {
             $to = Join-Path $dest.FullName $json.Name
-            if (!(Test-Path -LiteralPath $to)) { Copy-Item -LiteralPath $json.FullName -Destination $to }
+            if (!(Test-Path -LiteralPath $to) -or $json.Name -eq 'geo.json') { Copy-Item -LiteralPath $json.FullName -Destination $to }
         }
     }
     Write-Output "Ready: $exe ($($seen.Count) DLLs)"
