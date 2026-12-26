@@ -1,4 +1,8 @@
-# Urban_Explorer • Midtown Case Files
+# Urban_Explorer - Powisle and Manhattan
+
+Windows starts on the Vistula. Follow the marked entrance on Zajecza, climb the internal stairs at Elektrownia Powisle and observe the opposite sidewalk. Switch to Manhattan in the main menu. See [the editor guide](EDYTOR.md) for map data and editing controls.
+
+## Manhattan campaign
 
 Manhattan, October 2002. A photographer's negatives have disappeared. Follow a cab receipt, trace a courier, reconcile two clocks and identify the author of a forged demolition order. The rooftop surveillance assignment opens a five-case campaign.
 
@@ -10,7 +14,11 @@ The Silent Courier includes a reconstruction on an Urban 24. Use **F** to mount 
 
 This branch builds on the Urban_Explorer port of GRIDLOCK '02 from Bijan Bowen’s Claude Opus 5.6 test. It keeps a separate save directory. Closed cases persist between sessions. An unfinished case starts over.
 
-## Fire escapes
+## Powisle stairwells
+
+Use E at an entrance and hold W to climb the internal flights. At the roof exit, press E then S to descend. Short service ladders lead from flat roofs to raised service rooms. The local grid follows the river and bridge axes. The escarpment rises 20 metres to the west. The terrain parameters and stadium centre are in world.json.
+
+## Manhattan fire escapes
 
 Approach the bottom of a fire escape on foot and press **E**. Hold **W** to climb or **S** to descend. Release the key to pause safely. Press **E** at a landing to walk around. Press **E** again at the landing to reattach. Hold **W** through the landings to step onto the roof. Return to the top of the ladder and use **E**, then **S**, to climb down. **Space** jumps away from the ladder and normal fall damage applies.
 
@@ -36,7 +44,7 @@ Each JSON campaign has five slots. Slot 4 opens the rooftop investigation. The o
 
 ## Run it on Windows x64
 
-Open `build\world-editor\Urban_Explorer.exe` after building. Keep the DLLs in the same folder.
+Open `build\powisle\Urban_Explorer.exe` after building. Keep the DLLs in the same folder.
 The graphics driver must support OpenGL 4.1 core. Press **F11** for full screen.
 Powisle uses the powisle subfolder. Manhattan progress is saved in `%APPDATA%\Urban_Explorer Detective\save.txt`.
 
@@ -52,7 +60,7 @@ From PowerShell in this directory, run
 
 ```powershell
 .\build-windows.ps1 -Bin C:\msys64\ucrt64\bin
-.\build\world-editor\Urban_Explorer.exe
+.\build\powisle\Urban_Explorer.exe
 ```
 
 Omit `-Bin` for the local toolchain in `%LOCALAPPDATA%\GridlockBuild\ucrt64\bin`.
@@ -66,11 +74,11 @@ After the Windows build, run these commands from PowerShell with the same UCRT64
 
 ```powershell
 $compiler = "$env:LOCALAPPDATA\GridlockBuild\ucrt64\bin\g++.exe"
-& $compiler -std=c++17 -O0 '-Wa,-mbig-obj' test-cases.cpp -o build\world-editor\test-cases.exe -lSDL3 -lglew32 -lopengl32 -lcairo '-Wl,--stack,33554432'
+& $compiler -std=c++17 -O0 '-Wa,-mbig-obj' test-cases.cpp -o build\powisle\test-cases.exe -lSDL3 -lglew32 -lopengl32 -lcairo '-Wl,--stack,33554432'
 $env:URBAN_TEST_CITY = 'powisle'
-.\build\world-editor\test-cases.exe
+.\build\powisle\test-cases.exe
 $env:URBAN_TEST_CITY = 'manhattan'
-.\build\world-editor\test-cases.exe
+.\build\powisle\test-cases.exe
 ```
 
 The test initializes the game in a hidden OpenGL window, checks fire escape traversal, zoom limits, photo capture, album reload, surveillance and steering, moves the player to each clue, simulates airborne and landing states and checks both rejected and accepted answers. It leaves player saves untouched.
@@ -80,8 +88,8 @@ The test initializes the game in a hidden OpenGL window, checks fire escape trav
 Use the same compiler and libraries as the campaign test. The sweep streams every non-water tile, climbs and descends every generated escape, and checks body clearance, support at landings and reattachment on the roof. It exits with a nonzero status on failure.
 
 ```powershell
-& $compiler -std=c++17 -Og '-Wa,-mbig-obj' test-escapes.cpp -o build\world-editor\test-escapes.exe -lSDL3 -lglew32 -lopengl32 -lcairo '-Wl,--stack,33554432'
-.\build\world-editor\test-escapes.exe
+& $compiler -std=c++17 -Og '-Wa,-mbig-obj' test-escapes.cpp -o build\powisle\test-escapes.exe -lSDL3 -lglew32 -lopengl32 -lcairo '-Wl,--stack,33554432'
+.\build\powisle\test-escapes.exe
 ```
 
 ## Run it on macOS

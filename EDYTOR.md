@@ -2,6 +2,12 @@
 
 Gra domyślnie otwiera Powiśle. W menu wybierz **Go to Manhattan** lub **Go to Powisle**. Gra uruchomi się ponownie w wybranym mieście. Mapy mają niezależne postępy i albumy. Świat Warszawy jest autorską interpretacją obu brzegów Wisły.
 
+## Powiśle i Praga
+
+Przy oznaczonych drzwiach Elektrowni od strony Zajęczej naciśnij **E** i trzymaj **W**. Na dachu obróć się ku przeciwnej stronie ulicy i włącz lornetkę klawiszem **B**. Do zejścia służy **E** przy wyjściu z klatki i **S**. Drabinki techniczne łączą dach z nadbudówkami.
+
+To pomniejszony model do gry. Lokalne osie podążają wzdłuż Wisły i mostu. Układ ulic, proporcje obiektów i ich detale są przybliżone. W pliku world.json parametr escarpment opisuje położenie górnej i dolnej krawędzi skarpy oraz jej wysokość w metrach. Pole stadium zawiera środek stadionu. Modele regionalne znajdują się w worlds/powisle/architecture.inc i worlds/district.inc.
+
 ## Pierwsza zmiana
 
 1. Wybierz **Open Case** lub **Continue**. Stań na chodniku i zamknij notes.
@@ -14,7 +20,7 @@ Każde zatwierdzenie zapisuje zmieniony plik z kopią poprzedniej wersji pod roz
 
 ## Dane
 
-Edytuj katalog **worlds** obok pliku EXE. W repozytorium po kompilacji będzie to **build/world-editor/worlds**. Skrypt kompilacji kopiuje tylko brakujące pliki JSON. Aby przenieść zmiany do repozytorium, skopiuj wybrane pliki z katalogu gry do odpowiadającego katalogu źródłowego.
+Edytuj katalog **worlds** obok pliku EXE. W repozytorium po kompilacji będzie to **build/powisle/worlds**. Skrypt kompilacji kopiuje tylko brakujące pliki JSON. Aby przenieść zmiany do repozytorium, skopiuj wybrane pliki z katalogu gry do odpowiadającego katalogu źródłowego.
 
 | Plik | Zakres |
 | --- | --- |
@@ -31,4 +37,4 @@ Współrzędne są w metrach. X rośnie na wschód, Z na południe. W tropie zaw
 
 Manhattan zawiera katalog 5468 budynków zwykłych kwartałów. Zmiany nakładają się na plan proceduralny. Obiekty specjalne, siatka dróg, mosty i część dekoracji pozostają w silniku. Nowe obiekty na Manhattanie należy stawiać w obrębie kwartałów. W edytorze można przesuwać budynki Manhattanu lokalnie, w granicach 15 metrów na zmianę. Zmiany ulic i scenariuszy wykonuje się w JSON. Narzędzie export-manhattan.cpp odtwarza bazowy katalog i pierwotne sprawy w build/export.
 
-Powiśle ma własną uproszczoną mapę, most i osobne śledztwa. Budynki korzystają z tych samych modeli fasad co Manhattan. Ruch na bulwarach obejmuje pieszych i dostępne pojazdy. Automatyczny ruch drogowy po warszawskiej sieci ulic nie jest jeszcze obsługiwany. Gra obsługuje dwa przygotowane miasta. Dodanie trzeciego profilu, dodatkowych etapów misji lub nowego rodzaju obiektu wymaga zmiany silnika.
+Powiśle ma własną uproszczoną mapę, most i osobne śledztwa. Zabudowa mieszkalna ma powtarzalne fasady wzorowane na warszawskich blokach. Elektrownia i Kopernik mają własne bryły. Ruch na bulwarach obejmuje pieszych i dostępne pojazdy. Automatyczny ruch drogowy po warszawskiej sieci ulic nie jest jeszcze obsługiwany. Gra obsługuje dwa przygotowane miasta. Dodanie trzeciego profilu, dodatkowych etapów misji lub nowego rodzaju obiektu wymaga zmiany silnika.

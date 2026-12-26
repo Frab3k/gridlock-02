@@ -47,7 +47,7 @@ struct CityEditor {
   }
   void zoom(float ticks){altitude=clampf(altitude*powf(.9f,ticks),32,480);}
   void pan(float x,float z) {
-    focus.x=clampf(focus.x+x*altitude*.0013f,city.custom?-190.f:MAP_X0,city.custom?340.f:MAP_X1);
+    focus.x=clampf(focus.x+x*altitude*.0013f,city.custom?-260.f:MAP_X0,city.custom?340.f:MAP_X1);
     focus.z=clampf(focus.z+z*altitude*.0013f,city.custom?-170.f:MAP_Z0,city.custom?170.f:MAP_Z1);
   }
   void select() {
@@ -93,7 +93,9 @@ struct CityEditor {
         float w=field(*it,"width")/2,d=field(*it,"depth")/2;
         if(!city.custom) checkCity(fabsf(field(*it,"x")-x)<15 && fabsf(field(*it,"z")-z)<15,"keep lot in its block");
         if(city.custom) {
-          checkCity((x+w<city.west || x-w>city.east) && x-w>-198 && x+w<348 && fabsf(z)+d<175,"outside dry land");
+          checkCity((x+w<city.west || x-w>city.east) && x-w>-268 && x+w<348 && fabsf(z)+d<175,"outside dry land");
+          checkCity(x+w<city.crest || x-w>city.toe,"escarpment");
+          checkCity(fabsf(city.stadium.x-x)>w+47 || fabsf(city.stadium.y-z)>d+54,"stadium");
           for(auto &road:rows(city.streets))
             checkCity(fabsf(field(road,"x")-x)>=w+field(road,"width")/2 || fabsf(field(road,"z")-z)>=d+field(road,"depth")/2,"road occupied");
         }

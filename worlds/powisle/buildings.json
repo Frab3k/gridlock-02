@@ -1,7 +1,7 @@
 [
   {
     "id": "dom-0-0",
-    "x": -154,
+    "x": -235,
     "z": 26,
     "width": 24,
     "depth": 20,
@@ -12,7 +12,7 @@
   },
   {
     "id": "dom-0-1",
-    "x": -126,
+    "x": -204,
     "z": 26,
     "width": 24,
     "depth": 20,
@@ -46,13 +46,13 @@
   {
     "id": "elektrownia",
     "x": -33,
-    "z": 26,
+    "z": -26,
     "width": 24,
     "depth": 20,
-    "floors": 3,
-    "color": 10835776,
+    "floors": 4,
+    "color": 10309691,
     "enabled": true,
-    "front": -1
+    "front": 1
   },
   {
     "id": "galeria",
@@ -77,41 +77,8 @@
     "front": -1
   },
   {
-    "id": "dom-0-7",
-    "x": 245,
-    "z": 26,
-    "width": 24,
-    "depth": 20,
-    "floors": 3,
-    "color": 15523001,
-    "enabled": true,
-    "front": -1
-  },
-  {
-    "id": "dom-0-8",
-    "x": 278,
-    "z": 26,
-    "width": 24,
-    "depth": 20,
-    "floors": 6,
-    "color": 12946034,
-    "enabled": true,
-    "front": -1
-  },
-  {
-    "id": "dom-0-9",
-    "x": 306,
-    "z": 26,
-    "width": 24,
-    "depth": 20,
-    "floors": 4,
-    "color": 13415320,
-    "enabled": true,
-    "front": -1
-  },
-  {
     "id": "dom-1-0",
-    "x": -154,
+    "x": -235,
     "z": 78,
     "width": 24,
     "depth": 20,
@@ -122,7 +89,7 @@
   },
   {
     "id": "dom-1-1",
-    "x": -126,
+    "x": -204,
     "z": 78,
     "width": 24,
     "depth": 20,
@@ -176,41 +143,8 @@
     "front": -1
   },
   {
-    "id": "dom-1-6",
-    "x": 217,
-    "z": 78,
-    "width": 24,
-    "depth": 20,
-    "floors": 6,
-    "color": 15523001,
-    "enabled": true,
-    "front": -1
-  },
-  {
-    "id": "dom-1-7",
-    "x": 245,
-    "z": 78,
-    "width": 24,
-    "depth": 20,
-    "floors": 4,
-    "color": 12946034,
-    "enabled": true,
-    "front": -1
-  },
-  {
-    "id": "dom-1-9",
-    "x": 306,
-    "z": 78,
-    "width": 24,
-    "depth": 20,
-    "floors": 5,
-    "color": 10835776,
-    "enabled": true,
-    "front": -1
-  },
-  {
     "id": "dom-2-0",
-    "x": -154,
+    "x": -235,
     "z": 130,
     "width": 24,
     "depth": 20,
@@ -221,7 +155,7 @@
   },
   {
     "id": "dom-2-1",
-    "x": -126,
+    "x": -204,
     "z": 130,
     "width": 24,
     "depth": 20,
@@ -253,30 +187,8 @@
     "front": -1
   },
   {
-    "id": "dom-2-8",
-    "x": 278,
-    "z": 130,
-    "width": 24,
-    "depth": 20,
-    "floors": 3,
-    "color": 10835776,
-    "enabled": true,
-    "front": -1
-  },
-  {
-    "id": "dom-2-9",
-    "x": 306,
-    "z": 130,
-    "width": 24,
-    "depth": 20,
-    "floors": 6,
-    "color": 12044223,
-    "enabled": true,
-    "front": -1
-  },
-  {
     "id": "dom-3-0",
-    "x": -154,
+    "x": -235,
     "z": -26,
     "width": 24,
     "depth": 20,
@@ -310,19 +222,19 @@
   {
     "id": "biblioteka",
     "x": -33,
-    "z": -26,
+    "z": 26,
     "width": 24,
     "depth": 20,
     "floors": 2,
-    "color": 15523001,
+    "color": 14605256,
     "enabled": true,
-    "front": 1
+    "front": -1
   },
   {
     "id": "dom-3-5",
     "x": -5,
     "z": -26,
-    "width": 24,
+    "width": 20,
     "depth": 20,
     "floors": 5,
     "color": 12946034,
@@ -375,7 +287,7 @@
   },
   {
     "id": "dom-4-0",
-    "x": -154,
+    "x": -235,
     "z": -78,
     "width": 24,
     "depth": 20,
@@ -386,7 +298,7 @@
   },
   {
     "id": "dom-4-1",
-    "x": -126,
+    "x": -204,
     "z": -78,
     "width": 24,
     "depth": 20,
@@ -421,7 +333,7 @@
     "id": "dom-4-5",
     "x": -5,
     "z": -78,
-    "width": 24,
+    "width": 20,
     "depth": 20,
     "floors": 6,
     "color": 13415320,
@@ -474,7 +386,7 @@
   },
   {
     "id": "dom-5-0",
-    "x": -154,
+    "x": -235,
     "z": -130,
     "width": 24,
     "depth": 20,
@@ -485,7 +397,7 @@
   },
   {
     "id": "dom-5-1",
-    "x": -126,
+    "x": -204,
     "z": -130,
     "width": 24,
     "depth": 20,
@@ -531,7 +443,7 @@
     "id": "dom-5-5",
     "x": -5,
     "z": -130,
-    "width": 24,
+    "width": 20,
     "depth": 20,
     "floors": 2,
     "color": 10835776,
@@ -579,6 +491,17 @@
     "depth": 20,
     "floors": 4,
     "color": 12946034,
+    "enabled": true,
+    "front": 1
+  },
+  {
+    "id": "kopernik",
+    "x": 22,
+    "z": -61,
+    "width": 24,
+    "depth": 70,
+    "floors": 2,
+    "color": 9527378,
     "enabled": true,
     "front": 1
   }

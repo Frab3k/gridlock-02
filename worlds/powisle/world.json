@@ -1,8 +1,8 @@
 {
   "name": "WARSZAWA / POWISLE",
   "spawn": [
-    -33,
-    -1
+    -37,
+    0
   ],
   "river": [
     50,
@@ -12,6 +12,15 @@
   "roof": {
     "building": "elektrownia",
     "dx": -0.42,
-    "dz": -8.85
-  }
+    "dz": 8.85
+  },
+  "escarpment": {
+    "topX": -186,
+    "bottomX": -111,
+    "height": 20
+  },
+  "stadium": [
+    278,
+    76
+  ]
 }

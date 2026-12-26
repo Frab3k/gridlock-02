@@ -26,12 +26,24 @@ int main() {
     game.frame(.016f,0,640,360,1);
     assert(glGetError()==GL_NO_ERROR);
     if(auto preview=std::getenv("URBAN_PREVIEW")) {
+      auto photograph=[&](const std::string &name) {
       std::vector<unsigned char> shot(640*360*4),flipped(shot.size());
       glReadPixels(0,0,640,360,GL_RGBA,GL_UNSIGNED_BYTE,shot.data());
       for(int y=0;y<360;y++) memcpy(&flipped[640*4*y],&shot[640*4*(359-y)],640*4);
       auto surface=SDL_CreateSurfaceFrom(640,360,SDL_PIXELFORMAT_RGBA32,flipped.data(),640*4);
-      assert(surface && SDL_SaveBMP(surface,preview));
+      assert(surface && SDL_SaveBMP(surface,name.c_str()));
       SDL_DestroySurface(surface);
+      };
+      photograph(preview);
+      auto view=[&](const char *name,vec3 eye,vec3 at) {
+        View v;v.eye=eye;v.at=at;v.keep=at;
+        editingCity=true;game.draw(v,DT,0,640,360,1);editingCity=false;
+        photograph(std::string(preview)+name+".bmp");
+      };
+      view("plant",{-20,4,8},{-33,11,-26});
+      view("river",{-55,79,-78},{177,0,32});
+      view("stairs",{-33.42f,1.63f,-18.95f},{-34,2.25f,-23});
+      view("hill",{-91,4,0},{-180,20,0});
     }
     for(int dir:{1,-1}) {
       player.toFoot({dir>0 ? city.west-5 : city.east+5,0,city.bridge},0);
@@ -60,7 +72,7 @@ int main() {
     editor.select();assert(editor.object);
     editor.key(SDL_SCANCODE_DELETE);
     assert(rows(city.objects).size()==n);
-    editor.focus={-33,0,26};editor.select();
+    editor.focus={-33,0,-26};editor.select();
     assert(editor.selection=="elektrownia");
     editor.focus.x+=1;
     editor.key(SDL_SCANCODE_RETURN);
@@ -74,6 +86,14 @@ int main() {
     std::filesystem::remove(temp);std::filesystem::remove(base);
     fprintf(stderr,"PASS editor save, remove and reload\n");
   }
+  if(city.custom) {
+    player.toFoot({-100,0,0},0);
+    hero.look={-1,0,0};
+    Input walk{}; walk.down[K_UP]=true;
+    for(int i=0;i<5000 && hero.p.x>-192;i++) player.step(walk,DT);
+    fprintf(stderr,"Escarpment: %.1f at %.2f\n",hero.p.y,hero.p.x);
+    assert(hero.p.x<=-192 && fabsf(hero.p.y-20)<.2f);
+  }
   // Traverse live collision geometry in both directions with normal input.
   int tested=0;
   auto stepPlayer=[](Key k,bool press=false) {
@@ -85,10 +105,31 @@ int main() {
   for (auto &tile: W.tile) if (tile->state==Tile::LIVE) {
     for (auto &e: tile->escapes) {
       auto foot=e.landing(0);
-      foot.y=W.ground(foot.x,foot.z,e.first.y-1.6f).y;
+      if(!city.custom) foot.y=W.ground(foot.x,foot.z,e.first.y-1.6f).y;
       player.toFoot(foot,0);
       stepPlayer(K_ACT,true);
+      if(player.act!=Player::A_LADDER) fprintf(stderr,"Access fail %.2f %.2f %.2f\n",hero.p.x,hero.p.y,hero.p.z);
       assert(player.act==Player::A_LADDER);
+      if(city.custom) {
+        assert(e.interior || e.roofOnly);
+        auto checkBody=[&] {
+          vec3 q=hero.p,n;int id=-1;
+          if(W.collide(q,.29f,.015f,1.65f,n,-1,&id) && len(q-hero.p)>.003f) {
+            fprintf(stderr,"Blocked at %.2f %.2f %.2f level %.3f solid %.2f %.2f %.2f..%.2f\\n", hero.p.x,hero.p.y,hero.p.z,player.level,W.sol[id].cx,W.sol[id].cz,W.sol[id].y0,W.sol[id].yb);
+            assert(false);
+          }
+        };
+        for(int i=0;i<10000 && player.act==Player::A_LADDER;i++) {stepPlayer(K_UP); checkBody();}
+        assert(player.act==Player::A_MOVE && player.level==e.floors+1);
+        for(int i=0;i<20;i++) player.step(Input{},DT);
+        assert(player.ground);
+        stepPlayer(K_ACT,true);
+        assert(player.act==Player::A_LADDER);
+        for(int i=0;i<10000 && player.act==Player::A_LADDER;i++) {stepPlayer(K_DOWN);checkBody();}
+        assert(player.level==0 && player.ground);
+        ++tested;
+        continue;
+      }
       for (int i=0;i<2000 && player.level<1;i++) stepPlayer(K_UP);
       assert(player.level==1);
       stepPlayer(K_ACT,true);
@@ -112,8 +153,9 @@ int main() {
       assert(player.act==Player::A_AIR && player.vy>0);
       if (++tested==5) break;
     }
-    if (tested==5) break;
+    if (!city.custom && tested==5) break;
   }
+  fprintf(stderr,"Access routes: %d\n",tested);
   assert(tested>0);
   player.toFoot({-33,0,-1},0);
   assert(hero.mode == PM_FOOT);

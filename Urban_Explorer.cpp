@@ -37864,7 +37864,12 @@ struct ModeCam {
       v.roll += sinf(clock * 43) * k * .06f;
     }
     if (ended) v.dof = .4f, v.focus = len(piv - v.eye);
-    if (s.mode==PM_FOOT && (mode==0 || binoculars) && !ended && (!player.lookBack || binoculars)) {
+    bool stair=player.act==Player::A_LADDER && player.escape.interior;
+    if(stair && len(hero.v)>.01f) {
+      yaw=lerpAng(yaw,hero.yaw,1-expf(-12*dt));
+      pitch=damp(pitch,hero.v.y<0?.43f:-.08f,8,dt);
+    }
+    if (s.mode==PM_FOOT && (mode==0 || binoculars || stair) && !ended && (!player.lookBack || binoculars)) {
       eyeHeight=damp(eyeHeight,player.sneaking ? 1.24f : 1.61f,15,dt);
       v.eye=s.pos+vec3{0,eyeHeight,0};
       v.at=v.eye+yawDir(yaw)*cosf(pitch)+vec3{0,-sinf(pitch),0};
@@ -44317,7 +44322,8 @@ struct Chart {
     const float FAR = 4200;
     const vec4 road = C(ROAD), walk = C(WALK), dim = C(0x403e46);
     if(city.custom) {
-      rect(-200,-180,city.west,180,walk);
+      rect(-270,-180,city.west,180,walk);
+      rect(city.crest,-180,city.toe,180,C(GREEN));
       rect(city.east,-180,350,180,walk);
       for(auto &r:rows(city.streets)) {
         float x=field(r,"x"),z=field(r,"z"),w=field(r,"width")/2,d=field(r,"depth")/2;
@@ -44328,6 +44334,12 @@ struct Chart {
         rect(x-w,z-d,x+w,z+d,C(0x282f3e));
       }
       rect(city.west,city.bridge-9,city.east,city.bridge+9,road);
+      rect(city.west,86,city.east,92,dim);
+      rect(city.west,150,city.east,164,road);
+      for(int j=-52;j<=52;j++) {
+        float hw=45*sqrtf(1-j*j/(54.f*54.f));
+        rect(city.stadium.x-hw,city.stadium.y+j,city.stadium.x+hw,city.stadium.y+j+1,C(0xb24b51));
+      }
       return;
     }
     // the land, with streets in it and blocks laid on top; beyond the edge of play the grid goes on, fainter
@@ -44579,7 +44591,7 @@ struct Chart {
     arrays(rao, rbo);
     std::vector<V>().swap(vb);
     if(city.custom) {
-      marks={{"POWISLE",{-60,-45},0},{"PRAGA",{250,-45},0},{"WISLA",{110,70},0},{"MOST SWIETOKRZYSKI",{110,city.bridge},1}};
+      marks={{"POWISLE",{-60,-45},0},{"PRAGA",{250,-45},0},{"STADION NARODOWY",city.stadium,0},{"CN KOPERNIK",{22,-61},1},{"ELEKTROWNIA",{-33,-26},1},{"SKARPA",{-148,44},1},{"WISLA",{110,70},0},{"MOST SWIETOKRZYSKI",{110,city.bridge},1}};
       return;
     }
     auto mid = [](int i, int k) { return vec2{avX(i) + AV_P * .5f, stZ(k) - ST_P * .5f}; };
@@ -46973,7 +46985,7 @@ struct Game {
     MB b(&m);
     const Snap &s = shown;
     Kit::westLive(b, v.eye);
-    bool firstPerson = mcam.binoculars || (mcam.mode==0 && !player.lookBack &&
+    bool firstPerson = (player.act==Player::A_LADDER && player.escape.interior) || mcam.binoculars || (mcam.mode==0 && !player.lookBack &&
         (s.mode==PM_FOOT || s.mode==PM_BIKE || s.mode==PM_CAR));
     if (!(mode==PLAY && firstPerson && !missions.talking())) player.draw(b,s,v);
     life.draw(b, s, v);

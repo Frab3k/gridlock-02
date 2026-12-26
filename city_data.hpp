@@ -28,6 +28,8 @@ struct CityData {
   std::filesystem::path dir;
   Json info,buildings,objects,streets,cases;
   std::map<std::string,size_t> index;
+  float crest=-186,toe=-111,relief=20;
+  vec2 stadium{278,76};
   float west=50,east=176,bridge=0,traffic=.5f,people=.5f;
   vec3 start{-33,0,-1},roof{-225,0,88.7f};
   vec3 point(const Json &q) const {
@@ -61,6 +63,15 @@ struct CityData {
     start={number(spawn[0]),0,number(spawn[1])};
     bridge=field(info,"bridge",-140,140);
     if(custom) {
+      if(info.contains("escarpment")) {
+        auto &hill=info.get("escarpment");
+        crest=field(hill,"topX",-240,-150);toe=field(hill,"bottomX",crest+50,-105);
+        relief=field(hill,"height",1,25);
+      }
+      if(info.contains("stadium")) {
+        auto &s=rows(info.get("stadium"),2);
+        stadium={number(s[0]),number(s[1])};
+      }
       auto &river=rows(info.get("river"),2);
       west=number(river[0],30,100); east=number(river[1],west+40,200);
       for(auto &r:rows(streets)) {

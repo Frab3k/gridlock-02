@@ -68,7 +68,7 @@
       {
         "building": "biblioteka",
         "x": 0,
-        "z": 14,
+        "z": -14,
         "target": "Inspect the book return",
         "finding": "A bookmark reads 4, 2, 1."
       },
@@ -125,19 +125,19 @@
   },
   {
     "title": "LIGHTS ON THE VISTULA",
-    "brief": "Climb the old power station on Tamka. Photograph the lookout across the road.",
+    "brief": "Enter the stairwell at Elektrownia Powisle on Zajecza. Reach the roof and photograph the lookout.",
     "clues": [
       {
         "building": "elektrownia",
-        "x": 0,
-        "z": -12.25,
-        "target": "Climb the power station fire escape",
+        "x": -0.42,
+        "z": 11.2,
+        "target": "Take the stairs to the power station roof",
         "finding": "The lookout is standing beside the library."
       },
       {
         "building": "biblioteka",
         "x": 0,
-        "z": 14,
+        "z": -14,
         "target": "Photograph the lookout",
         "finding": "A gallery pass hangs from his coat. Its code is G7."
       }

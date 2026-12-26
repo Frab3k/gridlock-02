@@ -1168,7 +1168,7 @@ void Missions::script(float) {
     const vec3 foot=ladderBase;
     const bool above=player.roofArrivals!=startArrival && len(flat(player.lastRoof-city.roof))<1;
     if (!above || len(hero.p-player.lastRoof)>5) {
-      goal(foot,player.act==Player::A_LADDER ? "Hold W to the roof" : "E at the gold ladder, then hold W",1.3f);
+      goal(foot,player.act==Player::A_LADDER ? "Hold W to the roof" : city.custom ? "E at the marked doorway, then hold W" : "E at the gold ladder, then hold W",1.3f);
       return;
     }
     auto &man=act[1];

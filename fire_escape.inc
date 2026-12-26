@@ -18,9 +18,9 @@
       if (t->state != Tile::LIVE || t->dist(hero.p) > 8) continue;
       for (const auto &e : t->escapes) {
         vec3 rel = hero.p - e.first;
-        if (fabsf(dot(rel,e.out)) > 3.5f || fabsf(dot(rel,e.along)) > e.width+2) continue;
+        if (fabsf(dot(rel,e.out)) > (e.interior?6.5f:3.5f) || fabsf(dot(rel,e.along)) > e.width+2) continue;
         vec3 base = e.landing(0), top = e.landing(e.floors+1);
-        float groundY = W.ground(base.x,base.z,e.first.y-1.6f).y;
+        float groundY = (e.interior || e.roofOnly) ? base.y : W.ground(base.x,base.z,e.first.y-1.6f).y;
         float roof = W.ground(top.x,top.z,top.y+2.f).y;
         for (int i=0; i<=e.floors+1; ++i) {
           vec3 q = e.landing(i);
@@ -39,6 +39,7 @@
     }
     if (here<0) return false;
     if (!grab) {
+      if(escape.interior) {gDash.hint(here>escape.floors?"[E] Stairwell down":"[E] Stairwell to roof",.22f);return true;}
       gDash.hint(here>escape.floors ? "[E] Fire escape down" : "[E] Grab fire escape",.22f);
       return true;
     }
@@ -58,7 +59,7 @@
   void climbEscape(const Input &in,float dt) {
     const int top=escape.floors+1, deck=int(roundf(level));
     const bool atDeck=level==deck;
-    if (in.hit[K_OLLIE]) {
+    if (!escape.interior && in.hit[K_OLLIE]) {
       hv=escape.out*3.5f;
       vy=3.6f;
       hero.v=hv+vec3{0,vy,0};
@@ -70,7 +71,7 @@
       toFoot(stopAt(deck),hero.yaw);
       return;
     }
-    gDash.hint(atDeck ? "[W/S] Climb   [E] Step off   [SPACE] Jump" : "[W/S] Climb   [SPACE] Jump off",.2f);
+    gDash.hint(escape.interior ? "[W/S] Stairs     [E] Leave at landing" : atDeck ? "[W/S] Climb   [E] Step off   [SPACE] Jump" : "[W/S] Climb   [SPACE] Jump off",.2f);
     hero.v={};
     if (pauseAtDeck>0) { pauseAtDeck=std::max(0.f,pauseAtDeck-dt); return; }
     if (!dir || (level==0 && dir<0) || (level==top && dir>0)) return;
@@ -81,9 +82,26 @@
       return;
     }
     // Parameterize by distance so reversing direction retraces the same route.
-    vec3 path[7]={a};
+    vec3 path[12]={a};
     int count=1;
-    if (escape.compact && lo<escape.floors) {
+    if(escape.roofOnly) {
+      path[count++]={a.x,b.y+.08f,a.z};
+    } else if(escape.interior) {
+      if(lo) {
+        vec3 side=escape.along*.82f,back=-escape.out;
+        vec3 half=a+back*4.3f+vec3{0,escape.rise*.5f,0};
+        vec3 end=a+vec3{0,escape.rise,0};
+        path[count++]=a-side;
+        path[count++]=a-side+back*.85f;
+        path[count++]=half-side-back*.65f;
+        path[count++]=half-side;
+        path[count++]=half+side;
+        path[count++]=half+side-back*.65f;
+        path[count++]=end+side+back*.85f;
+        path[count++]=end+side;
+        if(lo==escape.floors) path[count++]=end;
+      }
+    } else if (escape.compact && lo<escape.floors) {
       vec3 rung=escape.landing(0);
       if (lo) path[count++]={rung.x,a.y,rung.z};
       path[count++]={rung.x,b.y,rung.z};
@@ -132,7 +150,7 @@
       hero.v={};
       ground=true;
       vertical=false;
-      if (level==top) { ++roofArrivals; lastRoof=hero.p; }
+      if (level==top && !escape.roofOnly) { ++roofArrivals; lastRoof=hero.p; }
       if (level==0 || level==top) toFoot(hero.p,hero.yaw);
       else pauseAtDeck=.14f;
     }

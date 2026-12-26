@@ -250,9 +250,16 @@ struct FireEscape {
   float width, rise;
   int floors;
   bool compact=false;
+  bool interior=false,roofOnly=false;
   // End the slope a body radius before the lip of the upper pad.
   static constexpr float lip=.31f;
   vec3 landing(int level) const {
+    if(roofOnly) return level ? first-out*1.35f+vec3{0,rise,0} : first;
+    if(interior) {
+      if(!level) return first+out*4.85f;
+      if(level>floors) return first+out*2.5f+vec3{0,floors*rise,0};
+      return first+vec3{0,(level-1)*rise,0};
+    }
     if (!level) return first + out * (compact ? .65f : 1.65f);
     if (level > floors)
       return first + along * (width * .5f - .08f) - out * 1.75f + vec3{0, floors * rise - .55f, 0};
@@ -680,6 +687,12 @@ struct Kit {
   void paintProps() { pack(&Kit::props_); }
   void props_(Sheet &A) {
     tGhost[0] = A.add(1340, 560, [](Paint &p) {
+      if(::city.custom) {
+        p.all(0x263336);
+        p.text("ELEKTROWNIA",F_COND,149,670,391,0xeae3d8,1190);
+        p.text("POWI\u015aLE",F_HELV,194,670,169,0xfffcf4,1170);
+        return;
+      }
       p.all(0xd9c79a);
       p.fill(0x1f3c4c, 0, 400, 1340, 160);
       p.fill(0xa8402c, 0, 388, 1340, 14);
@@ -695,6 +708,12 @@ struct Kit {
       weather(p, 79, 94, 5, .30f);
     });
     tGhost[1] = A.add(1340, 560, [](Paint &p) {
+      if(::city.custom) {
+        p.all(0x263336);
+        p.text("CENTRUM NAUKI",F_COND,149,670,391,0xeae3d8,1190);
+        p.text("KOPERNIK",F_HELV,194,670,169,0xfffcf4,1170);
+        return;
+      }
       p.all(0x2f5a46);
       p.frame(0xe4d6a4, 22, 9);
       p.text("Knicker Seltzer", F_BRUSH, 210, 560, 400, 0xefe2b4, 960, 0, 0x12281e, 12);
@@ -22977,7 +22996,7 @@ struct World {
     tile.push_back(std::move(t));
   }
   void listTiles() {
-    if(::city.custom){addTile(TK_BLOCK,0,0,-200,350,-180,180);return;}
+    if(::city.custom){addTile(TK_BLOCK,0,0,-270,350,-180,180);return;}
     for (auto &b : gMap.block)
       if (b.special != BK_PARK) addTile(TK_BLOCK, b.id, 0, avX(b.i), avX(b.i + 1), stZ(b.n + 1), stZ(b.n));
     for (int n = ST_LO; n < ST_HI; n++) {

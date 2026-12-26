@@ -1,9 +1,9 @@
 [
   {
-    "name": "Tamka",
-    "x": -68,
+    "name": "Zajecza",
+    "x": -101,
     "z": 0,
-    "width": 236,
+    "width": 302,
     "depth": 12
   },
   {
@@ -21,7 +21,7 @@
     "depth": 320
   },
   {
-    "name": "Solec",
+    "name": "Browarna",
     "x": -110,
     "z": 0,
     "width": 6,
@@ -30,9 +30,9 @@
   {
     "name": "Wybrzeze Kosciuszkowskie",
     "x": 21,
-    "z": 0,
+    "z": 88,
     "width": 10,
-    "depth": 320
+    "depth": 153
   },
   {
     "name": "Wybrzeze Szczecinskie",
@@ -44,15 +44,15 @@
   {
     "name": "Zamoyskiego",
     "x": 261,
-    "z": 0,
+    "z": -84,
     "width": 6,
-    "depth": 320
+    "depth": 148
   },
   {
     "name": "Lipowa",
-    "x": -80,
+    "x": -115,
     "z": -105,
-    "width": 210,
+    "width": 250,
     "depth": 7
   },
   {
@@ -64,9 +64,9 @@
   },
   {
     "name": "Lipowa",
-    "x": -80,
+    "x": -115,
     "z": -52,
-    "width": 210,
+    "width": 250,
     "depth": 7
   },
   {
@@ -77,31 +77,31 @@
     "depth": 7
   },
   {
-    "name": "Zajecza",
-    "x": -80,
+    "name": "Tamka",
+    "x": -115,
     "z": 52,
-    "width": 210,
+    "width": 250,
     "depth": 7
   },
   {
-    "name": "Zajecza",
-    "x": 260,
-    "z": 52,
-    "width": 140,
-    "depth": 7
-  },
-  {
-    "name": "Zajecza",
-    "x": -80,
+    "name": "Solec",
+    "x": -115,
     "z": 105,
-    "width": 210,
+    "width": 250,
     "depth": 7
   },
   {
-    "name": "Zajecza",
+    "name": "Al. Jerozolimskie",
+    "x": -93,
+    "z": 157,
+    "width": 286,
+    "depth": 11
+  },
+  {
+    "name": "Al. Poniatowskiego",
     "x": 260,
-    "z": 105,
-    "width": 140,
-    "depth": 7
+    "z": 157,
+    "width": 168,
+    "depth": 11
   }
 ]
