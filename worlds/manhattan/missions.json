@@ -1,0 +1,149 @@
+[
+  {
+    "answers": [
+      "Cab 14",
+      "Cab 17",
+      "Cab 41"
+    ],
+    "bike": false,
+    "brief": "My negatives vanished. The thief left an envelope by the phone. Check the postmark.",
+    "call": "",
+    "clues": [
+      {
+        "finding": "The envelope was stamped at 8:12. A cab receipt is tucked inside.",
+        "target": "Inspect the pay phone on 47th",
+        "x": -38,
+        "z": 8.399999618530273
+      },
+      {
+        "finding": "Three cabs stopped here. 14 left at 8:05, 41 at 8:09 and 17 at 8:15.",
+        "target": "Read the receipt beside the Urban 24",
+        "x": -28.600000381469727,
+        "z": 7.699999809265137
+      }
+    ],
+    "correct": 1,
+    "question": "Which cab could have taken the stamped envelope?",
+    "reward": 150,
+    "solution": "Cab 17. That's Murray's cab. He keeps a camera on the dash.",
+    "title": "THE EMPTY ENVELOPE"
+  },
+  {
+    "answers": [
+      "Courier A",
+      "Courier B",
+      "Courier C"
+    ],
+    "bike": true,
+    "brief": "A courier rode away with the film. Check the dash camera, then test the shortcut on the Urban 24.",
+    "call": "Murray here. The cab camera caught a courier. Meet me on Tenth, just south of 47th.",
+    "clues": [
+      {
+        "finding": "The rider wore a green bag. Their rear wheel left a double stripe.",
+        "target": "Review Murray's dash camera",
+        "x": -77.19999694824219,
+        "z": 20
+      },
+      {
+        "finding": "Green riders A and C signed in. Only B and C use twin-rib tires.",
+        "target": "Inspect the tracks north of 47th",
+        "x": -78.0999984741211,
+        "z": -27.700000762939453
+      }
+    ],
+    "correct": 2,
+    "question": "Which rider matches both pieces of evidence?",
+    "reward": 300,
+    "solution": "C is our witness. Someone changed the collection time on her slip.",
+    "title": "THE SILENT COURIER"
+  },
+  {
+    "answers": [
+      "9:18",
+      "9:30",
+      "9:42"
+    ],
+    "bike": false,
+    "brief": "The depot clock ran fast. Check the time against the street camera, then find the dispatch slip.",
+    "call": "Mo at dispatch. Our courier has an alibi. Come to Eighth and 44th.",
+    "clues": [
+      {
+        "finding": "The depot clock reads 9:17 when the street camera reads 9:05.",
+        "target": "Compare the two clocks at dispatch",
+        "x": 253.5,
+        "z": 200
+      },
+      {
+        "finding": "The slip records a pickup at 9:30 on the depot clock.",
+        "target": "Read the dispatch slip at the pickup point",
+        "x": 301,
+        "z": -299.29998779296875
+      }
+    ],
+    "correct": 0,
+    "question": "When was the envelope really collected?",
+    "reward": 500,
+    "solution": "9:18. The building was empty by then. The courier hid the film at a newsstand.",
+    "title": "THE WRONG CLOCK"
+  },
+  {
+    "answers": [
+      "P. Lake",
+      "P. Lott",
+      "D. Lane"
+    ],
+    "bike": false,
+    "brief": "Find the missing frame and compare its seal to the city's permit register.",
+    "call": "The negatives show a forged demolition order. Meet me in Times Square. We can still save the block.",
+    "clues": [
+      {
+        "finding": "The order bears a triangular seal and the initials P.L.",
+        "target": "Collect frame 13 in Times Square",
+        "x": 429.5,
+        "z": 126
+      },
+      {
+        "finding": "P. Lake uses a square. P. Lott and D. Lane both use triangles.",
+        "target": "Check the permit register on 47th",
+        "x": 626.5,
+        "z": 40
+      }
+    ],
+    "correct": 1,
+    "question": "Who stamped the forged demolition order?",
+    "reward": 900,
+    "solution": "The paper printed frame 13. The city stopped the demolition. 47th Street is safe.",
+    "title": "FRAME THIRTEEN"
+  },
+  {
+    "answers": [
+      "M.R.",
+      "D.L.",
+      "P.L."
+    ],
+    "bike": false,
+    "brief": "Use the marked fire escape. The suspect is on the opposite sidewalk. Watch him from the roof.",
+    "call": "Take the fire escape on 46th. Watch the man across the street.",
+    "clues": [
+      {
+        "finding": "From the roof you see a man pacing across 46th Street.",
+        "target": "Climb the fire escape",
+        "x": -0.407806,
+        "z": -10.131958,
+        "building": "lot-157-6"
+      },
+      {
+        "finding": "He counts three steps, stops, and checks a watch. His coat carries a P.L. badge.",
+        "target": "Track the suspect",
+        "x": -0.407806,
+        "z": -29.131958,
+        "building": "lot-157-6"
+      }
+    ],
+    "correct": 2,
+    "question": "Which initials are on the suspect's badge?",
+    "reward": 450,
+    "solution": "P.L. Keep those initials in mind. The photographer may have caught him on film.",
+    "title": "EYES ABOVE 47TH"
+  }
+]

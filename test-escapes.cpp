@@ -15,6 +15,8 @@ int main() {
   glewExperimental = GL_TRUE;
   if (!ctx || glewInit()!=GLEW_OK) return 2;
   glGetError();
+  city.load("worlds",false);
+  applyCityCases();
   game.init();
 
   int routes=0,bad=0,tiles=0,decks=0;

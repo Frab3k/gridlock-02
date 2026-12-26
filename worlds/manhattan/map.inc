@@ -8,7 +8,7 @@
 // ============================================================================
 
 // Ambient population targets as fractions of the original Manhattan settings.
-static constexpr float TRAFFIC_SHARE = .5f, PEDESTRIAN_SHARE = .5f;
+static float TRAFFIC_SHARE = .5f, PEDESTRIAN_SHARE = .5f;
 
 static const int AV_N = 14, ST_LO = 33, ST_HI = 60;  // avenues 12..1 (index 0..13), streets by their number
 static const float AV_P = 176, ST_P = 76, AV_X0 = -440, CURB = .14f, WALK_AV = 5, WALK_ST = 5.5f;
@@ -20,8 +20,8 @@ static const char *AV_NAME[AV_N] = {"12 AV", "11 AV",      "10 AV",   "9 AV",   
 
 static inline float avX(int i) { return AV_X0 + AV_P * i; }                            // centre line of an avenue
 static inline float stZ(int n) { return (47 - n) * ST_P; }                             // centre line of a street
-static inline float avHW(int i) { return i == A12 ? 13.f : i == APARK ? 11.f : 8.f; }  // half width of the roadway, kerb to centre
-static inline float stHW(int n) { return n == 34 || n == 42 || n == 57 || n == 59 ? 9.f : 6.f; }
+static inline float avHW(int i) { if(city.loaded && !city.custom && i>=0 && i<14) return number(rows(city.streets.get("avenues"))[i]); return i == A12 ? 13.f : i == APARK ? 11.f : 8.f; }  // half width of the roadway, kerb to centre
+static inline float stHW(int n) { if(city.loaded && !city.custom && n>=33 && n<=60) return number(rows(city.streets.get("streets"))[n-33]); return n == 34 || n == 42 || n == 57 || n == 59 ? 9.f : 6.f; }
 static inline int avDir(int i) {
   return i == A12 || i == APARK ? 0 : i == A10 || i == A8 || i == A6 || i == AMAD || i == A3 || i == A1 ? 1 : -1;
 }                                                                                                        // 1 uptown (-z), -1 downtown (+z), 0 both
@@ -38,7 +38,7 @@ static const float PARK_X0 = 277, PARK_X1 = 779, PARK_Z0 = -1420, PARK_Z1 = -926
 static const vec2 POND{655, -1010};
 static const float POND_R = 46, POND_Y = -.35f;
 static inline bool inPark(float x, float z) { return x > PARK_X0 && x < PARK_X1 && z < PARK_Z1; }
-static inline bool inRiver(float x) { return (x < SHORE_W && x > NJ_SHORE) || x > SHORE_E; }
+static inline bool inRiver(float x) { if(city.custom) return x>city.west && x<city.east; return (x < SHORE_W && x > NJ_SHORE) || x > SHORE_E; }
 
 // The bridge: up the 57th Street corridor from 10th Avenue, over 11th and 12th, across the Hudson onto the cliff top.
 static const float BR_Z = -760, BR_HW = 10, BR_OUT = 12.8f, BR_X0 = -98, BR_X1 = -470, BR_X2 = NJ_TOP, BR_Y1 = 28, BR_YM = 43, BR_TOWER_E = -590,
@@ -404,6 +404,7 @@ static float parkHill(float x, float z) {
 }
 // Height of the land itself (no kerbs, decks or buildings).
 static float terrainY(float x, float z) {
+  if(city.custom) return inRiver(x)?RIVERBED:0;
   if (x >= SHORE_W && x <= SHORE_E) return inPark(x, z) ? parkHill(x, z) : 0;
   return x > SHORE_E ? RIVERBED : njY(x, z);
 }
@@ -508,6 +509,7 @@ static int specialAt(int i, int n) {
   return BK_CITY;
 }
 static int districtAt(vec3 p) {
+  if(city.custom) return p.x<=city.west?DS_HELLS:p.x>=city.east?DS_EAST:DS_BRIDGE;
   if (p.x < NJ_SHORE || onFill(p.x, p.z)) return DS_JERSEY;
   if (fabsf(p.z - BR_Z) < 16 && p.x < BR_X0 && p.y > 4) return DS_BRIDGE;
   if (p.x < SHORE_W || p.x > SHORE_E) return p.x < SHORE_W && p.y > -1 ? DS_PIERS : DS_RIVER;
@@ -1067,6 +1069,15 @@ struct RoadMap {
   }
   // Street name under a point, for the HUD.
   const char *nameAt(vec3 p) const {
+    if(city.custom) {
+      if(inRiver(p.x)) return "Most Swietokrzyski";
+      const char *result="Bulwary Wislane";float best=40;
+      for(auto &r:rows(city.streets)) {
+        float d=std::max(0.f,fabsf(p.x-field(r,"x"))-field(r,"width")/2)+std::max(0.f,fabsf(p.z-field(r,"z"))-field(r,"depth")/2);
+        if(d<best){best=d;result=label(r,"name").c_str();}
+      }
+      return result;
+    }
     int l = nearest(p, nullptr, {0, 0, 0}, false, 26);
     return l < 0 ? "" : road[lane[l].road].name;
   }

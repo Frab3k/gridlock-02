@@ -1,0 +1,14 @@
+{
+  "name": "MANHATTAN",
+  "spawn": [
+    -33,
+    -1
+  ],
+  "river": [],
+  "bridge": 0,
+  "roof": {
+    "building": "lot-157-6",
+    "dx": -0.407806,
+    "dz": -7.431958
+  }
+}

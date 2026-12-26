@@ -1,0 +1,17 @@
+{
+  "name": "WARSZAWA / POWISLE",
+  "spawn": [
+    -33,
+    -1
+  ],
+  "river": [
+    50,
+    176
+  ],
+  "bridge": 0,
+  "roof": {
+    "building": "elektrownia",
+    "dx": -0.42,
+    "dz": -8.85
+  }
+}

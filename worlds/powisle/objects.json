@@ -1,0 +1,1118 @@
+[
+  {
+    "id": "tree-0",
+    "kind": "tree",
+    "x": 32,
+    "z": -144
+  },
+  {
+    "id": "tree-1",
+    "kind": "tree",
+    "x": 200,
+    "z": -144
+  },
+  {
+    "id": "tree-2",
+    "kind": "tree",
+    "x": -174,
+    "z": -144
+  },
+  {
+    "id": "tree-3",
+    "kind": "tree",
+    "x": 325,
+    "z": -144
+  },
+  {
+    "id": "lamp-4",
+    "kind": "lamp",
+    "x": 43,
+    "z": -144
+  },
+  {
+    "id": "lamp-5",
+    "kind": "lamp",
+    "x": 182,
+    "z": -144
+  },
+  {
+    "id": "tree-6",
+    "kind": "tree",
+    "x": 32,
+    "z": -135
+  },
+  {
+    "id": "tree-7",
+    "kind": "tree",
+    "x": 200,
+    "z": -135
+  },
+  {
+    "id": "tree-8",
+    "kind": "tree",
+    "x": -174,
+    "z": -135
+  },
+  {
+    "id": "tree-9",
+    "kind": "tree",
+    "x": 325,
+    "z": -135
+  },
+  {
+    "id": "lamp-10",
+    "kind": "lamp",
+    "x": 43,
+    "z": -135
+  },
+  {
+    "id": "lamp-11",
+    "kind": "lamp",
+    "x": 182,
+    "z": -135
+  },
+  {
+    "id": "tree-12",
+    "kind": "tree",
+    "x": 32,
+    "z": -126
+  },
+  {
+    "id": "tree-13",
+    "kind": "tree",
+    "x": 200,
+    "z": -126
+  },
+  {
+    "id": "tree-14",
+    "kind": "tree",
+    "x": -174,
+    "z": -126
+  },
+  {
+    "id": "tree-15",
+    "kind": "tree",
+    "x": 325,
+    "z": -126
+  },
+  {
+    "id": "lamp-16",
+    "kind": "lamp",
+    "x": 43,
+    "z": -126
+  },
+  {
+    "id": "lamp-17",
+    "kind": "lamp",
+    "x": 182,
+    "z": -126
+  },
+  {
+    "id": "tree-18",
+    "kind": "tree",
+    "x": 32,
+    "z": -117
+  },
+  {
+    "id": "tree-19",
+    "kind": "tree",
+    "x": 200,
+    "z": -117
+  },
+  {
+    "id": "tree-20",
+    "kind": "tree",
+    "x": -174,
+    "z": -117
+  },
+  {
+    "id": "tree-21",
+    "kind": "tree",
+    "x": 325,
+    "z": -117
+  },
+  {
+    "id": "lamp-22",
+    "kind": "lamp",
+    "x": 43,
+    "z": -117
+  },
+  {
+    "id": "lamp-23",
+    "kind": "lamp",
+    "x": 182,
+    "z": -117
+  },
+  {
+    "id": "tree-24",
+    "kind": "tree",
+    "x": 32,
+    "z": -108
+  },
+  {
+    "id": "tree-25",
+    "kind": "tree",
+    "x": 200,
+    "z": -108
+  },
+  {
+    "id": "tree-26",
+    "kind": "tree",
+    "x": -174,
+    "z": -108
+  },
+  {
+    "id": "tree-27",
+    "kind": "tree",
+    "x": 325,
+    "z": -108
+  },
+  {
+    "id": "lamp-28",
+    "kind": "lamp",
+    "x": 43,
+    "z": -108
+  },
+  {
+    "id": "lamp-29",
+    "kind": "lamp",
+    "x": 182,
+    "z": -108
+  },
+  {
+    "id": "tree-30",
+    "kind": "tree",
+    "x": 32,
+    "z": -99
+  },
+  {
+    "id": "tree-31",
+    "kind": "tree",
+    "x": 200,
+    "z": -99
+  },
+  {
+    "id": "tree-32",
+    "kind": "tree",
+    "x": -174,
+    "z": -99
+  },
+  {
+    "id": "tree-33",
+    "kind": "tree",
+    "x": 325,
+    "z": -99
+  },
+  {
+    "id": "lamp-34",
+    "kind": "lamp",
+    "x": 43,
+    "z": -99
+  },
+  {
+    "id": "lamp-35",
+    "kind": "lamp",
+    "x": 182,
+    "z": -99
+  },
+  {
+    "id": "tree-36",
+    "kind": "tree",
+    "x": 32,
+    "z": -90
+  },
+  {
+    "id": "tree-37",
+    "kind": "tree",
+    "x": 200,
+    "z": -90
+  },
+  {
+    "id": "tree-38",
+    "kind": "tree",
+    "x": -174,
+    "z": -90
+  },
+  {
+    "id": "tree-39",
+    "kind": "tree",
+    "x": 325,
+    "z": -90
+  },
+  {
+    "id": "lamp-40",
+    "kind": "lamp",
+    "x": 43,
+    "z": -90
+  },
+  {
+    "id": "lamp-41",
+    "kind": "lamp",
+    "x": 182,
+    "z": -90
+  },
+  {
+    "id": "tree-42",
+    "kind": "tree",
+    "x": 32,
+    "z": -81
+  },
+  {
+    "id": "tree-43",
+    "kind": "tree",
+    "x": 200,
+    "z": -81
+  },
+  {
+    "id": "tree-44",
+    "kind": "tree",
+    "x": -174,
+    "z": -81
+  },
+  {
+    "id": "tree-45",
+    "kind": "tree",
+    "x": 325,
+    "z": -81
+  },
+  {
+    "id": "lamp-46",
+    "kind": "lamp",
+    "x": 43,
+    "z": -81
+  },
+  {
+    "id": "lamp-47",
+    "kind": "lamp",
+    "x": 182,
+    "z": -81
+  },
+  {
+    "id": "tree-48",
+    "kind": "tree",
+    "x": 32,
+    "z": -72
+  },
+  {
+    "id": "tree-49",
+    "kind": "tree",
+    "x": 200,
+    "z": -72
+  },
+  {
+    "id": "tree-50",
+    "kind": "tree",
+    "x": -174,
+    "z": -72
+  },
+  {
+    "id": "tree-51",
+    "kind": "tree",
+    "x": 325,
+    "z": -72
+  },
+  {
+    "id": "lamp-52",
+    "kind": "lamp",
+    "x": 43,
+    "z": -72
+  },
+  {
+    "id": "lamp-53",
+    "kind": "lamp",
+    "x": 182,
+    "z": -72
+  },
+  {
+    "id": "tree-54",
+    "kind": "tree",
+    "x": 32,
+    "z": -63
+  },
+  {
+    "id": "tree-55",
+    "kind": "tree",
+    "x": 200,
+    "z": -63
+  },
+  {
+    "id": "tree-56",
+    "kind": "tree",
+    "x": -174,
+    "z": -63
+  },
+  {
+    "id": "tree-57",
+    "kind": "tree",
+    "x": 325,
+    "z": -63
+  },
+  {
+    "id": "lamp-58",
+    "kind": "lamp",
+    "x": 43,
+    "z": -63
+  },
+  {
+    "id": "lamp-59",
+    "kind": "lamp",
+    "x": 182,
+    "z": -63
+  },
+  {
+    "id": "tree-60",
+    "kind": "tree",
+    "x": 32,
+    "z": -54
+  },
+  {
+    "id": "tree-61",
+    "kind": "tree",
+    "x": 200,
+    "z": -54
+  },
+  {
+    "id": "tree-62",
+    "kind": "tree",
+    "x": -174,
+    "z": -54
+  },
+  {
+    "id": "tree-63",
+    "kind": "tree",
+    "x": 325,
+    "z": -54
+  },
+  {
+    "id": "lamp-64",
+    "kind": "lamp",
+    "x": 43,
+    "z": -54
+  },
+  {
+    "id": "lamp-65",
+    "kind": "lamp",
+    "x": 182,
+    "z": -54
+  },
+  {
+    "id": "tree-66",
+    "kind": "tree",
+    "x": 32,
+    "z": -45
+  },
+  {
+    "id": "tree-67",
+    "kind": "tree",
+    "x": 200,
+    "z": -45
+  },
+  {
+    "id": "tree-68",
+    "kind": "tree",
+    "x": -174,
+    "z": -45
+  },
+  {
+    "id": "tree-69",
+    "kind": "tree",
+    "x": 325,
+    "z": -45
+  },
+  {
+    "id": "lamp-70",
+    "kind": "lamp",
+    "x": 43,
+    "z": -45
+  },
+  {
+    "id": "lamp-71",
+    "kind": "lamp",
+    "x": 182,
+    "z": -45
+  },
+  {
+    "id": "tree-72",
+    "kind": "tree",
+    "x": 32,
+    "z": -36
+  },
+  {
+    "id": "tree-73",
+    "kind": "tree",
+    "x": 200,
+    "z": -36
+  },
+  {
+    "id": "tree-74",
+    "kind": "tree",
+    "x": -174,
+    "z": -36
+  },
+  {
+    "id": "tree-75",
+    "kind": "tree",
+    "x": 325,
+    "z": -36
+  },
+  {
+    "id": "lamp-76",
+    "kind": "lamp",
+    "x": 43,
+    "z": -36
+  },
+  {
+    "id": "lamp-77",
+    "kind": "lamp",
+    "x": 182,
+    "z": -36
+  },
+  {
+    "id": "tree-78",
+    "kind": "tree",
+    "x": 32,
+    "z": -27
+  },
+  {
+    "id": "tree-79",
+    "kind": "tree",
+    "x": 200,
+    "z": -27
+  },
+  {
+    "id": "tree-80",
+    "kind": "tree",
+    "x": -174,
+    "z": -27
+  },
+  {
+    "id": "tree-81",
+    "kind": "tree",
+    "x": 325,
+    "z": -27
+  },
+  {
+    "id": "lamp-82",
+    "kind": "lamp",
+    "x": 43,
+    "z": -27
+  },
+  {
+    "id": "lamp-83",
+    "kind": "lamp",
+    "x": 182,
+    "z": -27
+  },
+  {
+    "id": "tree-84",
+    "kind": "tree",
+    "x": 32,
+    "z": -18
+  },
+  {
+    "id": "tree-85",
+    "kind": "tree",
+    "x": 200,
+    "z": -18
+  },
+  {
+    "id": "tree-86",
+    "kind": "tree",
+    "x": -174,
+    "z": -18
+  },
+  {
+    "id": "tree-87",
+    "kind": "tree",
+    "x": 325,
+    "z": -18
+  },
+  {
+    "id": "lamp-88",
+    "kind": "lamp",
+    "x": 43,
+    "z": -18
+  },
+  {
+    "id": "lamp-89",
+    "kind": "lamp",
+    "x": 182,
+    "z": -18
+  },
+  {
+    "id": "tree-90",
+    "kind": "tree",
+    "x": 32,
+    "z": 18
+  },
+  {
+    "id": "tree-91",
+    "kind": "tree",
+    "x": 200,
+    "z": 18
+  },
+  {
+    "id": "tree-92",
+    "kind": "tree",
+    "x": -174,
+    "z": 18
+  },
+  {
+    "id": "tree-93",
+    "kind": "tree",
+    "x": 325,
+    "z": 18
+  },
+  {
+    "id": "lamp-94",
+    "kind": "lamp",
+    "x": 43,
+    "z": 18
+  },
+  {
+    "id": "lamp-95",
+    "kind": "lamp",
+    "x": 182,
+    "z": 18
+  },
+  {
+    "id": "tree-96",
+    "kind": "tree",
+    "x": 32,
+    "z": 27
+  },
+  {
+    "id": "tree-97",
+    "kind": "tree",
+    "x": 200,
+    "z": 27
+  },
+  {
+    "id": "tree-98",
+    "kind": "tree",
+    "x": -174,
+    "z": 27
+  },
+  {
+    "id": "tree-99",
+    "kind": "tree",
+    "x": 325,
+    "z": 27
+  },
+  {
+    "id": "lamp-100",
+    "kind": "lamp",
+    "x": 43,
+    "z": 27
+  },
+  {
+    "id": "lamp-101",
+    "kind": "lamp",
+    "x": 182,
+    "z": 27
+  },
+  {
+    "id": "tree-102",
+    "kind": "tree",
+    "x": 32,
+    "z": 36
+  },
+  {
+    "id": "tree-103",
+    "kind": "tree",
+    "x": 200,
+    "z": 36
+  },
+  {
+    "id": "tree-104",
+    "kind": "tree",
+    "x": -174,
+    "z": 36
+  },
+  {
+    "id": "tree-105",
+    "kind": "tree",
+    "x": 325,
+    "z": 36
+  },
+  {
+    "id": "lamp-106",
+    "kind": "lamp",
+    "x": 43,
+    "z": 36
+  },
+  {
+    "id": "lamp-107",
+    "kind": "lamp",
+    "x": 182,
+    "z": 36
+  },
+  {
+    "id": "tree-108",
+    "kind": "tree",
+    "x": 32,
+    "z": 45
+  },
+  {
+    "id": "tree-109",
+    "kind": "tree",
+    "x": 200,
+    "z": 45
+  },
+  {
+    "id": "tree-110",
+    "kind": "tree",
+    "x": -174,
+    "z": 45
+  },
+  {
+    "id": "tree-111",
+    "kind": "tree",
+    "x": 325,
+    "z": 45
+  },
+  {
+    "id": "lamp-112",
+    "kind": "lamp",
+    "x": 43,
+    "z": 45
+  },
+  {
+    "id": "lamp-113",
+    "kind": "lamp",
+    "x": 182,
+    "z": 45
+  },
+  {
+    "id": "tree-114",
+    "kind": "tree",
+    "x": 32,
+    "z": 54
+  },
+  {
+    "id": "tree-115",
+    "kind": "tree",
+    "x": 200,
+    "z": 54
+  },
+  {
+    "id": "tree-116",
+    "kind": "tree",
+    "x": -174,
+    "z": 54
+  },
+  {
+    "id": "tree-117",
+    "kind": "tree",
+    "x": 325,
+    "z": 54
+  },
+  {
+    "id": "lamp-118",
+    "kind": "lamp",
+    "x": 43,
+    "z": 54
+  },
+  {
+    "id": "lamp-119",
+    "kind": "lamp",
+    "x": 182,
+    "z": 54
+  },
+  {
+    "id": "tree-120",
+    "kind": "tree",
+    "x": 32,
+    "z": 63
+  },
+  {
+    "id": "tree-121",
+    "kind": "tree",
+    "x": 200,
+    "z": 63
+  },
+  {
+    "id": "tree-122",
+    "kind": "tree",
+    "x": -174,
+    "z": 63
+  },
+  {
+    "id": "tree-123",
+    "kind": "tree",
+    "x": 325,
+    "z": 63
+  },
+  {
+    "id": "lamp-124",
+    "kind": "lamp",
+    "x": 43,
+    "z": 63
+  },
+  {
+    "id": "lamp-125",
+    "kind": "lamp",
+    "x": 182,
+    "z": 63
+  },
+  {
+    "id": "tree-126",
+    "kind": "tree",
+    "x": 32,
+    "z": 72
+  },
+  {
+    "id": "tree-127",
+    "kind": "tree",
+    "x": 200,
+    "z": 72
+  },
+  {
+    "id": "tree-128",
+    "kind": "tree",
+    "x": -174,
+    "z": 72
+  },
+  {
+    "id": "tree-129",
+    "kind": "tree",
+    "x": 325,
+    "z": 72
+  },
+  {
+    "id": "lamp-130",
+    "kind": "lamp",
+    "x": 43,
+    "z": 72
+  },
+  {
+    "id": "lamp-131",
+    "kind": "lamp",
+    "x": 182,
+    "z": 72
+  },
+  {
+    "id": "tree-132",
+    "kind": "tree",
+    "x": 32,
+    "z": 81
+  },
+  {
+    "id": "tree-133",
+    "kind": "tree",
+    "x": 200,
+    "z": 81
+  },
+  {
+    "id": "tree-134",
+    "kind": "tree",
+    "x": -174,
+    "z": 81
+  },
+  {
+    "id": "tree-135",
+    "kind": "tree",
+    "x": 325,
+    "z": 81
+  },
+  {
+    "id": "lamp-136",
+    "kind": "lamp",
+    "x": 43,
+    "z": 81
+  },
+  {
+    "id": "lamp-137",
+    "kind": "lamp",
+    "x": 182,
+    "z": 81
+  },
+  {
+    "id": "tree-138",
+    "kind": "tree",
+    "x": 32,
+    "z": 90
+  },
+  {
+    "id": "tree-139",
+    "kind": "tree",
+    "x": 200,
+    "z": 90
+  },
+  {
+    "id": "tree-140",
+    "kind": "tree",
+    "x": -174,
+    "z": 90
+  },
+  {
+    "id": "tree-141",
+    "kind": "tree",
+    "x": 325,
+    "z": 90
+  },
+  {
+    "id": "lamp-142",
+    "kind": "lamp",
+    "x": 43,
+    "z": 90
+  },
+  {
+    "id": "lamp-143",
+    "kind": "lamp",
+    "x": 182,
+    "z": 90
+  },
+  {
+    "id": "tree-144",
+    "kind": "tree",
+    "x": 32,
+    "z": 99
+  },
+  {
+    "id": "tree-145",
+    "kind": "tree",
+    "x": 200,
+    "z": 99
+  },
+  {
+    "id": "tree-146",
+    "kind": "tree",
+    "x": -174,
+    "z": 99
+  },
+  {
+    "id": "tree-147",
+    "kind": "tree",
+    "x": 325,
+    "z": 99
+  },
+  {
+    "id": "lamp-148",
+    "kind": "lamp",
+    "x": 43,
+    "z": 99
+  },
+  {
+    "id": "lamp-149",
+    "kind": "lamp",
+    "x": 182,
+    "z": 99
+  },
+  {
+    "id": "tree-150",
+    "kind": "tree",
+    "x": 32,
+    "z": 108
+  },
+  {
+    "id": "tree-151",
+    "kind": "tree",
+    "x": 200,
+    "z": 108
+  },
+  {
+    "id": "tree-152",
+    "kind": "tree",
+    "x": -174,
+    "z": 108
+  },
+  {
+    "id": "tree-153",
+    "kind": "tree",
+    "x": 325,
+    "z": 108
+  },
+  {
+    "id": "lamp-154",
+    "kind": "lamp",
+    "x": 43,
+    "z": 108
+  },
+  {
+    "id": "lamp-155",
+    "kind": "lamp",
+    "x": 182,
+    "z": 108
+  },
+  {
+    "id": "tree-156",
+    "kind": "tree",
+    "x": 32,
+    "z": 117
+  },
+  {
+    "id": "tree-157",
+    "kind": "tree",
+    "x": 200,
+    "z": 117
+  },
+  {
+    "id": "tree-158",
+    "kind": "tree",
+    "x": -174,
+    "z": 117
+  },
+  {
+    "id": "tree-159",
+    "kind": "tree",
+    "x": 325,
+    "z": 117
+  },
+  {
+    "id": "lamp-160",
+    "kind": "lamp",
+    "x": 43,
+    "z": 117
+  },
+  {
+    "id": "lamp-161",
+    "kind": "lamp",
+    "x": 182,
+    "z": 117
+  },
+  {
+    "id": "tree-162",
+    "kind": "tree",
+    "x": 32,
+    "z": 126
+  },
+  {
+    "id": "tree-163",
+    "kind": "tree",
+    "x": 200,
+    "z": 126
+  },
+  {
+    "id": "tree-164",
+    "kind": "tree",
+    "x": -174,
+    "z": 126
+  },
+  {
+    "id": "tree-165",
+    "kind": "tree",
+    "x": 325,
+    "z": 126
+  },
+  {
+    "id": "lamp-166",
+    "kind": "lamp",
+    "x": 43,
+    "z": 126
+  },
+  {
+    "id": "lamp-167",
+    "kind": "lamp",
+    "x": 182,
+    "z": 126
+  },
+  {
+    "id": "tree-168",
+    "kind": "tree",
+    "x": 32,
+    "z": 135
+  },
+  {
+    "id": "tree-169",
+    "kind": "tree",
+    "x": 200,
+    "z": 135
+  },
+  {
+    "id": "tree-170",
+    "kind": "tree",
+    "x": -174,
+    "z": 135
+  },
+  {
+    "id": "tree-171",
+    "kind": "tree",
+    "x": 325,
+    "z": 135
+  },
+  {
+    "id": "lamp-172",
+    "kind": "lamp",
+    "x": 43,
+    "z": 135
+  },
+  {
+    "id": "lamp-173",
+    "kind": "lamp",
+    "x": 182,
+    "z": 135
+  },
+  {
+    "id": "tree-174",
+    "kind": "tree",
+    "x": 32,
+    "z": 144
+  },
+  {
+    "id": "tree-175",
+    "kind": "tree",
+    "x": 200,
+    "z": 144
+  },
+  {
+    "id": "tree-176",
+    "kind": "tree",
+    "x": -174,
+    "z": 144
+  },
+  {
+    "id": "tree-177",
+    "kind": "tree",
+    "x": 325,
+    "z": 144
+  },
+  {
+    "id": "lamp-178",
+    "kind": "lamp",
+    "x": 43,
+    "z": 144
+  },
+  {
+    "id": "lamp-179",
+    "kind": "lamp",
+    "x": 182,
+    "z": 144
+  },
+  {
+    "id": "bench-180",
+    "kind": "bench",
+    "x": 38,
+    "z": 32
+  },
+  {
+    "id": "bench-181",
+    "kind": "bench",
+    "x": 38,
+    "z": -32
+  },
+  {
+    "id": "bench-182",
+    "kind": "bench",
+    "x": 185,
+    "z": -28
+  },
+  {
+    "id": "bench-183",
+    "kind": "bench",
+    "x": 185,
+    "z": 30
+  },
+  {
+    "id": "bench-184",
+    "kind": "bench",
+    "x": -34,
+    "z": 103
+  },
+  {
+    "id": "bench-185",
+    "kind": "bench",
+    "x": 211,
+    "z": 120
+  }
+]

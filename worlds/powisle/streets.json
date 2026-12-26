@@ -1,0 +1,107 @@
+[
+  {
+    "name": "Tamka",
+    "x": -68,
+    "z": 0,
+    "width": 236,
+    "depth": 12
+  },
+  {
+    "name": "Sokola",
+    "x": 255,
+    "z": 0,
+    "width": 158,
+    "depth": 12
+  },
+  {
+    "name": "Dobra",
+    "x": -49,
+    "z": 0,
+    "width": 7,
+    "depth": 320
+  },
+  {
+    "name": "Solec",
+    "x": -110,
+    "z": 0,
+    "width": 6,
+    "depth": 320
+  },
+  {
+    "name": "Wybrzeze Kosciuszkowskie",
+    "x": 21,
+    "z": 0,
+    "width": 10,
+    "depth": 320
+  },
+  {
+    "name": "Wybrzeze Szczecinskie",
+    "x": 190,
+    "z": 0,
+    "width": 8,
+    "depth": 320
+  },
+  {
+    "name": "Zamoyskiego",
+    "x": 261,
+    "z": 0,
+    "width": 6,
+    "depth": 320
+  },
+  {
+    "name": "Lipowa",
+    "x": -80,
+    "z": -105,
+    "width": 210,
+    "depth": 7
+  },
+  {
+    "name": "Lipowa",
+    "x": 260,
+    "z": -105,
+    "width": 140,
+    "depth": 7
+  },
+  {
+    "name": "Lipowa",
+    "x": -80,
+    "z": -52,
+    "width": 210,
+    "depth": 7
+  },
+  {
+    "name": "Lipowa",
+    "x": 260,
+    "z": -52,
+    "width": 140,
+    "depth": 7
+  },
+  {
+    "name": "Zajecza",
+    "x": -80,
+    "z": 52,
+    "width": 210,
+    "depth": 7
+  },
+  {
+    "name": "Zajecza",
+    "x": 260,
+    "z": 52,
+    "width": 140,
+    "depth": 7
+  },
+  {
+    "name": "Zajecza",
+    "x": -80,
+    "z": 105,
+    "width": 210,
+    "depth": 7
+  },
+  {
+    "name": "Zajecza",
+    "x": 260,
+    "z": 105,
+    "width": 140,
+    "depth": 7
+  }
+]

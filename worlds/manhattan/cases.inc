@@ -1,5 +1,5 @@
 // Adventure campaign. Keep entries in story order: the save stores one bit per case.
-static const Def DEF[] = {
+static Def DEF[] = {
     {"THE EMPTY ENVELOPE", C_MINA, {-38,1,8.4f}, -PI/2, {-1,-1,-1}, 150, true, nullptr},
     {"THE SILENT COURIER", C_MURRAY, {-77.2f,1,20}, PI, {0,-1,-1}, 300, false,
      "Murray here. The cab camera caught a courier. Meet me on Tenth, just south of 47th."},
@@ -24,7 +24,7 @@ struct CaseFile {
   const char *resolution;
   bool bikeTest;
 };
-static constexpr CaseFile files[] = {
+static CaseFile files[] = {
   {"My negatives vanished. The thief left an envelope by the phone. Check the postmark.",
    {{{-38,1,8.4f},"Inspect the pay phone on 47th","The envelope was stamped at 8:12. A cab receipt is tucked inside."},
     {{-28.6f,1,7.7f},"Read the receipt beside the Urban 24","Three cabs stopped here. 14 left at 8:05, 41 at 8:09 and 17 at 8:15."}},
@@ -52,3 +52,28 @@ static constexpr CaseFile files[] = {
    "P.L. Keep those initials in mind. The photographer may have caught him on film.", false}
 };
 static_assert(sizeof files / sizeof *files == DEF_N);
+
+static void applyCityCases() {
+  TRAFFIC_SHARE=city.traffic;
+  PEDESTRIAN_SHARE=city.people;
+  if(city.custom) {
+    DS_NAME[DS_HELLS]="POWISLE";DS_NAME[DS_EAST]="PRAGA";DS_NAME[DS_BRIDGE]="WISLA";
+  }
+  for(int i=0;i<DEF_N;i++) {
+    auto &data=rows(city.cases)[i];auto &d=DEF[i];auto &f=files[i];
+    d.name=label(data,"title").c_str();
+    d.pay=long(field(data,"reward",0,100000));
+    auto &call=label(data,"call");
+    d.call=call.empty()?nullptr:call.c_str();
+    f.brief=label(data,"brief").c_str();f.question=label(data,"question").c_str();
+    f.resolution=label(data,"solution").c_str();f.correct=int(field(data,"correct"));
+    f.bikeTest=data.get("bike").get<bool>();
+    for(int k=0;k<3;k++) f.answers[k]=rows(data.get("answers"))[k].get<std::string>().c_str();
+    for(int k=0;k<2;k++) {
+      auto &q=rows(data.get("clues"))[k];
+      f.clues[k]={city.point(q),label(q,"target").c_str(),label(q,"finding").c_str()};
+    }
+    d.at=f.clues[0].p;
+    if(city.custom) d.phone=true;
+  }
+}

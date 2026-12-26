@@ -3852,6 +3852,7 @@ struct UI {
 };
 static UI ui;
 
+#include "city_data.hpp"
 #include "worlds/manhattan/map.inc"
 
 // ---- printing for vehicles ---------------------------------------------------
@@ -32988,6 +32989,10 @@ struct Player {
     const char *name;
   };
   static const Refuge &refuge(vec3 p, bool law) {
+    if(city.custom) {
+      static const Refuge hospital{{-33,0,-1},0,"POWISLE"},station{{206,0,1},PI,"PRAGA"};
+      return law ? station : hospital;
+    }
     static const Refuge H[] = {{{-77.6f, .14f, -888}, -PI * .5f, "ST. CLEMENT'S HOSPITAL"},
                                {{1836.5f, .14f, 961}, -PI * .5f, "EAST RIVER HOSPITAL"},
                                {{977.6f, .14f, 345}, -PI * .5f, "MIDTOWN GENERAL"},
@@ -44311,6 +44316,20 @@ struct Chart {
     auto C = [](unsigned h, float a = 1) { return Ink::C(h, a); };
     const float FAR = 4200;
     const vec4 road = C(ROAD), walk = C(WALK), dim = C(0x403e46);
+    if(city.custom) {
+      rect(-200,-180,city.west,180,walk);
+      rect(city.east,-180,350,180,walk);
+      for(auto &r:rows(city.streets)) {
+        float x=field(r,"x"),z=field(r,"z"),w=field(r,"width")/2,d=field(r,"depth")/2;
+        rect(x-w,z-d,x+w,z+d,road);
+      }
+      for(auto &r:rows(city.buildings)) if(r.get("enabled").get<bool>()) {
+        float x=field(r,"x"),z=field(r,"z"),w=field(r,"width")/2,d=field(r,"depth")/2;
+        rect(x-w,z-d,x+w,z+d,C(0x282f3e));
+      }
+      rect(city.west,city.bridge-9,city.east,city.bridge+9,road);
+      return;
+    }
     // the land, with streets in it and blocks laid on top; beyond the edge of play the grid goes on, fainter
     rect(SHORE_W, -FAR, SHORE_E, FAR, C(0x5b5860));
     rect(SHORE_W, stZ(ST_HI) - 6, SHORE_E, stZ(ST_LO) + 6, road);
@@ -44559,6 +44578,10 @@ struct Chart {
     glBufferData(GL_ARRAY_BUFFER, vb.size() * sizeof(V), vb.data(), GL_STATIC_DRAW);
     arrays(rao, rbo);
     std::vector<V>().swap(vb);
+    if(city.custom) {
+      marks={{"POWISLE",{-60,-45},0},{"PRAGA",{250,-45},0},{"WISLA",{110,70},0},{"MOST SWIETOKRZYSKI",{110,city.bridge},1}};
+      return;
+    }
     auto mid = [](int i, int k) { return vec2{avX(i) + AV_P * .5f, stZ(k) - ST_P * .5f}; };
     marks = {{"TIMES SQUARE", {bwayX(150), 150}, 0}, {"CENTRAL PARK", {520, -1105}, 0},       {"GRAND TERMINAL", mid(APARK, 42), 0},
              {"EMPIRE TOWER", mid(A6, 33), 0},       {"THE GARDEN", mid(A8, 33), 0},          {"HUDSON BRIDGE", {-880, BR_Z - 34}, 0},
@@ -44678,7 +44701,16 @@ struct Chart {
       wayAt = at;
       off = best;
     }
-    if (!job.valid() && (len(to - wayTo) > 4 || wayT > 1.6f || (off > 30 && wayT > .5f))) {
+    if(city.custom) {
+      way={from};
+      if((from.x<city.west && to.x>city.east)||(from.x>city.east && to.x<city.west)) {
+        bool east=from.x<to.x;
+        way.push_back({east?city.west-5:city.east+5,0,city.bridge});
+        way.push_back({east?city.east+5:city.west-5,0,city.bridge});
+      }
+      way.push_back(to);wayAt=0;
+    }
+    if (!city.custom && !job.valid() && (len(to - wayTo) > 4 || wayT > 1.6f || (off > 30 && wayT > .5f))) {
       wayT = 0;
       wayAsk = to;
       job = std::async(std::launch::async, [from, to, head] {
@@ -44984,6 +45016,11 @@ struct Chart {
         {"HELL'S KITCHEN", {-60, -330}}, {"THEATER DISTRICT", {440, -228}}, {"GARMENT DISTRICT", {330, 720}},    {"MIDTOWN", {790, 114}},
         {"MIDTOWN EAST", {1300, -420}},  {"TURTLE BAY", {1580, 114}},       {"PALISADE HEIGHTS", {-1600, -520}}, {"HUDSON PIERS", {-420, 560}},
         {"MURRAY HILL", {1320, 800}}};
+    if(city.custom) {
+      if(k>.85f) for(auto &r:rows(city.streets))
+        name(FN_DIN,13,{field(r,"x"),field(r,"z")},Ink::C(Ink::PAPER),label(r,"name").c_str(),
+             field(r,"width")<field(r,"depth") ? -PI/2 : 0,.03f,2);
+    } else {
     for (auto &d : ds) name(FN_MARK, clampf(24 * sqrtf(k / .5f), 17, 38), d.p, Ink::C(0xffffff, .80f), d.n, 0, .06f, 5);
     for (float z : {k < .55f ? 40.f : -330.f, 560.f})
       if (k >= .55f || z < 100) name(FN_DIN, 27, {-900, z}, Ink::C(0x7fb4c9, .9f), "HUDSON RIVER", -PI / 2, .30f, 4);
@@ -45016,6 +45053,7 @@ struct Chart {
       if (r.kind == RK_JERSEY && k > .55f && fabsf(r.p[0].z - r.p.back().z) < 1) road({(r.p[0].x + r.p.back().x) * .5f, r.p[0].z}, r.name, NJ_HW, 0, .02f);
     for (float z : {-600.f, 430.f}) road({RIVER_RD, z}, "RIVER RD", NJ_HW, -PI / 2, .04f);
     for (float z : {-300.f, 600.f}) road({EDR_X, z}, "EAST RIVER DR", EDR_HW, -PI / 2, .04f);
+    }
     // what is where
     if (gDash.search) {
       vec2 q = eye.to({gDash.searchAt.x, gDash.searchAt.z});
@@ -45690,6 +45728,13 @@ struct Front {
   }
   // Called once per frame on the title. Cuts happen in the dark, where a moment's wait for the new surroundings does not show.
   View fly(float dt) {
+    if(city.custom) {
+      focus={city.west,0,city.bridge};
+      View v;
+      v.eye={city.west-8,43,city.bridge+72+8*sinf(t*.09f)};
+      v.at={city.west+40,8,city.bridge};
+      return v;
+    }
     const auto &L = legs();
     legT += dt;
     if (leg < 0 || legT >= L[leg].len) {
@@ -45784,8 +45829,14 @@ struct Front {
     if (!title)
       return {{"RESUME", 0}, {"MAP", 1},     {"CONTROLS", 2},
               {"STATS", 3},  {"OPTIONS", 4}, {!asked ? "QUIT" : saves.lost ? "QUIT AND LOSE IT?" : "SAVE AND QUIT?", 5}};
-    if (saves.held.begun()) return {{"CONTINUE", 6}, {asked ? "START OVER?" : "NEW GAME", 7}, {"CONTROLS", 2}, {"OPTIONS", 4}, {"QUIT", 5}};
-    return {{"OPEN CASE", 0}, {"CONTROLS", 2}, {"OPTIONS", 4}, {"QUIT", 5}};
+#ifdef _WIN32
+    const char *other=city.custom?"GO TO MANHATTAN":"GO TO POWISLE";
+    if (saves.held.begun()) return {{"CONTINUE", 6}, {asked ? "START OVER?" : "NEW GAME", 7}, {other,8}, {"CONTROLS", 2}, {"OPTIONS", 4}, {"QUIT", 5}};
+    return {{"OPEN CASE", 0}, {other,8}, {"CONTROLS", 2}, {"OPTIONS", 4}, {"QUIT", 5}};
+#else
+    if (saves.held.begun()) return {{"CONTINUE",6},{asked?"START OVER?":"NEW GAME",7},{"CONTROLS",2},{"OPTIONS",4},{"QUIT",5}};
+    return {{"OPEN CASE",0},{"CONTROLS",2},{"OPTIONS",4},{"QUIT",5}};
+#endif
   }
   // The small print under an entry of the column.
   std::string note(int id) const {
@@ -45879,6 +45930,12 @@ struct Front {
         in.down[K_OLLIE] = false;
         snd.play(SX_TAPE, .35f, 0, 1.5f);
         switch (it[sel].second) {
+#ifdef _WIN32
+          case 8:
+            switchCity=true;
+            quit=true;
+            break;
+#endif
           case 0:
             act = RESUME;
             break;
@@ -46034,10 +46091,10 @@ struct Front {
         logo(66, 152, z, t * .8f);
         Hud::Fx f = Hud::ol(2);
         f.track = .06f;
-        ink.text(FN_CAPS, 19, 70, 152 + z * .60f + 42, C(Ink::PAPER, smooth(.9f, 1.3f, t)), "MIDTOWN CASE FILES   /   THE MISSING NEGATIVES", -1, f);
+        ink.text(FN_CAPS, 19, 70, 152 + z * .60f + 42, C(Ink::PAPER, smooth(.9f, 1.3f, t)), city.custom ? "WARSZAWA   /   POWISLE     +     PRAGA" : "MIDTOWN CASE FILES   /   THE MISSING NEGATIVES", -1, f);
       } else
         logo(66, 104, z * .72f, 9);
-      column(74, page == HOME ? 356 : 300, 1);
+      column(74, page == HOME ? 322 : 300, 1);
     } else {
       header(page == HOME ? "PAUSED" : page == KEYS ? "CONTROLS" : page == STATS ? "STATS" : "OPTIONS", 66, 88);
       column(74, 200, 1);
@@ -46049,7 +46106,7 @@ struct Front {
         summary(W_ - 340, 200, 296);
       else {
         Hud::Fx f = Hud::ol(2, 0x101010, 1);
-        ink.text(FN_TAPE, 19, W_ - 44, H - 36, C(0xf4f4ee, .8f * smooth(1, 1.5f, t)), "OCT 12 2002", 1, f);
+        ink.text(FN_TAPE, 19, W_ - 44, H - 36, C(0xf4f4ee, .8f * smooth(1, 1.5f, t)), city.custom?"WISLA   /   01":"OCT 12 2002", 1, f);
       }
       return;
     }
@@ -46487,7 +46544,7 @@ void Saves::apply(const SaveData &d) {
   hud.weapWas = d.weapon;
   hud.starsWas = 0;
   hud.seeded = false;
-  const vec3 p = SAFE.p + yawDir(SAFE.yaw) * 2.6f;
+  const vec3 p = city.custom ? city.start : SAFE.p + yawDir(SAFE.yaw) * 2.6f;
   W.stream(p, {0, 0, 0}, true);
   player.fadeT = 0;
   player.toFoot(Player::freeNear(onLand(p), p.y + .5f), 0);
@@ -46517,9 +46574,9 @@ struct Game {
     show(.55f);
     W.init(show);
     chart.init();
-    Kit().puddles();
-    W.stream({-33, 0, -1}, {0, 0, 0}, true);
-    player.toFoot({-33, 0, -1}, 0);
+    if(!city.custom) Kit().puddles();
+    W.stream(city.start,{},true);
+    player.toFoot(city.start,0);
     show(.75f);
     cars.init();
     show(.85f);
@@ -46530,6 +46587,15 @@ struct Game {
     traffic.init();
     police.init();
     missions.init();
+    if(city.custom) {
+      W.fountainR=0;
+      cars.spawn(VK_BMX,onLand({-28,1,7.8f}),0,VM_PARKED,rgb(0xe1562a));
+      cars.spawn(VK_SEDAN,onLand({-17,1,4.6f}),0,VM_PARKED,rgb(0x235368));
+      for(int i=0;i<int(city.traffic*24);i++) {
+        float x=i%2 ? 187.4f:17.5f,z=-137.f+float(i/2)*24;
+        cars.spawn(i%3?VK_SEDAN:VK_VAN,onLand({x,1,z}),PI/2,VM_PARKED);
+      }
+    }
     show(.95f);
     snd.prepare();
     for (int i = 0; i < 4; i++) tick(false);
@@ -46672,11 +46738,10 @@ struct Game {
     }
     vec3 home = hero.p;
     if (mode == TITLE) hero.p = front.focus;  // on the title the city lives where the camera flies
-    traffic.step(DT, hero.p);
-    lots.step(hero.p);
+    if(!city.custom) {traffic.step(DT, hero.p);lots.step(hero.p);}
     police.step(DT);
     cars.step(DT);
-    int h = life.step(DT, hero.p, hero.v, hero.mode == PM_BOARD && sk8.st == SK_BAIL);
+    int h = city.custom ? -1 : life.step(DT, hero.p, hero.v, hero.mode == PM_BOARD && sk8.st == SK_BAIL);
     if (h >= 0 && hero.mode == PM_BOARD) {
       sk8.bump(flat(life.npc[h].p - sk8.pos));
     }
@@ -46915,8 +46980,8 @@ struct Game {
     police.draw(b, s, v);
     drawRiders(b, s, v);
     cars.draw(s, v);
-    traffic.drawSignals(b, v.eye);
-    harbor.draw(b, v);
+    if(!city.custom) traffic.drawSignals(b, v.eye);
+    if(!city.custom) harbor.draw(b, v);
     missions.draw(b, s, v);
     R.dyn.upload(m, true);
     fx.emitQuads(v);
@@ -46930,7 +46995,7 @@ struct Game {
         } else gDash.say("PHOTO FAILED","Check the save folder",0xff9375,2);
       } else gDash.say("NO EVIDENCE","Center the marked suspect from the rooftop",0xff9375,2);
     }
-    front.paint(mode == PLAY, mode == REPLAY, s, v, dt, fb, pw, ph);
+    if(!editingCity) front.paint(mode == PLAY, mode == REPLAY, s, v, dt, fb, pw, ph);
   }
 };
 static Game game;

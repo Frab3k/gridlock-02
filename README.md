@@ -14,9 +14,9 @@ This branch builds on the Urban_Explorer port of GRIDLOCK '02 from Bijan Bowenâ€
 
 Approach the bottom of a fire escape on foot and press **E**. Hold **W** to climb or **S** to descend. Release the key to pause safely. Press **E** at a landing to walk around. Press **E** again at the landing to reattach. Hold **W** through the landings to step onto the roof. Return to the top of the ladder and use **E**, then **S**, to climb down. **Space** jumps away from the ladder and normal fall damage applies.
 
-## Manhattan world files
+## World data and engine
 
-The game generates the city from C++ at startup. [Urban_Explorer.cpp](Urban_Explorer.cpp) includes the following source files at compile time. Rebuild after editing them.
+On Windows, the active files live under worlds next to the executable. The build copies only missing JSON files to preserve edits. The engine builds meshes from the data and procedural templates using the bundled picojson 1.3.0 reader. [Urban_Explorer.cpp](Urban_Explorer.cpp) includes the following source files at compile time. Rebuild after editing them.
 
 | File | Contents |
 | --- | --- |
@@ -26,19 +26,19 @@ The game generates the city from C++ at startup. [Urban_Explorer.cpp](Urban_Expl
 | [cases.inc](worlds/manhattan/cases.inc) | Case order, prerequisites, locations, evidence, possible answers, solutions and rewards |
 
 In the map, x points east, z points south and y points up. 47th Street is at z = 0.
-The two population settings at the top of the map default to 0.5. Set either to 1.0 to restore the original targets.
+The two population settings in population.json default to 0.5. Set either to 1.0 to restore the original targets.
 `TRAFFIC_SHARE` scales normal road traffic and parked civilian cars. `PEDESTRIAN_SHARE` scales both nearby and distant passers-by.
 Actual counts vary by location, time and events. Police and scripted mission spawns retain their own rules.
 
 Each entry in `DEF` has a matching entry at the same index in `files`. The stage logic is in `Missions::script`.
 Keep the order of `DEF` stable because mission prerequisites and saves use numeric IDs.
-The world files are source modules. Player starting positions, pickups, map rendering and some other city-specific logic remain in the main file. Switching cities at runtime would require a loader.
+Each JSON campaign has five slots. Slot 4 opens the rooftop investigation. The other slots follow in order. Special Manhattan landmarks, street topology and the scripts behind the cases remain in C++.
 
 ## Run it on Windows x64
 
-Open `build\evidence\Urban_Explorer.exe` after building. Keep the DLLs in the same folder.
+Open `build\world-editor\Urban_Explorer.exe` after building. Keep the DLLs in the same folder.
 The graphics driver must support OpenGL 4.1 core. Press **F11** for full screen.
-Progress is saved in `%APPDATA%\Urban_Explorer Detective\save.txt`.
+Powisle uses the powisle subfolder. Manhattan progress is saved in `%APPDATA%\Urban_Explorer Detective\save.txt`.
 
 ### Build from source
 
@@ -52,7 +52,7 @@ From PowerShell in this directory, run
 
 ```powershell
 .\build-windows.ps1 -Bin C:\msys64\ucrt64\bin
-.\build\evidence\Urban_Explorer.exe
+.\build\world-editor\Urban_Explorer.exe
 ```
 
 Omit `-Bin` for the local toolchain in `%LOCALAPPDATA%\GridlockBuild\ucrt64\bin`.
@@ -66,8 +66,11 @@ After the Windows build, run these commands from PowerShell with the same UCRT64
 
 ```powershell
 $compiler = "$env:LOCALAPPDATA\GridlockBuild\ucrt64\bin\g++.exe"
-& $compiler -std=c++17 -O0 '-Wa,-mbig-obj' test-cases.cpp -o build\evidence\test-cases.exe -lSDL3 -lglew32 -lopengl32 -lcairo '-Wl,--stack,33554432'
-.\build\evidence\test-cases.exe
+& $compiler -std=c++17 -O0 '-Wa,-mbig-obj' test-cases.cpp -o build\world-editor\test-cases.exe -lSDL3 -lglew32 -lopengl32 -lcairo '-Wl,--stack,33554432'
+$env:URBAN_TEST_CITY = 'powisle'
+.\build\world-editor\test-cases.exe
+$env:URBAN_TEST_CITY = 'manhattan'
+.\build\world-editor\test-cases.exe
 ```
 
 The test initializes the game in a hidden OpenGL window, checks fire escape traversal, zoom limits, photo capture, album reload, surveillance and steering, moves the player to each clue, simulates airborne and landing states and checks both rejected and accepted answers. It leaves player saves untouched.
@@ -77,8 +80,8 @@ The test initializes the game in a hidden OpenGL window, checks fire escape trav
 Use the same compiler and libraries as the campaign test. The sweep streams every non-water tile, climbs and descends every generated escape, and checks body clearance, support at landings and reattachment on the roof. It exits with a nonzero status on failure.
 
 ```powershell
-& $compiler -std=c++17 -Og '-Wa,-mbig-obj' test-escapes.cpp -o build\evidence\test-escapes.exe -lSDL3 -lglew32 -lopengl32 -lcairo '-Wl,--stack,33554432'
-.\build\evidence\test-escapes.exe
+& $compiler -std=c++17 -Og '-Wa,-mbig-obj' test-escapes.cpp -o build\world-editor\test-escapes.exe -lSDL3 -lglew32 -lopengl32 -lcairo '-Wl,--stack,33554432'
+.\build\world-editor\test-escapes.exe
 ```
 
 ## Run it on macOS

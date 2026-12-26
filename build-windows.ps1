@@ -8,7 +8,7 @@ Push-Location $PSScriptRoot
 try {
     $env:PATH = "$Bin;$oldPath"
     if (-not (Test-Path "$Bin\g++.exe")) { throw "UCRT64 g++ missing in $Bin" }
-    $output = New-Item -ItemType Directory -Force 'build\evidence'
+    $output = New-Item -ItemType Directory -Force 'build\world-editor'
     $exe = Join-Path $output.FullName 'Urban_Explorer.exe'
     if (-not $PackageOnly) {
         & "$Bin\g++.exe" -std=c++17 -O1 '-Wa,-mbig-obj' Urban_Explorer.cpp -o $exe -lSDL3 -lglew32 -lopengl32 -lcairo '-Wl,--stack,33554432'
@@ -36,6 +36,15 @@ try {
         }
     }
     Copy-UrbanExplorerDependencies $exe
+    Copy-Item -LiteralPath EDYTOR.md -Destination $output.FullName
+    Copy-Item -LiteralPath vendor/picojson.h -Destination (Join-Path $output.FullName "picojson-notice.txt")
+    foreach ($city in 'manhattan','powisle') {
+        $dest = New-Item -ItemType Directory -Force (Join-Path $output.FullName "worlds\$city")
+        foreach ($json in Get-ChildItem "worlds\$city\*.json") {
+            $to = Join-Path $dest.FullName $json.Name
+            if (!(Test-Path -LiteralPath $to)) { Copy-Item -LiteralPath $json.FullName -Destination $to }
+        }
+    }
     Write-Output "Ready: $exe ($($seen.Count) DLLs)"
 } finally {
     $env:PATH = $oldPath

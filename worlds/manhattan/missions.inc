@@ -420,7 +420,20 @@ struct Missions {
   float ring = 0;
   Look dex;
 
-  void init() { places.init(); }
+  // Short, independent walks along the two promenades and bridge.
+  CastMember walkers[32];
+  void populateBanks() {
+    for(int i=0;i<32;i++) {
+      auto &p=walkers[i];
+      p.on=false;
+      if(i>=int(32*city.people)) continue;
+      float bank=i%2 ? city.west-11.f : city.east+10.f;
+      vec3 at=i%4==0 ? vec3{city.west+6+i*3.f,1,city.bridge+(i%8?7.f:-7.f)}
+                       : vec3{bank+(i%3)*1.25f,1,float(-139+(i*61)%275)};
+      p.put(C_FARE,at,0,500+i);
+    }
+  }
+  void init() { places.init(); if(city.custom) populateBanks(); }
   // ---- what the scripts are written with ----
   void next(int s = -1) {
     st = s < 0 ? st + 1 : s;
@@ -584,7 +597,7 @@ struct Missions {
     ladderBase=DEF[STAKEOUT].at;
     for (auto &tile: W.tile) if (tile->state==Tile::LIVE) {
       for (auto &e: tile->escapes) {
-        if (len(flat(e.landing(e.floors+1)-vec3{-225,18.2f,88.7f}))>.45f) continue;
+        if (len(flat(e.landing(e.floors+1)-city.roof))>.45f) continue;
         ladderBase=e.landing(0);
         ladderBase.y=W.ground(ladderBase.x,ladderBase.z,e.first.y-1.6f).y;
         located=true;
@@ -703,6 +716,7 @@ struct Missions {
     rerun = again;
     auto go_ = [this, m] {
       cur = m;
+      located=false;
       startArrival=player.roofArrivals;
       watched=0;
       photographed=false;
@@ -804,7 +818,7 @@ struct Missions {
     gDash.say("CASE CLOSED", std::string(d.name) + (again ? "  (again)  $" : "  $") + commas(again ? d.pay / 4 : d.pay), 0xffc020, 5);
     snd.play(SX_PASSED, .75f);
     if (last) say(d.who, last);
-    if (m == 3 && !again) park(VK_BMX, 0xff6a20);
+    if (!city.custom && m == 3 && !again) park(VK_BMX, 0xff6a20);
     clean();
     cur = -1;
     story = false;
@@ -1133,7 +1147,8 @@ struct Missions {
     };
     for (auto &a : act) cast(a);
     for (auto &a : host) cast(a);
-    places.draw(b, s, v);
+    if(city.custom) for(auto &a:walkers) cast(a);
+    if(!city.custom) places.draw(b, s, v);
   }
 };
 static Missions missions;
@@ -1151,9 +1166,9 @@ void Missions::script(float) {
   if (cur==STAKEOUT) {
     if (fresh || (!located && len(flat(hero.p-DEF[cur].at))<90)) locateLadder();
     const vec3 foot=ladderBase;
-    const bool above=player.roofArrivals!=startArrival && len(flat(player.lastRoof-vec3{-225,18.2f,88.7f}))<1;
+    const bool above=player.roofArrivals!=startArrival && len(flat(player.lastRoof-city.roof))<1;
     if (!above || len(hero.p-player.lastRoof)>5) {
-      goal(foot,player.act==Player::A_LADDER ? "Hold W to the roof" : "46th Street: E at the gold ladder, then hold W",1.3f);
+      goal(foot,player.act==Player::A_LADDER ? "Hold W to the roof" : "E at the gold ladder, then hold W",1.3f);
       return;
     }
     auto &man=act[1];
@@ -1793,6 +1808,11 @@ void Missions::idle(float dt) {
     return;
   }
   if (restT>0) return;
+  if(city.custom) {
+    if(!hero.dead && !hero.busted)
+      for(int i=0;i<STAKEOUT;i++) if(!(done & (1u<<i))) {begin(i,false);break;}
+    return;
+  }
   offers(dt);
   if (cur >= 0) return;
   if (awake > 2.2f && !(done & 1) && !(told & 1)) {
@@ -1874,7 +1894,18 @@ void Missions::step(float dt) {
   if (awake >= 0) awake += dt;
   restT = std::max(0.f, restT - dt);
   callT = std::max(0.f, callT - dt);
-  places.step(dt);
+  if(!city.custom) places.step(dt);
+  else for(int i=0;i<32;i++) {
+    auto &p=walkers[i];
+    if(!p.on) continue;
+    if(p.there()) {
+      vec3 q=p.home;
+      if(i%4==0) q.x=p.p.x>(city.east+city.west)/2?city.west+3:city.east-3;
+      else q.z=p.p.z>0?-149.f:149.f;
+      p.walk(q,1.1f+.15f*(i%4));
+    }
+    p.step(dt);
+  }
   sceneStep(dt);
   if (!call.empty()) {
     call.front().t -= dt;
@@ -1886,7 +1917,7 @@ void Missions::step(float dt) {
     }
   }
   // something fast at the barricade, with the keys in it: somebody's at first, later whatever he owns
-  if (!giftGone) {
+  if (!city.custom && !giftGone) {
     static const vec3 at_{74.5f, 1, -3.4f};
     const float D = len(flat(at_ - hero.p));
     Vehicle *g = gift.i >= 0 && cars.v[gift.i].on && cars.v[gift.i].gen == gift.gen ? &cars.v[gift.i] : nullptr;

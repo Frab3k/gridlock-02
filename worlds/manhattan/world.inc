@@ -6207,6 +6207,28 @@ struct Kit {
       }
     }
     expose(out);
+    if(::city.loaded && !::city.custom && b.id<900) {
+      for(int i=int(out.size())-1;i>=0;--i) {
+        auto &l=out[i];
+        if(l.tier.empty()) continue;
+        auto found=::city.index.find(fmt("lot-%d-%d",b.id,i));
+        if(found==::city.index.end()) continue;
+        const auto &entry=rows(::city.buildings)[found->second];
+        if(!entry.get("enabled").get<bool>()) { out.erase(out.begin()+i); continue; }
+        l.wall=unsigned(field(entry,"color",0,16777215));
+        float a=1e6f,c=a,d=-a,f=-a;
+        for(auto pt:l.p){a=std::min(a,pt.x);c=std::min(c,pt.y);d=std::max(d,pt.x);f=std::max(f,pt.y);}
+        vec2 mid{(a+d)/2,(c+f)/2};
+        vec2 at{field(entry,"x"),field(entry,"z")};
+        vec2 scale{field(entry,"width")/(d-a),field(entry,"depth")/(f-c)};
+        auto move=[&](Poly &poly) {
+          if(len(at-mid)<.0001f && len(scale-vec2{1,1})<.0001f) return;
+          for(auto &pt:poly) pt={at.x+(pt.x-mid.x)*scale.x,at.y+(pt.y-mid.y)*scale.y};
+        };
+        move(l.p);
+        for(auto &t:l.tier) move(t.p);
+      }
+    }
     return out;
   }
   static void expose(std::vector<Lot> &out) {  // walls that no neighbour covers look over a yard and get windows
@@ -22673,6 +22695,7 @@ struct Kit {
           if (!((r + c) & 1)) star(p, 0xf0ece2, (c + 1) * cw / 10, 500 - ch + (r + 1) * ch / 12, 6.4f, 5, .42f, 0);
     });
   }
+#include "../district.inc"
   void waterFar() {
     MB m = mb();
     m.st = S(0x2a4a50, M_RIVER, .05f, 0, .3f);
@@ -22954,6 +22977,7 @@ struct World {
     tile.push_back(std::move(t));
   }
   void listTiles() {
+    if(::city.custom){addTile(TK_BLOCK,0,0,-200,350,-180,180);return;}
     for (auto &b : gMap.block)
       if (b.special != BK_PARK) addTile(TK_BLOCK, b.id, 0, avX(b.i), avX(b.i + 1), stZ(b.n + 1), stZ(b.n));
     for (int n = ST_LO; n < ST_HI; n++) {
@@ -22976,6 +23000,11 @@ struct World {
     addTile(TK_WATER, 0, 0, MAP_X0 - 1500, MAP_X1 + 1500, MAP_Z0 - 1500, MAP_Z1 + 1500);
   }
   static void buildNear(const Tile &t, Kit &k) {
+    if(::city.custom) { k.district(); k.edges(); k.settle(); return; }
+    if(::city.loaded) for(auto &o:rows(::city.objects)) {
+      float x=field(o,"x"),z=field(o,"z");
+      if(t.kind==TK_BLOCK && x>=t.x0 && x<t.x1 && z>=t.z0 && z<t.z1) k.streetObject(o);
+    }
     switch (t.kind) {
       case TK_BLOCK:
         k.blockNear(gMap.block[t.a]);
@@ -23007,6 +23036,7 @@ struct World {
     k.settle();
   }
   static void buildFar(const Tile &t, Kit &k) {
+    if(::city.custom) return;
     switch (t.kind) {
       case TK_BLOCK:
         k.blockFar(gMap.block[t.a]);

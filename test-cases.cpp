@@ -3,6 +3,7 @@
 #define SDL_MAIN_HANDLED
 #include "Urban_Explorer.cpp"
 #include <cassert>
+#include "city_editor.hpp"
 
 int main() {
   SDL_SetMainReady();
@@ -15,7 +16,64 @@ int main() {
   glewExperimental = GL_TRUE;
   if (!ctx || glewInit()!=GLEW_OK) return 2;
   glGetError();
+  if (auto name=std::getenv("URBAN_TEST_CITY")) {
+    city.load("worlds",std::string(name)=="powisle");
+    applyCityCases();
+  }
   game.init();
+  if(city.custom) {
+    front.t=2;
+    game.frame(.016f,0,640,360,1);
+    assert(glGetError()==GL_NO_ERROR);
+    if(auto preview=std::getenv("URBAN_PREVIEW")) {
+      std::vector<unsigned char> shot(640*360*4),flipped(shot.size());
+      glReadPixels(0,0,640,360,GL_RGBA,GL_UNSIGNED_BYTE,shot.data());
+      for(int y=0;y<360;y++) memcpy(&flipped[640*4*y],&shot[640*4*(359-y)],640*4);
+      auto surface=SDL_CreateSurfaceFrom(640,360,SDL_PIXELFORMAT_RGBA32,flipped.data(),640*4);
+      assert(surface && SDL_SaveBMP(surface,preview));
+      SDL_DestroySurface(surface);
+    }
+    for(int dir:{1,-1}) {
+      player.toFoot({dir>0 ? city.west-5 : city.east+5,0,city.bridge},0);
+      hero.look={float(dir),0,0};
+      Input walk{};
+      walk.down[K_UP]=true;
+      for(int i=0;i<8000 && (dir>0?hero.p.x<city.east+4:hero.p.x>city.west-4);i++) {
+        player.step(walk,DT);
+        assert(hero.p.y>-.2f && hero.mode==PM_FOOT);
+      }
+      fprintf(stderr,"Bridge crossing ends at %.1f, %.1f\n",hero.p.x,hero.p.z);
+      assert(dir>0?hero.p.x>=city.east+4:hero.p.x<=city.west-4);
+    }
+    player.toFoot(city.start,0);
+    auto base=std::filesystem::temp_directory_path()/("urban-edit-"+std::to_string(GetCurrentProcessId()));
+    assert(std::filesystem::create_directory(base));
+    auto temp=base/"powisle";
+    std::filesystem::copy(city.dir,temp);
+    city.dir=temp;
+    editor.key(SDL_SCANCODE_F2);
+    editor.frame(640,360,1,DT);
+    auto n=rows(city.objects).size();
+    editor.focus={-35,0,110};
+    editor.key(SDL_SCANCODE_1);editor.key(SDL_SCANCODE_RETURN);
+    assert(rows(city.objects).size()==n+1);
+    editor.select();assert(editor.object);
+    editor.key(SDL_SCANCODE_DELETE);
+    assert(rows(city.objects).size()==n);
+    editor.focus={-33,0,26};editor.select();
+    assert(editor.selection=="elektrownia");
+    editor.focus.x+=1;
+    editor.key(SDL_SCANCODE_RETURN);
+    assert(fabsf(city.roof.x+32.42f)<.01f);
+    editor.select();editor.focus.x-=1;
+    editor.key(SDL_SCANCODE_RETURN);
+    assert(fabsf(city.roof.x+33.42f)<.01f);
+    editor.key(SDL_SCANCODE_F5);editor.key(SDL_SCANCODE_F2);
+    assert(!editingCity && glGetError()==GL_NO_ERROR);
+    for(auto &file:std::filesystem::directory_iterator(temp)) std::filesystem::remove(file.path());
+    std::filesystem::remove(temp);std::filesystem::remove(base);
+    fprintf(stderr,"PASS editor save, remove and reload\n");
+  }
   // Traverse live collision geometry in both directions with normal input.
   int tested=0;
   auto stepPlayer=[](Key k,bool press=false) {
