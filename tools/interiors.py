@@ -231,7 +231,7 @@ def outside_ok(q, n, housed, within, w=1.2):
     s = (-n[1], n[0])
     return all(within(q[0]+n[0]*t, q[1]+n[1]*t) and not housed(q[0]+n[0]*t+s[0]*k, q[1]+n[1]*t+s[1]*k) for t in (.5, 1.2, 2.2, 3.2) for k in (-w, 0, w))
 
-def standard(rings, tri, y, h, land, housed, within):
+def standard(rings, tri, y, h, land, housed, within, wings=7):
     g = Grid(rings); r = largest(g.m)
     if r[3]-r[1] > r[2]-r[0]: g = Grid(rings, 1); r = largest(g.m)
     floor = max([land(*p) for q in rings for p in q] + [land(*g.w(i+.5, j+.5)) for i, j in np.argwhere(g.m)[::60]]) + .12
@@ -280,7 +280,7 @@ def standard(rings, tri, y, h, land, housed, within):
     g.lab[si:si+7, sj] = STAIR
     plan['_open'] = (1, c0 if side < 0 else c0+5)
     tried = g.lab != -1
-    for _ in range(7):                                          # give every other wing a corridor of its own
+    for _ in range(wings):                                       # give every other wing a corridor of its own
         d = flood(g.lab, g.m & (g.lab != STAIR), [tuple(c) for c in np.argwhere((g.lab == CORR) | (g.lab == HALL))])
         far = np.zeros(g.m.shape, bool)
         for c, k in d.items(): far[c] = k > 3
@@ -300,7 +300,8 @@ def standard(rings, tri, y, h, land, housed, within):
     s0 = g.w(si, near); hole = g.quad(si, near+3*side, si+7, near+14*side) if side > 0 else g.quad(si, near-14, si+7, near-3)
     plan.update(entries=[(*q, *nrm, 1.7, drop)], stair=(*s0, *g.dir(0, side), *g.dir(1, 0)), slab=cut(tri, hole))
     open_ = (g.lab == CORR) | (g.lab == HALL)
-    if len(flood(g.lab, open_, [tuple(np.argwhere(open_)[0])])) != open_.sum(): raise ValueError('split corridor')
+    if len(flood(g.lab, open_, [tuple(np.argwhere(open_)[0])])) != open_.sum():    # a corridor nobody can reach: fewer of them, or a closed building
+        return standard(rings, tri, y, h, land, housed, within, wings-1) if wings else None
     del plan['_open']
     return plan
 

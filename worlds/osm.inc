@@ -69,10 +69,16 @@
       }
       for(auto &a:g.areas) {
         const std::string &t=a.kind;
-        float lift=t=="plaza" ? .02f : t=="water" ? .03f : t=="sand" || t=="pitch" ? .025f : .015f;
+        float lift=t=="plaza" || t=="parking" ? .02f : t=="bed" ? .03f : t=="water" ? .03f : t=="sand" || t=="pitch" ? .025f : .015f;
         m.st=t=="water" ? S(0x35646a,M_RIVER,.05f,0,.3f) : t=="plaza" ? S(0xbab3a4,M_PAVER,.8f) : t=="sand" ? S(0xb7a27a,M_PLAIN,.95f) :
-             t=="pitch" ? S(0x7c5a48,M_PLAIN,.9f) : S(t=="wood" ? 0x5f7a40 : 0x718849,M_GRASS,.9f);
+             t=="pitch" ? S(0x7c5a48,M_PLAIN,.9f) : t=="bed" ? S(0x4a3626,M_ROOF,.95f) : t=="parking" ? S(0x66696a,M_ASPHALT,.86f) : S(t=="wood" ? 0x55703a : 0x7fa547,M_GRASS,.9f);
         for(auto &p:a.tri) drape(m,p,lift);
+      }
+      if(!far) {                                                     // a stone edge between grass and pavement
+        m.st=S(0xc9c4b6,M_STONE,.85f);
+        for(auto &r:g.rims) ribbon(m,r,.17f,.03f);
+        for(auto &r:g.roads) if(r.kind=="road") ribbon(m,r.p,r.width+.42f,.042f);
+        else if(r.kind=="walk") ribbon(m,r.p,r.width+.2f,.032f);
       }
       for(auto &r:g.roads) {
         const std::string &t=r.kind;
@@ -91,6 +97,116 @@
           stripes(r.p,.7f,[&](vec2 a,vec2 d) {vec2 n=vec2{-d.y,d.x}*(r.width*.5f),e=d*.07f;drape(m,{a-n-e,a-n+e,a+n+e,a+n-e},.06f);});
         } else {m.st=S(0xc2bcae,M_PAVER,.8f);ribbon(m,r.p,r.width,.035f);}
       }
+    }
+    void crossings() {
+      MB m=k.mb();
+      for(auto &z:g.zebra) {
+        if(fabsf(z.p.x-(x0+x1)/2)>(x1-x0)/2+20 || fabsf(z.p.y-(z0+z1)/2)>(z1-z0)/2+20) continue;
+        const vec2 d{cosf(z.angle),sinf(z.angle)},n{-d.y,d.x};
+        const int bars=std::max(2,int((z.width-.3f)/1.0f));
+        m.st=S(0xf3f1e8,M_PLAIN,.75f);
+        for(int i=0;i<bars;i++) {
+          const vec2 c=z.p+n*((i-(bars-1)*.5f)*z.width/bars),e=d*2.f,f=n*.25f;
+          drape(m,{c-e-f,c+e-f,c+e+f,c-e+f},.068f);
+        }
+      }
+      if(far) return;
+      m.st=S(0xf3f1e8,M_PLAIN,.75f);
+      for(auto &j:gMap.node) if(j.signal) for(int i:j.in) {            // stop lines
+        const Lane &l=gMap.lane[i];
+        vec3 d;const vec3 p=gMap.at(i,l.len,&d);
+        if(p.x<x0-6 || p.x>x1+6 || p.z<z0-6 || p.z>z1+6) continue;
+        const vec2 c=vec2{p.x,p.z}+vec2{d.x,d.z}*.5f,e=vec2{d.x,d.z}*.2f,n=vec2{-d.z,d.x}*1.5f;
+        drape(m,{c-e-n,c+e-n,c+e+n,c-e+n},.068f);
+        if(l.right<0) {vec3 h;const vec3 q=Kit::signalPost(i,h);if(mine(q.x,q.z)) k.prop(PR_SIGPOLE,q,atan2f(-h.z,-h.x));}
+      }
+      for(auto &j:gMap.node) if(j.exit && j.p.x>g.x0 && j.p.x<g.x1 && j.p.z>g.z0 && j.p.z<g.z1 && mine(j.p.x,j.p.z)) {     // the mouth of a tunnel
+        const int i=j.in.empty()?j.out.empty()?-1:j.out[0]:j.in[0];
+        if(i<0) continue;
+        vec3 d;gMap.at(i,j.in.empty()?0:gMap.lane[i].len,&d);
+        const float w=gMap.road[gMap.lane[i].road].hw+.6f,yaw=atan2f(d.z,d.x);
+        const vec3 at=onGround(j.p)+norm(flat(d))*(j.in.empty()?-1.5f:1.5f);
+        m.X=mAt(at,yaw);
+        m.st=S(0x08090a,M_PLAIN,1);m.box({0,2.3f,0},{.6f,2.6f,w});
+        m.st=S(0x9a968c,M_STONE,.9f);
+        for(float s:{-1.f,1.f}) m.box({0,2.4f,s*(w+.35f)},{1.2f,2.8f,.35f});
+        m.box({0,5.2f,0},{1.2f,.6f,w+.7f});
+        m.X=mat4();
+        k.solid(SOL_BOX,at,{.6f,0,w+.7f},yaw,at.y-1,at.y+5.8f,at.y+5.8f,SF_CONCRETE);
+      }
+    }
+    vec3 onGround(vec3 p) const {p.y=g.at(p.x,p.z);return p;}
+    vec3 onGround(vec2 p) const {return {p.x,g.at(p.x,p.y),p.y};}
+    // Polish road signs; the face looks along +x.
+    void roadSign(const OsmWorld::Thing &t) {
+      MB m=k.mb();
+      m.X=mAt(onGround(t.p),t.yaw);
+      m.st=S(0x9aa0a2,M_METAL,.5f,0,.5f);
+      m.cyl({0,0,0},{0,2.75f,0},.032f,.032f,7,true);
+      const vec3 c{.045f,2.42f,0};
+      auto face=[&](unsigned col,std::vector<vec2> p,float x) {       // p: to the right and up, seen from the front
+        for(int back=0;back<(x<.02f?2:1);back++) {
+          m.st=back?S(0x8a8e90,M_METAL,.6f):S(col,M_PLAIN,.5f,.08f);
+          uint32_t first=0;
+          for(size_t i=0;i<p.size();i++) {
+            const vec2 q=p[back?p.size()-1-i:i];
+            const uint32_t v=m.vert(c+vec3{x-back*.012f,q.y,-q.x},{back?-1.f:1.f,0,0},q);
+            if(!i) first=v;
+          }
+          for(uint32_t i=1;i+1<p.size();i++) m.tri(first,first+i,first+i+1);
+        }
+      };
+      auto round=[](float r,int n=20,float turn=0) {std::vector<vec2> p;for(int i=0;i<n;i++) p.push_back({cosf(turn+TAU*i/n)*r,sinf(turn+TAU*i/n)*r});return p;};
+      auto box=[](float w,float h) {return std::vector<vec2>{{-w,-h},{w,-h},{w,h},{-w,h}};};
+      auto print=[&](int i,float w,float h) {decal(m,c+vec3{.012f,-h,w},{0,0,-2*w},{0,2*h,0},tPolish[i],.08f);};
+      const unsigned red=0xb3161c,blue=0x1a4fa0,white=0xf6f6f2,yellow=0xf4c21a;
+      switch(t.kind) {
+        case 0: face(blue,box(.3f,.3f),0);print(0,.3f,.3f);break;
+        case 1: face(red,{{0,-.36f},{.4f,.33f},{-.4f,.33f}},0);face(yellow,{{0,-.22f},{.28f,.26f},{-.28f,.26f}},.008f);break;
+        case 2: face(red,round(.38f,8,PI/8),0);print(5,.3f,.135f);break;
+        case 3: face(white,round(.42f,4),0);face(yellow,round(.31f,4),.008f);break;
+        case 4: case 5: face(red,round(.35f),0);face(white,round(.27f),.008f);print(t.kind+2,.18f,.125f);break;
+        case 6: face(red,round(.35f),0);face(blue,round(.28f),.006f);face(red,{{-.23f,.16f},{.16f,-.23f},{.23f,-.16f},{-.16f,.23f}},.010f);break;
+        case 7: face(blue,box(.3f,.3f),0);print(1,.3f,.3f);break;
+        case 8: face(white,round(.35f),0);face(blue,round(.33f),.006f);print(2,.22f,.165f);break;
+        case 9: face(blue,box(.3f,.3f),0);print(3,.3f,.3f);break;
+        case 10: face(red,round(.35f),0);face(white,box(.25f,.055f),.008f);break;
+        default: face(blue,box(.3f,.3f),0);print(4,.3f,.3f);
+      }
+      const vec3 a=onGround(t.p);
+      k.solid(SOL_CYL,a,{.05f,0,.05f},0,a.y-.3f,a.y+2.75f,a.y+2.75f,SF_METAL,true);
+    }
+    void flowers(MB &m,vec3 c,float a,float b,float angle,int n,Rng &r) {
+      const vec3 d{cosf(angle),0,sinf(angle)},s{-d.z,0,d.x};
+      static const unsigned col[]={0xd8304a,0xf2b21e,0xf4ecdf,0x9a4fb8,0xe8709c,0xf07a28};
+      const unsigned one=col[r.i(6)],two=col[r.i(6)];
+      for(int i=0;i<n;i++) {
+        const float t=r.r(0,TAU),q=sqrtf(r.f());
+        const vec3 p=c+d*(cosf(t)*q*a)+s*(sinf(t)*q*b)+vec3{0,r.r(.10f,.3f),0};
+        const vec3 nn=norm(r.dir()+vec3{0,1.4f,0}),u=norm(cross(nn,r.dir())),w=cross(nn,u);
+        const float z=r.r(.09f,.17f);
+        m.st=S(r.chance(.55f)?rgb(q<.55f?one:two):rgb(0x4c7a30)*r.r(.7f,1.2f),M_LEAF);
+        m.quadUV(p-u*z-w*z,p+u*z-w*z,p+u*z+w*z,p-u*z+w*z,{0,0,1,1});
+      }
+    }
+    void bed(const OsmWorld::Bed &b) {
+      MB m=k.mb();
+      const int n=far?8:18;
+      const vec2 d{cosf(b.angle),sinf(b.angle)},s{-d.y,d.x};
+      Poly in;
+      for(int i=0;i<n;i++) in.push_back(b.p+d*(cosf(i*TAU/n)*b.a)+s*(sinf(i*TAU/n)*b.b));
+      m.st=S(far?0x8a5a4a:0x4a3626,M_ROOF,.95f);
+      drape(m,in,.03f);
+      if(far) return;
+      m.st=S(0xd6d0c0,M_STONE,.8f);
+      for(int i=0;i<n;i++) {
+        const vec3 p=onGround(in[i]),q=onGround(in[(i+1)%n]),c=(p+q)*.5f;
+        m.X=mAt(c,atan2f(q.z-p.z,q.x-p.x));
+        m.box({0,.07f,0},{len(flat(q-p))*.5f+.03f,.09f,.075f},4);
+      }
+      m.X=mat4();
+      Rng r(int(fabsf(b.p.x*7+b.p.y*3))+5);
+      flowers(m,onGround(b.p),b.a*.9f,b.b*.9f,b.angle,int(26*b.a*b.b),r);
     }
     static OsmWorld::Ring shifted(const OsmWorld::Ring &p,float o) {
       OsmWorld::Ring r;
@@ -112,6 +228,7 @@
       m.st=S(0xf2ead2,M_PLAIN,.8f);
       stripes(p,8,[&](vec2 a,vec2 d) {vec2 n=vec2{-d.y,d.x}*.065f,e=d*1.5f;drape(m,{a-n-e,a-n+e,a+n+e,a+n-e},.065f);});
     }
+    static float rnd2(int a,int b) {uint32_t h=uint32_t(a)*73856093u^uint32_t(b)*19349663u;h^=h>>13;h*=0x5bd1e995u;h^=h>>15;return (h&0xffff)/65536.f;}
     void house(const OsmWorld::House &b,int seed) {
       const float base=b.y,H=b.h;
       const int n=std::max(1,int(roundf((H-b.low)/3.3f)));
@@ -132,7 +249,17 @@
           vec3 out=vec3{d.y,0,-d.x}*(side/L),right{out.z,0,-out.x};
           vec2 o=d.x*right.x+d.y*right.z>0?a:c;
           MB m=k.facade({o.x,base,o.y},right,out);
-          if(b.mat<2 && L>2.2f) windows(m,l,L,0,L,b.low,H);
+          if(b.name=="Stadion Narodowy") {                             // the white and red mesh of its shell
+            const int n=std::max(1,int(roundf(L/2.6f)));
+            for(int j=0;j<n;j++) for(int t=0;t<5;t++) {
+              const float u=rnd2(int(o.x*3)+j*7,int(o.y*3)+t*13),f=(t+.5f)/5;
+              m.st=S(rgb(u<.16f+.5f*fabsf(f-.45f)?0xc21f2c:u<.7f?0xe9e7e2:0xb9bdc0)*(.94f+.1f*u),M_METAL,.45f,0,.3f);
+              flatWall(m,L*j/n,L*(j+1)/n,3.5f+(H-3.5f)*t/5,3.5f+(H-3.5f)*(t+1)/5);
+              if(!far && !t) {m.st=S(0x5c6468,M_PANE,.2f);flatWall(m,L*j/n,L*(j+1)/n,0,3.5f);}
+            }
+            if(far) {m.st=S(0x5c6468,M_PLAIN,.5f);flatWall(m,0,L,0,3.5f);}
+          }
+          else if(b.mat<2 && L>2.2f) windows(m,l,L,0,L,b.low,H);
           else {m.st=S(b.wall,M_PLAIN,.9f);flatWall(m,0,L,b.low,H);}
           m.st=S(rgb(b.wall)*.62f,M_STONE,.9f);
           if(b.low<1) flatWall(m,0,L,-2,0);
@@ -150,7 +277,7 @@
       }
       MB m=k.mb();
       static const unsigned roof[]={0x5d5c59,0x6d6860,0x74503f,0x57595d};
-      m.st=S(b.name.find("Biblioteka Uniw")==0?0x5f7a40:roof[seed%4],b.name.find("Biblioteka Uniw")==0?M_GRASS:M_ROOF,.92f);
+      m.st=b.name=="Stadion Narodowy"?S(0xe6e6e0,M_PLAIN,.6f):S(b.name.find("Biblioteka Uniw")==0?0x5f7a40:roof[seed%4],b.name.find("Biblioteka Uniw")==0?M_GRASS:M_ROOF,.92f);
       for(auto &p:b.tri) {
         const bool rev=polyArea(p)>0;
         uint32_t first=0;
@@ -175,7 +302,14 @@
     }
     void deck(const OsmWorld::Deck &d) {
       const float w=d.width*.5f;
-      const bool cable=d.name.find("Most \u015awi")==0,road=d.kind=="road",rail=d.kind=="rail";
+      for(vec3 p:d.piers) if(mine(p.x,p.z)) {
+        MB m=k.mb();
+        const float land=g.at(p.x,p.z),r=std::min(1.1f,w*.45f);
+        m.st=S(0x9a9284,M_STONE,.9f);
+        m.cyl({p.x,land-1,p.z},{p.x,p.y-1,p.z},r,r,far?6:10,false);
+        k.solid(SOL_CYL,p,{r,0,r},0,land-1,p.y-1,p.y-1,SF_CONCRETE);
+      }
+      const bool cable=d.name.find("Most \u015awi")==0 && d.width>25,road=d.kind=="road",rail=d.kind=="rail";
       MB m=k.mb();
       for(size_t i=0;i+1<d.p.size();i++) {
         vec3 A=d.p[i],B=d.p[i+1];
@@ -201,23 +335,32 @@
             vec3 e=dir*1.5f,f=n*.07f,q=c+n*o+vec3{0,.02f,0};
             m.quad(q-e+f,q+e+f,q+e-f,q-e-f);
           }
+          if(road && !cable && d.width>5.4f) {                 // the dashes in the middle
+            const float l=L/parts;
+            m.st=S(0xf2ead2,M_PLAIN,.8f);
+            for(float s=2;s+3<l;s+=8) {
+              const vec3 p=lerp(a,b,s/l)+vec3{0,.02f,0},q=lerp(a,b,(s+3)/l)+vec3{0,.02f,0},f=n*.07f;
+              m.quad(p+f,q+f,q-f,p-f);
+            }
+          }
           if(far) continue;
           float yaw=atan2f(dir.z,dir.x),half=L/parts*.5f+.12f;
           bool up=b.y>=a.y;
           k.solid(SOL_WEDGE,c,{half,0,w},up?yaw:yaw+PI,std::min(a.y,b.y)-(rail||road?1.1f:.45f),std::min(a.y,b.y),std::max(a.y,b.y),SF_CONCRETE);
           const bool high=g.at(c.x,c.z)<c.y-1.2f;
           if(high) for(float s:{-1.f,1.f}) {
+            const vec3 mid=c+n*(s*(w-.08f));
+            bool open=false;                                         // no railing where two decks run into each other
+            for(auto &o:g.decks) if(&o!=&d) for(size_t e=0;e+1<o.p.size() && !open;e++) {
+              const vec3 u=o.p[e+1]-o.p[e],v=mid-o.p[e],x=v-u*sat(dot(v,u)/std::max(dot(u,u),.01f));
+              open=fabsf(x.y)<1.3f && len(flat(x))<o.width*.5f+.25f;
+            }
+            if(open) continue;
             vec3 p=a+n*(s*(w-.08f)),q=b+n*(s*(w-.08f)),h{0,1.1f,0};
             m.st=S(0x506273,M_METAL,.5f);
             m.cyl(p+h,q+h,.04f,.04f,5,false);m.cyl(p+h*.55f,q+h*.55f,.025f,.025f,4,false);
             for(int t=0;t<7;t++) {vec3 o=lerp(p,q,t/7.f);m.cyl(o,o+h,.028f,.028f,4,false);}
             k.solid(SOL_BOX,(p+q)*.5f,{half,0,.06f},yaw,std::min(a.y,b.y)-.3f,c.y+1.1f,c.y+1.1f,SF_METAL,true);
-          }
-          float land=g.at(c.x,c.z);
-          if(!cable && (rail||road) && j%3==1 && land<c.y-3) {
-            m.st=S(0x887f73,M_STONE,.9f);
-            m.cyl({c.x,land-1,c.z},{c.x,c.y-1,c.z},1.1f,1.1f,10,false);
-            k.solid(SOL_CYL,c,{1.1f,0,1.1f},0,land-1,c.y-1,c.y-1,SF_CONCRETE);
           }
         }
         if(cable) {                                          // the tower position follows the earlier model, it is not mapped in OSM
@@ -260,6 +403,8 @@
     }
     void build() {
       ground();
+      crossings();
+      for(auto &b:g.beds) if(mine(b.p.x,b.p.y)) bed(b);
       int seed=0;
       for(auto &b:g.houses) {
         seed++;
@@ -275,7 +420,28 @@
       if(!far) {
         border();
         for(vec2 p:g.lamps) if(mine(p.x,p.y)) lamp(p);
-        for(vec2 p:g.benches) if(mine(p.x,p.y)) k.bench(p.x,p.y,PI/2);
+        auto stand=[&](int kind,const OsmWorld::Thing &t,vec3 off={0,0,0}) {
+          if(!mine(t.p.x,t.p.y)) return;
+          const vec3 f=yawDir(t.yaw);
+          k.prop(kind,onGround(vec2{t.p.x,t.p.y}+vec2{f.x,f.z}*off.x),t.yaw+off.z);
+        };
+        for(auto &t:g.benches) stand(PR_BENCH,t);
+        for(auto &t:g.racks) for(int i=0;i<t.kind;i++) stand(PR_BIKERACK,t,{(i-(t.kind-1)*.5f)*2.3f,0,0});
+        for(auto &t:g.stops) stand(PR_SHELTER,t);
+        for(vec2 p:g.bins) if(mine(p.x,p.y)) k.prop(PR_TRASH,onGround(p));
+        for(auto &t:g.signs) if(mine(t.p.x,t.p.y)) roadSign(t);
+        for(auto &t:g.kiosks) {
+          if(t.kind==0) stand(PR_NEWSSTAND,t,{0,0,-PI/2});
+          else if(t.kind==1) stand(PR_CART,t);
+          else if(mine(t.p.x,t.p.y)) {
+            MB m=k.mb();const vec3 a=onGround(t.p);
+            m.st=S(0x2d3a34,M_METAL,.6f);m.cyl(a,a+vec3{0,.4f,0},.72f,.68f,18,true);m.cyl(a+vec3{0,3.1f,0},a+vec3{0,3.35f,0},.76f,.7f,18,true);
+            m.cyl(a+vec3{0,3.35f,0},a+vec3{0,3.9f,0},.6f,.05f,18,true);
+            m.st=S(0xd9cfb4,M_PLAIN,.9f);m.cyl(a+vec3{0,.4f,0},a+vec3{0,3.1f,0},.62f,.62f,18,false);
+            for(int i=0;i<5;i++) {const float q=i*TAU/5;const vec3 n{cosf(q),0,sinf(q)},s{n.z,0,-n.x};decal(m,a+n*.64f-s*.36f+vec3{0,.8f,0},s*.72f,{0,1.9f,0},tPosters[(i+int(fabsf(t.p.x)))%12]);}
+            k.solid(SOL_CYL,a,{.72f,0,.72f},0,a.y-.3f,a.y+3.3f,a.y+3.3f,SF_CONCRETE);
+          }
+        }
         auto &l=g.ladder;
         if(mine(l.at.x,l.at.z)) {
           MB m=k.facade(l.at,{l.out.z,0,-l.out.x},l.out);
@@ -287,6 +453,7 @@
         const vec3 c{q.p.x,g.at(q.p.x,q.p.y),q.p.y};
         Rng r(int(fabsf(c.x*31+c.z*17)));
         const vec3 leaf=rgb(r.i(2)?0x4d6e35:0x5c7f3e);
+        if(q.kind==3) {if(!far) flowers(m,c,.75f,.75f,0,14,r);continue;}
         if(!q.kind) {
           if(far) m.crown(c+vec3{0,q.size*.45f,0},{q.size*.6f,q.size*.55f,q.size*.6f},leaf,c.x);
           else {
@@ -311,16 +478,29 @@
           for(int i=0;i<4;i++) Kit::foliage(m,{c.x+d.x*q.size*(i-1.5f)*.25f,c.y+.24f,c.z+d.z*q.size*(i-1.5f)*.25f},{.34f,.2f,.3f},13,r,.1f,.45f);
         }
       }
-      for(auto &t:g.trees) if(mine(t.x,t.y)) {
-        int s=17+int(fabsf(t.x*5+t.y*13));
-        unsigned leaf=s%3==0?0x52733a:s%3==1?0x5e803f:0x4b6a38;
-        if(!far) {
-          k.tree(t.x,t.y,t.z,leaf,s,false,170);
-          m.crown({t.x,g.at(t.x,t.y)+t.z*.68f,t.y},{t.z*.2f,t.z*.2f,t.z*.2f},rgb(leaf)*.8f,t.x);
+      for(auto &t:g.trees) if(mine(t.p.x,t.p.y)) {
+        const float h=t.h,x=t.p.x,z=t.p.y,y=g.at(x,z);
+        const int s=17+int(fabsf(x*5+z*13));
+        static const unsigned small[]={0x86a24a,0x9a5a4a,0x7c9a52,0xc98a9a},big[]={0x52733a,0x5e803f,0x4b6a38,0x66883c,0x436236};
+        const unsigned leaf=h<6?small[s%4]:big[s%5];
+        const vec3 col=rgb(leaf);
+        if(far) {
+          m.crown({x,y+h*.62f,z},{h*.27f,h*.36f,h*.27f},col*.9f,x);
           continue;
         }
-        m.st=S(leaf,M_GRASS,.9f);
-        m.crown({t.x,g.at(t.x,t.y)+t.z*.62f,t.y},{t.z*.27f,t.z*.36f,t.z*.27f},rgb(leaf)*.9f,t.x);
+        k.tree(x,z,h,leaf,s,false,h<6?120:h<11?180:300);
+        m.crown({x,y+h*.68f,z},{h*.2f,h*.2f,h*.2f},col*.8f,x);
+        if(h>11) for(int i=0;i<3;i++) {
+          const float a=x+i*TAU/3;
+          m.crown({x+cosf(a)*h*.15f,y+h*(.58f+.06f*i),z+sinf(a)*h*.15f},{h*.15f,h*.14f,h*.15f},col*.72f,a);
+        }
+        if(t.pit) {                                                  // a small bed in the pavement
+          Rng r(s);
+          const vec2 p=t.p;
+          m.st=S(0xd6d0c0,M_STONE,.8f);drape(m,{p+vec2{-.95f,-.95f},p+vec2{.95f,-.95f},p+vec2{.95f,.95f},p+vec2{-.95f,.95f}},.034f);
+          m.st=S(0x4a3626,M_ROOF,.95f);drape(m,{p+vec2{-.8f,-.8f},p+vec2{.8f,-.8f},p+vec2{.8f,.8f},p+vec2{-.8f,.8f}},.045f);
+          if(s%5<3) flowers(m,{x,y,z},.7f,.7f,0,12,r);
+        }
       }
     }
   };
@@ -336,8 +516,8 @@
     for(float x=-3000;x<3000;x+=100) for(float z=-3000;z<3000;z+=100) {
       vec2 c{x+50,z+50};
       if(c.x>X0 && c.x<X1 && c.y>Z0 && c.y<Z1) continue;
-      if(fabsf(c.x-(410+.82f*c.y))<330) continue;            // keep the river open upstream and downstream
-      float y=OsmWorld::east(c.x,c.y)?3.f:c.x<X0+100?24.f:5.f;
+      if(fabsf(c.x-g.river(c.y))<330) continue;            // keep the river open upstream and downstream
+      float y=g.east(c.x,c.y)?3.f:c.x<X0+100?24.f:5.f;
       m.st=S(0x6d7a55,M_GRASS,.95f);
       m.bbox({x,-6,z},{x+100,y,z+100});
       if(len(c)>2300) continue;

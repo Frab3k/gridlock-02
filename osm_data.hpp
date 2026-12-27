@@ -19,7 +19,7 @@ struct OsmWorld {
   struct House { std::string id,name; float y,low,h,x,z; unsigned wall; int style,mat; std::vector<Ring> rings,tri; vec2 lo,hi; std::shared_ptr<const Plan> plan; };
   struct Area { std::string kind; std::vector<Ring> tri; };
   struct Road { std::string name,kind; float width; Ring p; };
-  struct Deck { std::string name,kind; float width; std::vector<vec3> p; };
+  struct Deck { std::string name,kind; float width; std::vector<vec3> p,piers; };
   struct Name { std::string text; vec2 p; float angle; };
   struct Ladder { vec3 at,out; float ground,rise; int floors; } ladder;
   float tx,tz,step;
@@ -31,9 +31,24 @@ struct OsmWorld {
   std::vector<Road> roads;
   std::vector<Deck> decks;
   std::vector<Name> names;
-  std::vector<vec3> trees,parked;     // x, z, height   and   x, z, heading
-  std::vector<vec2> lamps,benches;
-  std::vector<vec4> strolls;
+  struct Tree { vec2 p; float h; bool pit; };                      // pit: in the pavement, with a small bed of its own
+  struct Thing { vec2 p; float yaw; int kind; };
+  struct Bed { vec2 p; float a,b,angle; bool tree; };               // an oval with a stone rim
+  struct Zebra { vec2 p; float angle,width; };                      // angle: of the road
+  struct Node { vec2 p; float r; bool lit,exit; };
+  struct Street { std::string name; int a,b,rank; float hw,speed; std::vector<float> fwd,back; bool bridge; int pa,pb; std::vector<vec3> p; };
+  struct Walk { int a,b,kind,node,phase; float lo,hi; };
+  std::vector<Tree> trees;
+  std::vector<vec3> parked;                                         // x, z, heading
+  std::vector<vec2> lamps,bins;
+  std::vector<Thing> benches,racks,stops,kiosks,signs;              // kind: stands in a row; 0 paper, 1 snacks, 2 column; see signs in tools/import_osm.py
+  std::vector<Bed> beds;
+  std::vector<Ring> rims;                                           // outlines of lawns and beds
+  std::vector<Zebra> zebra;
+  std::vector<Node> junctions;
+  std::vector<Street> streets;
+  std::vector<vec3> walkNode;
+  std::vector<Walk> walks;
   struct Bush { vec2 p; float size,angle; int kind; };              // kind: 0 shrub, 1 hedge, 2 flower bed
   std::vector<Bush> bushes;
   vec2 spawn,roof;
@@ -46,7 +61,14 @@ struct OsmWorld {
     return u>v ? p+(q-p)*u+(s-q)*v : p+(s-r)*u+(r-p)*v;
   }
   bool wet(float x,float z) const { return at(x,z)<-1.6f; }
-  static bool east(float x,float z) { return x>410+.82f*z; }   // which bank, from the course of the river
+  std::vector<float> stream;                                        // x of the middle of the river for every row of the height grid
+  float river(float z) const {                                      // beyond the grid it runs on as it does at the edge
+    const float t=(z-tz)/step,e=nz-1.f;
+    const int a=std::max(0,std::min(nz-1,int(t)));
+    if(t<0) return stream[0]+(stream[40]-stream[0])/40*t;
+    return stream[a]+(t>e?(stream[nz-1]-stream[nz-41])/40*(t-e):0.f);
+  }
+  bool east(float x,float z) const { return x>river(z); }           // which bank
 
   static Ring ring(const Json &v) {
     auto &a=rows(v);
@@ -95,6 +117,12 @@ struct OsmWorld {
     tx=field(t,"x");tz=field(t,"z");step=field(t,"step",1,50);
     nx=int(field(t,"nx",2,2000));nz=int(field(t,"nz",2,2000));
     for(auto &v:rows(t.get("h"),nx*nz)) h.push_back(number(v)/100);
+    checkCity(nz>60,"terrain");
+    for(int j=0;j<nz;j++) {                                         // the widest run of water in the row
+      int best=0,from=0;float mid=j?stream.back():0;
+      for(int i=0;i<=nx;i++) if(i==nx || node(i,j)>=-1.6f) {if(i-from>best) {best=i-from;mid=tx+(from+i)*.5f*step;} from=i+1;}
+      stream.push_back(mid);
+    }
     auto &b=rows(g.get("bounds"),4);
     x0=number(b[0]);z0=number(b[1]);x1=number(b[2]);z1=number(b[3]);
     for(auto &v:rows(g.get("buildings"))) {
@@ -113,15 +141,47 @@ struct OsmWorld {
     for(auto &v:rows(g.get("decks"))) {
       Deck d{label(v,"name"),label(v,"k"),field(v,"w",.5f,60),{}};
       for(auto &p:rows(v.get("p"))) {auto &q=rows(p,3);d.p.push_back({number(q[0]),number(q[1]),number(q[2])});}
+      for(auto &p:rows(v.get("piers"))) {auto &q=rows(p,3);d.piers.push_back({number(q[0]),number(q[2]),number(q[1])});}
       decks.push_back(std::move(d));
     }
     for(auto &v:rows(g.get("names"))) names.push_back({label(v,"name"),{field(v,"x"),field(v,"z")},field(v,"a")});
-    auto triple=[&](const char *k,std::vector<vec3> &o) {for(auto &v:rows(g.get(k))) {auto &q=rows(v,3);o.push_back({number(q[0]),number(q[1]),number(q[2])});}};
-    triple("trees",trees);triple("parked",parked);
-    auto pair=[&](const char *k,std::vector<vec2> &o) {for(auto &v:rows(g.get(k))) {auto &q=rows(v,2);o.push_back({number(q[0]),number(q[1])});}};
-    for(auto &v:rows(g.get("bushes"))) {auto &q=rows(v,5);bushes.push_back({{number(q[0]),number(q[1])},number(q[2]),number(q[3]),int(number(q[4]))});}
-    pair("lamps",lamps);pair("benches",benches);
-    for(auto &v:rows(g.get("strolls"))) {auto &q=rows(v,4);strolls.push_back({number(q[0]),number(q[1]),number(q[2]),number(q[3])});}
+    auto each=[&](const char *k,int n,auto &&f) {for(auto &v:rows(g.get(k))) {auto &q=rows(v,n);f([&](int i) {return number(q[i]);});}};
+    each("trees",4,[&](auto q) {trees.push_back({{q(0),q(1)},q(2),q(3)>0});});
+    each("parked",3,[&](auto q) {parked.push_back({q(0),q(1),q(2)});});
+    each("bushes",5,[&](auto q) {bushes.push_back({{q(0),q(1)},q(2),q(3),int(q(4))});});
+    each("beds",6,[&](auto q) {beds.push_back({{q(0),q(1)},q(2),q(3),q(4),q(5)>0});});
+    each("zebra",4,[&](auto q) {zebra.push_back({{q(0),q(1)},q(2),q(3)});});
+    each("lamps",2,[&](auto q) {lamps.push_back({q(0),q(1)});});
+    each("bins",2,[&](auto q) {bins.push_back({q(0),q(1)});});
+    each("benches",3,[&](auto q) {benches.push_back({{q(0),q(1)},q(2),0});});
+    each("stops",3,[&](auto q) {stops.push_back({{q(0),q(1)},q(2),0});});
+    for(auto k:{std::make_pair("racks",&racks),std::make_pair("kiosks",&kiosks),std::make_pair("signs",&signs)})
+      each(k.first,4,[&](auto q) {k.second->push_back({{q(0),q(1)},q(2),int(q(3))});});
+    for(auto &v:rows(g.get("rims"))) rims.push_back(ring(v));
+    each("junctions",5,[&](auto q) {junctions.push_back({{q(0),q(1)},q(2),q(3)>0,q(4)>0});});
+    auto solid=[](const Json &v) {
+      auto &a=rows(v);std::vector<vec3> r;
+      checkCity(a.size()%3==0,"points");
+      for(size_t i=0;i<a.size();i+=3) r.push_back({number(a[i]),number(a[i+1]),number(a[i+2])});
+      return r;
+    };
+    const int nj=int(junctions.size());
+    for(auto &v:rows(g.get("streets"))) {
+      Street s{label(v,"name"),int(field(v,"a",0,nj-1)),int(field(v,"b",0,nj-1)),int(field(v,"rank",1,6)),field(v,"hw",1,30),field(v,"v",1,40),{},{},field(v,"bridge")>0,
+               int(field(v,"pa",0,1)),int(field(v,"pb",0,1)),solid(v.get("p"))};
+      for(auto &x:rows(v.get("fwd"))) s.fwd.push_back(number(x));
+      for(auto &x:rows(v.get("back"))) s.back.push_back(number(x));
+      checkCity(s.p.size()>1 && !s.fwd.empty(),"street");
+      streets.push_back(std::move(s));
+    }
+    auto &w=g.get("walkers");
+    walkNode=solid(w.get("p"));
+    for(auto &v:rows(w.get("l"))) {
+      auto &q=rows(v,7);auto n=[&](int i) {return number(q[i],-5000,200000);};
+      Walk k{int(n(0)),int(n(1)),int(n(2)),int(n(5)),int(n(6)),n(3),n(4)};
+      checkCity(k.a>=0 && k.b>=0 && k.a<int(walkNode.size()) && k.b<int(walkNode.size()) && k.node<nj,"pavement");
+      walks.push_back(k);
+    }
     auto &l=g.get("ladder");
     ladder={{field(l,"x"),field(l,"y"),field(l,"z")},{field(l,"nx"),0,field(l,"nz")},field(l,"ground"),field(l,"rise"),int(field(l,"floors",1,12))};
     auto &s=rows(g.get("spawn"),2),&r=rows(g.get("roof"),2);

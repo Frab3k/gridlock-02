@@ -5,13 +5,23 @@
 #include <cassert>
 #include "city_editor.hpp"
 
+static LONG WINAPI crashed(EXCEPTION_POINTERS *e) {     // where it went wrong, for addr2line or nm
+  void *at[14];
+  const int n=CaptureStackBackTrace(0,14,at,nullptr);
+  const char *base=(const char*)GetModuleHandle(nullptr);
+  fprintf(stderr,"crash %08lx at +%llx, from",e->ExceptionRecord->ExceptionCode,(unsigned long long)((const char*)e->ExceptionRecord->ExceptionAddress-base));
+  for(int i=0;i<n;i++) fprintf(stderr," +%llx",(unsigned long long)((const char*)at[i]-base));
+  fprintf(stderr,"\n");
+  return EXCEPTION_EXECUTE_HANDLER;
+}
 int main() {
+  SetUnhandledExceptionFilter(crashed);
   SDL_SetMainReady();
   if (!SDL_Init(SDL_INIT_VIDEO)) return 1;
   SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION,4);
   SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION,1);
   SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK,SDL_GL_CONTEXT_PROFILE_CORE);
-  auto w = SDL_CreateWindow("Case test",640,360,SDL_WINDOW_OPENGL|SDL_WINDOW_HIDDEN);
+  auto w = SDL_CreateWindow("Case test",960,540,SDL_WINDOW_OPENGL|SDL_WINDOW_HIDDEN);
   auto ctx = w ? SDL_GL_CreateContext(w) : nullptr;
   glewExperimental = GL_TRUE;
   if (!ctx || glewInit()!=GLEW_OK) return 2;
@@ -117,6 +127,16 @@ int main() {
       view("scarp",{-330,40,150},{-560,0,20});
       view("bridge",{215,14,75},{440,6,-125});
       view("ladder",{g.spawn.x,2,g.spawn.y-6},{g.ladder.at.x,9,g.ladder.at.z});
+      view("poniatowski",{560,45,900},{900,5,540});
+      view("on-poniatowski",{900,9.6f,543},{1100,9,478},false);
+      view("lazienkowski",{880,50,2060},{1300,5,1760});
+      view("on-lazienkowski",{1290,11.5f,1762},{1600,9,1660},false);
+      view("stadium",{1290,90,620},{1130,5,150});
+      view("armii",{420,60,2300},{250,0,2050});
+      {int k=0;for(size_t i=0;i<g.beds.size() && k<4;i+=211) {auto &b=g.beds[i];const std::string q=std::to_string(k++);view(("lawn"+q).c_str(),{b.p.x+9,2.6f,b.p.y+7},{b.p.x-4,1.5f,b.p.y-3});view(("park"+q).c_str(),{b.p.x+30,16,b.p.y+26},{b.p.x-6,0,b.p.y-5});}}
+      view("air-all",{420,1500,1900},{420,0,900});
+      int nth=0;std::map<int,int> had;
+      for(auto &t:g.signs) if(!had[t.kind]++) {const vec3 f=yawDir(t.yaw);view(("sign"+std::to_string(nth++)).c_str(),vec3{t.p.x,2.f,t.p.y}+f*3.2f,vec3{t.p.x,2.1f,t.p.y});}
       for(auto &b:g.houses) if(b.plan) {
         const OsmWorld::Plan &p=*b.plan;
         auto &e=p.entries[p.kind=="mall"?p.entries.size()-1:0];
@@ -180,8 +200,8 @@ int main() {
         for(int i=0;i<limit && len(flat(t-hero.p))>.3f;i++) {hero.look=norm(flat(t-hero.p));player.step(in,DT);W.stepDoors(hero.p,DT);}
         return len(flat(t-hero.p))<=.35f;
       };
-      const int part=atoi(std::getenv("URBAN_HOUSES"));                // 0, 1 or 2: every third house
-      for(size_t i=part;i<g.houses.size() && SDL_GetTicks()-began<150000;i+=3) {
+      const int part=atoi(std::getenv("URBAN_HOUSES")),every=std::getenv("URBAN_EVERY")?atoi(std::getenv("URBAN_EVERY")):3;   // every n-th house, from this one
+      for(size_t i=part+(std::getenv("URBAN_FROM")?atoi(std::getenv("URBAN_FROM")):0);i<g.houses.size() && SDL_GetTicks()-began<100000;i+=every) {
         auto &b=g.houses[i];
         if(!b.plan) continue;
         all++;
@@ -240,6 +260,63 @@ int main() {
       }
       fprintf(stderr,"Houses walked: %d of %d good; flat doors %d of %d; %.0f s\n",good,all,flatOk,flatDoors,(SDL_GetTicks()-began)/1000.);
       return bad*20>all;
+    }
+    if(auto places=std::getenv("URBAN_STREETS")) {          // the networks for cars and people, then life on the streets around a few points
+      int stuck=0,links=0,lost=0,floating=0;
+      for(auto &l:gMap.lane) {
+        if(l.link) {links++;continue;}
+        if(l.next.empty() && !gMap.node[l.n1].exit) stuck++;
+        if(gMap.road[l.road].kind!=RK_BRIDGE) for(vec3 q:l.p) if(fabsf(q.y-g.at(q.x,q.z))>.3f) {floating++;break;}
+      }
+      for(auto &l:life.net.link) if(l.rev<0) lost++;
+      fprintf(stderr,"Lanes %d and %d turns; %d without a way on, %d off the ground. Walks: %d links, %d one-way\n",int(gMap.lane.size())-links,links,stuck,floating,int(life.net.link.size()),lost);
+      const std::pair<const char*,vec2> at[]={{"solec",{g.spawn.x,g.spawn.y}},{"nowyswiat",{-560,480}},{"topiel",{-245,95}},{"rozdroze",{-60,1900}},{"waszyngtona",{1590,330}},{"zieleniecka",{1420,-100}},
+                                              {"czerniakowska",{560,1700}},{"francuska",{1600,700}},{"wislostrada",{250,250}}};
+      int n=0;
+      for(auto &c:at) if((n++%3)==atoi(places)) {
+        vec3 o{c.second.x,g.at(c.second.x,c.second.y),c.second.y};
+        float s=0;const int l=gMap.nearest(o,&s,{0,0,0},false,200);
+        if(l>=0) {vec3 d;o=gMap.at(l,s,&d);o+=vec3{-d.z,0,d.x}*(gMap.road[gMap.lane[l].road].hw+1.6f);}
+        W.stream(o,{},true);
+        player.toFoot({o.x,g.at(o.x,o.z)+.1f,o.z},0);
+        game.mode=Game::PLAY;life.reset();
+        double sum=0,worst=0;int moving=0,held=0,cars=0;
+        const int steps=int(50/DT);
+        for(int i=0;i<steps;i++) {
+          auto t0=SDL_GetPerformanceCounter();
+          game.advance(DT,true);
+          double ms=1000.*(SDL_GetPerformanceCounter()-t0)/SDL_GetPerformanceFrequency();
+          sum+=ms;worst=std::max(worst,ms);
+          if(i>steps/2 && i%60==0) for(auto &a:traffic.ag) if(a.on) {cars++;moving+=a.v>1;held+=a.slow>25;}
+        }
+        for(auto &q:W.props) if(q.kind==PR_BENCH && q.p.y>hero.p.y+5 && len(q.p-hero.p)<150) fprintf(stderr,"  bench %.1f %.1f %.1f land %.1f floor %.1f\n",q.p.x,q.p.y,q.p.z,g.at(q.p.x,q.p.z),W.ground(q.p.x,q.p.z,q.p.y+.3f).y);
+        for(auto &q:life.npc) if(q.on && q.p.y>hero.p.y+5) fprintf(stderr,"  person %.1f %.1f %.1f land %.1f mode %d\n",q.p.x,q.p.y,q.p.z,g.at(q.p.x,q.p.z),q.mode);
+        int people=0,near=0,dogs=0,birds=0,off=0;
+        for(auto &p:life.npc) if(p.on) {people++;near+=len(p.p-hero.p)<60;dogs+=p.kit!=0;off+=fabsf(p.p.y-W.ground(p.p.x,p.p.z,p.p.y+.6f).y)>.4f;}
+        for(auto &b:life.bird) birds+=b.st>=0;
+        const int samples=std::max(1,(steps-1)/60-steps/2/60);
+        fprintf(stderr,"%s %.0f %.0f: cars %.0f, moving %.0f %%, held up long %.0f %%; people %d (%d near, %d with a dog, pram or bag, %d off the ground), birds %d; step %.2f ms, worst %.1f\n",
+                c.first,o.x,o.z,cars/float(samples),100.f*moving/std::max(1,cars),100.f*held/std::max(1,cars),people,near,dogs,off,birds,sum/steps,worst);
+        if(auto preview=std::getenv("URBAN_PREVIEW")) {
+          vec3 d;float q=0;const int k=gMap.nearest(o,&q,{0,0,0},false,30);
+          if(k>=0) gMap.at(k,q,&d);else d={1,0,0};
+          int j=0;
+          for(vec3 e:{d,d*-1.f,vec3{-d.z,0,d.x},vec3{0,0,0}}) {
+            View v;v.eye=hero.p+vec3{0,j==3?26.f:1.7f,0}-(j==3?d*30.f:vec3{0,0,0});v.at=v.keep=j==3?hero.p+d*12.f:v.eye+e*20.f+vec3{0,-.6f,0};
+            editingCity=true;for(int i=0;i<3;i++) game.draw(v,DT,0,960,540,1);
+            glFinish();auto t0=SDL_GetPerformanceCounter();
+            for(int i=0;i<10;i++) game.draw(v,DT,0,960,540,1),glFinish();
+            fprintf(stderr,"  view %d: %.1f ms\n",j,100.*(SDL_GetPerformanceCounter()-t0)/SDL_GetPerformanceFrequency());
+            editingCity=false;
+            std::vector<unsigned char> shot(960*540*4),flip(shot.size());
+            glReadPixels(0,0,960,540,GL_RGBA,GL_UNSIGNED_BYTE,shot.data());
+            for(int y=0;y<540;y++) memcpy(&flip[960*4*y],&shot[960*4*(539-y)],960*4);
+            auto surface=SDL_CreateSurfaceFrom(960,540,SDL_PIXELFORMAT_RGBA32,flip.data(),960*4);
+            SDL_SaveBMP(surface,(std::string(preview)+c.first+std::to_string(j++)+".bmp").c_str());SDL_DestroySurface(surface);
+          }
+        }
+      }
+      return stuck>0;
     }
     if(std::getenv("URBAN_VIEWS_ONLY")) return 0;
     auto &deck=*std::find_if(g.decks.begin(),g.decks.end(),[](auto &d){return d.name.find("Most \u015awi")==0;});

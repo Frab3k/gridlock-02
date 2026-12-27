@@ -510,7 +510,7 @@ static int specialAt(int i, int n) {
   return BK_CITY;
 }
 static int districtAt(vec3 p) {
-  if(city.osm) return inRiver(p.x,p.z)?DS_BRIDGE:OsmWorld::east(p.x,p.z)?DS_EAST:DS_HELLS;
+  if(city.osm) return inRiver(p.x,p.z)?DS_BRIDGE:city.osm->east(p.x,p.z)?DS_EAST:DS_HELLS;
   if(city.custom) return p.x<=city.west?DS_HELLS:p.x>=city.east?DS_EAST:DS_BRIDGE;
   if (p.x < NJ_SHORE || onFill(p.x, p.z)) return DS_JERSEY;
   if (fabsf(p.z - BR_Z) < 16 && p.x < BR_X0 && p.y > 4) return DS_BRIDGE;
@@ -547,7 +547,7 @@ struct Lane {
 struct Junction {
   vec3 p;
   float rx = 8, rz = 6, off = 0;
-  bool signal = false;
+  bool signal = false, exit = false;  // exit: the edge of the map or a tunnel, where traffic comes and goes
   std::vector<int> in, out;
 };
 enum Signal { SG_GREEN, SG_YELLOW, SG_RED };
@@ -560,7 +560,7 @@ struct RoadMap {
   int grid[AV_N][ST_HI + 1], join = -1;  // join: where the ramps meet the bridge
   std::vector<std::vector<int>> bin;
   static constexpr float BIN = 48;
-  static const int BX = 82, BZ = 54;  // lanes hashed by where they pass
+  static const int BX = 82, BZ = 80;  // lanes hashed by where they pass
 
   static void seal(Lane &l) {
     l.d.assign(l.p.size(), 0);
@@ -860,7 +860,7 @@ struct RoadMap {
   }
   void connect() {  // allowed movements across every junction
     for (int nd = 0; nd < (int)node.size(); nd++)
-      for (int a : std::vector<int>(node[nd].in)) {
+      if (!node[nd].exit) for (int a : std::vector<int>(node[nd].in)) {
         struct C {
           int b, turn;
         };
@@ -903,9 +903,66 @@ struct RoadMap {
           }
       }
   }
+  // The streets of the OpenStreetMap world, already cut back to the stop lines by the importer.
+  void buildOsm(const OsmWorld &g) {
+    for(auto &n:g.junctions) {
+      const int id=addNode({n.p.x,g.at(n.p.x,n.p.y),n.p.y},n.r,n.r,n.lit);
+      node[id].exit=n.exit;
+      node[id].off=float((id*17)%44);
+    }
+    for(auto &s:g.streets) {
+      const int id=int(road.size());
+      road.push_back({s.name.c_str(),s.bridge?RK_BRIDGE:s.rank>4?RK_AVENUE:RK_STREET,s.p,s.hw,s.fwd,s.back,s.speed,s.a,s.b});
+      for(int side=0;side<2;side++) {
+        auto &of=side?s.back:s.fwd;
+        std::vector<vec3> c=s.p;
+        if(side) std::reverse(c.begin(),c.end());
+        const int first=int(lane.size());
+        for(size_t k=0;k<of.size();k++) {
+          Lane l;
+          l.road=id;l.idx=int(k);l.n0=side?s.b:s.a;l.n1=side?s.a:s.b;l.spd=s.speed;l.phase=side?s.pa:s.pb;
+          for(size_t m=0;m<c.size();m++) {
+            const vec3 d=norm(flat(c[std::min(m+1,c.size()-1)]-c[m?m-1:0]));
+            vec3 q=c[m]+vec3{-d.z,0,d.x}*of[k];
+            if(!s.bridge) q.y=g.at(q.x,q.z)+.05f;
+            l.p.push_back(q);
+          }
+          seal(l);
+          if(k) {l.left=first+int(k)-1;lane[first+k-1].right=first+int(k);}
+          node[l.n0].out.push_back(int(lane.size()));node[l.n1].in.push_back(int(lane.size()));
+          lane.push_back(l);
+        }
+      }
+    }
+    const int straight=int(lane.size());
+    connect();
+    for(int i=straight;i<int(lane.size());i++) {                    // paths across a junction lie on the ground as well
+      Lane &l=lane[i];
+      bool up=false;
+      for(vec3 q:{l.p[0],l.p.back()}) up|=fabsf(q.y-g.at(q.x,q.z)-.05f)>.4f;
+      if(up) continue;
+      for(auto &q:l.p) q.y=g.at(q.x,q.z)+.05f;
+      seal(l);
+    }
+    hash();
+  }
+  void hash() {
+    bin.assign(BX * BZ, {});
+    for (int id = 0; id < (int)lane.size(); id++) {
+      int last = -1;
+      const Lane &l = lane[id];
+      for (float s = 0; s <= l.len + 6; s += 6) {
+        vec3 p = at(id, s);
+        int b = binOf(p.x, p.z);
+        if (b >= 0 && b != last && std::find(bin[b].begin(), bin[b].end(), id) == bin[b].end()) bin[b].push_back(id);
+        last = b;
+      }
+    }
+  }
   void build() {
     for (auto &g : grid)
       for (int &v : g) v = -1;
+    if(city.osm) {buildOsm(*city.osm);return;}
     for (int i = 0; i < AV_N; i++)
       for (int n = ST_LO; n <= ST_HI; n++) {
         if (n == ST_HI && i > A8 && i < A5) continue;
@@ -1025,17 +1082,7 @@ struct RoadMap {
       for (int k = 0; k < 4; k++) addRoad("EAST RIVER DR", RK_STREET, {node[seq[k]].p, node[seq[k + 1]].p}, EDR_HW, two, two, 17.f, seq[k], seq[k + 1]);
     }
     connect();
-    bin.assign(BX * BZ, {});
-    for (int id = 0; id < (int)lane.size(); id++) {
-      int last = -1;
-      const Lane &l = lane[id];
-      for (float s = 0; s <= l.len + 6; s += 6) {
-        vec3 p = at(id, s);
-        int b = binOf(p.x, p.z);
-        if (b >= 0 && b != last && std::find(bin[b].begin(), bin[b].end(), id) == bin[b].end()) bin[b].push_back(id);
-        last = b;
-      }
-    }
+    hash();
     for (int n = ST_LO; n < ST_HI; n++)
       for (int i = 0; i + 1 < AV_N; i++) {
         Block b;
@@ -1066,14 +1113,20 @@ struct RoadMap {
   }
   const Block *blockAt(float x, float z) const {
     int i = (int)floorf((x - AV_X0) / AV_P), n = (int)floorf(47 - z / ST_P);
-    if (i < 0 || i >= AV_N - 1 || n < ST_LO || n >= ST_HI) return nullptr;
+    if (block.empty() || i < 0 || i >= AV_N - 1 || n < ST_LO || n >= ST_HI) return nullptr;
     return &block[(n - ST_LO) * (AV_N - 1) + i];
   }
   // Street name under a point, for the HUD.
   const char *nameAt(vec3 p) const {
     if(city.osm) {
-      if(inRiver(p.x,p.z)) return p.y>3 ? "Most Swietokrzyski" : "Wisla";
-      const char *result="Powisle";float best=45;
+      const char *result=inRiver(p.x,p.z)?"Wisla":"Powisle";float best=45;
+      for(auto &d:city.osm->decks) if(!d.name.empty())
+        for(size_t i=0;i+1<d.p.size();i++) {
+          const vec3 a=d.p[i],e=d.p[i+1]-a,q=p-a;
+          const vec3 w=q-e*sat(dot(q,e)/std::max(dot(e,e),.01f));
+          if(fabsf(w.y)<2.5f && len(flat(w))<d.width*.5f+1) return d.name.c_str();
+        }
+      if(inRiver(p.x,p.z)) return result;
       for(auto &r:city.osm->roads) if(!r.name.empty())
         for(size_t i=0;i+1<r.p.size();i++) {
           vec2 a=r.p[i],d=r.p[i+1]-a,q=vec2{p.x,p.z}-a;

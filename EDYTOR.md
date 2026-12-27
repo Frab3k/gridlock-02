@@ -10,7 +10,7 @@ To pomniejszony model do gry. Lokalne osie podążają wzdłuż Wisły i mostu. 
 
 ## Powiśle 1:1
 
-Pozycja **GO TO POWISLE 1:1** w menu otwiera mapę zbudowaną z danych OpenStreetMap i wysokości terenu GUGiK. Edytor F2 jest na niej wyłączony. Plik worlds/powisle-osm/geo.json tworzy skrypt tools/import_osm.py. Opcja --refresh pobiera aktualne dane OSM. Dane mapy: © autorzy OpenStreetMap, licencja ODbL.
+Pozycja **GO TO POWISLE 1:1** w menu otwiera mapę zbudowaną z danych OpenStreetMap i wysokości terenu GUGiK. Mapa sięga od Nowego Światu do Alei Zielenieckiej i od mostu Świętokrzyskiego do Trasy Łazienkowskiej. Edytor F2 jest na niej wyłączony. Natężenie ruchu i liczbę pieszych (od 0 do 1) ustawia worlds/powisle-osm/population.json. Plik worlds/powisle-osm/geo.json tworzy skrypt tools/import_osm.py. Opcja --refresh pobiera aktualne dane OSM. Dane mapy: © autorzy OpenStreetMap, licencja ODbL.
 
 ## Pierwsza zmiana
 

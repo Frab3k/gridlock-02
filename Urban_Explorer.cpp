@@ -10655,6 +10655,13 @@ struct Garage {
     if (i >= 0) v[i].on = false;
   }
   vec3 paintFor(int kind) {
+    if(city.osm && kind!=VK_POLICE && kind!=VK_LIMO && kind<VK_SPORTBIKE) {
+      static const unsigned c[]={0xe9e9e4,0xf4f4f0,0xc4c8ca,0xa4a9ac,0x7d8488,0x55595d,0x33363a,0x17181b,0x0f1420,0x1c3158,0x2b57a0,0x5f8fc0,0x8c1c20,0xb8241f,
+                                 0xd2452c,0x5e1a26,0x274a36,0x4f6a48,0x8b8f5a,0xb9a47e,0x6d5138,0xd7a129,0x2d7c86,0x6b4a78};
+      if(kind==VK_BUS) return rgb(r.i(3)?0xeab21c:0xb8241f);
+      if(kind==VK_CAB) return rgb(r.i(2)?0xf0efe8:0x2a2c30);
+      return rgb(c[r.i(24)]);
+    }
     static const unsigned c[] = {0x23402f, 0xa9aeb2, 0x1b2436, 0xd8d6cc, 0x15161a, 0x7a1f24, 0x3c5a7a, 0x8a7a5a, 0x4a2a4a, 0x2a5a6a},
                           hot[] = {0xd8201a, 0xf2b01a, 0x1a4fd8, 0x101214, 0xf0f0ec, 0xf0641a, 0x1a9a4a};
     if (kind == VK_CAB) return rgb(0xf2b21a);
@@ -10690,7 +10697,8 @@ static Garage cars;
 // Everything that moves is written into a Snap each tick. The live view and the replay both draw from interpolated Snaps, so a replay shows exactly what
 // happened.
 
-static const int NPC_N = 72, NPC_ALL = NPC_N + 26, BIRD_N = 20,
+static const int NPC_N = 72, NPC_ALL = NPC_N + 26, BIRD_N = 50,  // birds past the twentieth only in the OpenStreetMap world
+                
                  FAR_N = 320;  // people from NPC_N to NPC_ALL belong to the police module: officers and gangsters
 enum SnapFlag {
   SNF_GROUND = 1,
@@ -24285,7 +24293,7 @@ struct Streets {
     };
     for (const Road &r : gMap.road)
       add(r.p, r.hw, r.spd, r.n0, r.n1, !r.fwd.empty(), !r.back.empty(), !r.fwd.empty() && !r.back.empty() && (r.kind == RK_AVENUE || r.kind == RK_BRIDGE));
-    {
+    if(!city.osm) {
       int a = gMap.grid[A10][47], b = gMap.grid[A9][47];
       add({gMap.node[a].p, gMap.node[b].p}, 5, 7, a, b, true, true, false);
     }  // the last one is the skaters' block, closed to traffic but open to a determined driver
@@ -25178,7 +25186,7 @@ struct WalkNet {
   std::vector<Node> node;
   std::vector<Link> link;
   static constexpr float CELL = 40;
-  static const int CX = 100, CZ = 66;
+  static const int CX = 100, CZ = 94;
   std::vector<std::vector<int>> cell;
   struct Corner {
     int n;
@@ -25360,7 +25368,30 @@ struct WalkNet {
     int a = std::max(0, std::min(CX - 1, (int)((p.x - MAP_X0) / CELL))), b = std::max(0, std::min(CZ - 1, (int)((p.z - MAP_Z0) / CELL)));
     return b * CX + a;
   }
+  void hash() {
+    cell.assign(CX * CZ, {});
+    for (int i = 0; i < (int)link.size(); i++)
+      if (link[i].rev > i) {
+        int last = -1;
+        const Link &l = link[i];
+        for (float s = 0;; s += 10) {
+          int c = cellOf(l.p + l.d * std::min(s, l.len));
+          if (c != last) cell[c].push_back(i);
+          last = c;
+          if (s >= l.len) break;
+        }
+      }
+  }
   void build() {
+    if(auto g=city.osm.get()) {
+      for(vec3 p:g->walkNode) add(p);
+      for(auto &w:g->walks) {
+        const int l=join(w.a,w.b,w.kind,w.lo,w.hi);
+        if(l>=0) for(int q:{l,l+1}) {link[q].nd=w.node;link[q].ph=w.phase;}
+      }
+      hash();
+      return;
+    }
     // the city's own blocks; the pavements of 57th Street under the bridge approach belong to the viaduct
     for (auto &b : gMap.block) {
       if (b.special == BK_PARK || (b.special == BK_BRYANT && b.n == 40)) continue;
@@ -25508,18 +25539,7 @@ struct WalkNet {
       b = split(b, {x, CURB, 8.4f});
       join(a, b, PLAZA, -1.4f, 1.4f);
     }
-    cell.assign(CX * CZ, {});
-    for (int i = 0; i < (int)link.size(); i++)
-      if (link[i].rev > i) {
-        int last = -1;
-        const Link &l = link[i];
-        for (float s = 0;; s += 10) {
-          int c = cellOf(l.p + l.d * std::min(s, l.len));
-          if (c != last) cell[c].push_back(i);
-          last = c;
-          if (s >= l.len) break;
-        }
-      }
+    hash();
     corner.clear();
     own.clear();
   }
@@ -26246,6 +26266,7 @@ struct Life {
   // How busy the pavement is around p, 0..1 of the whole crowd.
   static float bustle(vec3 p) {
     const float h = gEnv.hour;
+    if(city.osm) return hourly(h,city.osm->east(p.x,p.z)?.75f:1.05f,.95f,.2f)*(1-.28f*gEnv.rain)*city.people;
     float a;
     if (p.x > 262 && p.x < 640 && p.z > -10 && p.z < 400)
       a = hourly(h, .97f, 1.1f, .55f);
@@ -26355,6 +26376,11 @@ struct Life {
       vec3 c = l.p + l.d * clampf(q, 0, l.len);
       float off = len(flat(me - l.p - l.d * q));
       if (off > 158 || fabsf(c.y - me.y) > 14) return;
+      if(city.osm) {
+        const float w=l.kind==WalkNet::DECK?.6f:l.hi-l.lo>3?1.7f:l.kind==WalkNet::PATH?.8f:1.f;
+        v.push_back({i,w*bustle(c),q,off});
+        return;
+      }
       const bool ave = fabsf(l.d.x) < .5f;
       float w = l.kind == WalkNet::SIDE    ? (ave ? 1.25f : .55f)
                 : l.kind == WalkNet::PLAZA ? 1.5f
@@ -26716,7 +26742,7 @@ struct Life {
       return d < 85 && !crowded(p, .6f) && (now || d > 60 || !seen(p));
     };
     const auto &ps = posts();
-    if (len(me - vec3{-10, 0, 10}) < 110)
+    if (!city.osm && len(me - vec3{-10, 0, 10}) < 110)
       for (size_t k = 0; k < ps.size(); k++) {
         bool has = false;
         for (auto &n : folk()) has |= n.on && n.post == (int)k;
@@ -26764,7 +26790,7 @@ struct Life {
         n.site = (int)k;
         s.who = i;
         n.t = r.r(30, 160);
-        n.fan = s.p.x > -48 && s.p.x < 46 && s.p.z > 6 && s.p.z < 46;
+        n.fan = !city.osm && s.p.x > -48 && s.p.x < 46 && s.p.z > 6 && s.p.z < 46;
         n.lk = gWardrobe.put(n.look);
         sat_++;
         if (n.act == AC_PAPER) n.look.hold = 0, n.hold = HD_PAPER, n.lk = gWardrobe.put(n.look);
@@ -28617,14 +28643,15 @@ struct Life {
   }
   // Finds two or three spots with room for a flock: the plaza first, then lawns, piers and quiet stretches of pavement.
   void nest() {
-    vec3 h[3];
+    vec3 h[5];
     int n = 0;
-    if (len(me - vec3{-14, 0, 24}) < 60) {
+    const int most = city.osm ? 5 : 3;
+    if (!city.osm && len(me - vec3{-14, 0, 24}) < 60) {
       h[n++] = {-24, CURB, 24.2f};
       h[n++] = {-3, CURB, 31};
       h[n++] = {-14, CURB, 24.6f};
     }
-    for (int k = 0; k < 60 && n < 3; k++) {
+    for (int k = 0; k < 60 && n < most; k++) {
       vec3 p = me + yawDir(r.r(0, TAU)) * r.r(9, 48);
       int l = net.find(p, 14);
       if (l < 0) continue;
@@ -28648,7 +28675,11 @@ struct Life {
         b.st = -1;
         continue;
       }
-      vec3 c = h[i < 10 ? 0 : i < 15 ? std::min(1, n - 1) : n - 1];
+      if (!city.osm && i >= 20) {
+        b.st = -1;
+        continue;
+      }
+      vec3 c = h[city.osm && n ? i % n : i < 10 ? 0 : i < 15 ? std::min(1, n - 1) : n - 1];
       if (b.st == 0 && len(b.p - me) < 30 && len(b.home - c) < 60) continue;
       b = Bird();
       b.home = b.p = b.tgt = roost(c);
@@ -31743,8 +31774,11 @@ struct Player {
       p.z = p0.z;
       hv = {0, 0, 0};
     }
-    p.x = clampf(p.x, MAP_X0 - 5.4f, MAP_X1 - 3);
-    p.z = clampf(p.z, MAP_Z0 - 3.4f, MAP_Z1 + 3.4f);
+    if(city.osm) {p.x=clampf(p.x,city.osm->x0-2,city.osm->x1+2);p.z=clampf(p.z,city.osm->z0-2,city.osm->z1+2);}
+    else {
+      p.x = clampf(p.x, MAP_X0 - 5.4f, MAP_X1 - 3);
+      p.z = clampf(p.z, MAP_Z0 - 3.4f, MAP_Z1 + 3.4f);
+    }
     for (auto &q : life.npc)
       if (q.on) {
         vec3 d = flat(p - q.p);
@@ -38792,6 +38826,35 @@ inline void Traffic::init() {
       int l = gMap.nearest(p, &s, {0, 0, 0}, false, 12);
       if (l >= 0 && gMap.lane[l].right < 0 && s > 14 && s < gMap.lane[l].len - 8) stops[l].push_back(s);
     }
+  if(auto g=city.osm.get()) {
+    Rng q(1944);
+    for(auto &k:g->parked) {
+      Spot o;
+      o.p={k.x,g->at(k.x,k.y)+.02f,k.y};
+      o.yaw=k.z;
+      static const std::pair<int,float> t[]={{VK_SEDAN,.30f},{VK_COMPACT,.33f},{VK_SUV,.21f},{VK_VAN,.075f},{VK_SPORT,.02f},{VK_MUSCLE,.02f},{VK_CAB,.02f},{VK_POLICE,.004f},{VK_SCOOTER,.021f}};
+      float f=q.f();
+      o.kind=VK_SEDAN;
+      for(auto &e:t) if((f-=e.second)<0) {o.kind=int8_t(e.first);break;}
+      o.yaw+=q.r(-.015f,.015f);
+      o.locked=q.chance(.4f);
+      spot.push_back(o);
+    }
+    for(auto &k:g->racks) if(q.chance(.5f)) {
+      Spot o;
+      const vec3 f=yawDir(k.yaw);
+      o.p=vec3{k.p.x,0,k.p.y}+f*(k.kind*.95f+.5f);
+      o.p.y=g->at(o.p.x,o.p.z)+.02f;
+      o.yaw=k.yaw+PI/2+q.r(-.12f,.12f);
+      o.kind=int8_t(q.chance(.85f)?VK_BMX:VK_SCOOTER);
+      spot.push_back(o);
+    }
+    for(auto &k:g->stops) {
+      float s=0;
+      const int l=gMap.nearest({k.p.x,g->at(k.p.x,k.p.y),k.p.y},&s,{0,0,0},false,12);
+      if(l>=0 && gMap.lane[l].right<0 && s>14 && s<gMap.lane[l].len-8) stops[l].push_back(s);
+    }
+  }
   // the cars that stand at the kerbs: always the same ones, chosen by the place
   for (int i = 0; i < nb; i++) {
     const Block &b = gMap.block[i];
@@ -38903,6 +38966,10 @@ inline float Traffic::density(int id) const {
   if (geo[id].shut) return 0;
   const Lane &l = gMap.lane[id];
   const Road &q = gMap.road[l.road];
+  if(city.osm) {                                                     // cars per metre of lane, by the class of the street and the hour
+    const float h=gEnv.hour,day=lerp(.22f,1.f,smooth(5,7.5f,h)*smooth(24.5f,20.5f,h));
+    return (l.spd>13 ? .027f : l.spd>10 ? .021f : l.spd>7 ? .011f : .005f)*day*geo[id].ease*city.traffic;
+  }
   vec3 m = l.p[l.p.size() / 2];
   const int ds = districtAt(m + vec3{0, 5, 0});
   const float h = gEnv.hour;
@@ -38947,6 +39014,15 @@ inline int Traffic::kindFor(int id) {
   if (ds == DS_GARMENT && work) w[VK_VAN] *= 2, w[VK_TRUCK] *= 2;
   if (fast || q.kind == RK_BRIDGE) w[VK_BMX] = 0, w[VK_SCOOTER] = 0, w[VK_CAB] *= .7f, w[VK_SEDAN] *= 1.5f;
   if (std::string(q.name) == "EAST RIVER DR") w[VK_TRUCK] = w[VK_BUS] = 0;
+  if(::city.osm) {
+    //                            cab  sedan comp sport musc suv  limo police van truck bus sbike chop scoot bmx
+    static const float pl[VK_N]={5.5f,26,25,1.6f,1.2f,18,.35f,1.6f,8,3.2f,0,1.3f,.7f,2.4f,0};
+    for(int k=0;k<VK_N;k++) w[k]=pl[k];
+    if(l.right<0 && l.spd>10) w[VK_BUS]=night?2.f:7.f;
+    if(l.spd<13 && !night) w[VK_BMX]=6;
+    if(l.spd<10) w[VK_TRUCK]=1.2f;
+    if(!work) w[VK_VAN]*=.5f,w[VK_TRUCK]*=.5f;
+  }
   if (hero.heat > 0) w[VK_POLICE] = 0;
   for (float x : w) sum += x;
   float f = r.f() * sum;
@@ -39163,6 +39239,10 @@ inline void Traffic::refill(vec3 c) {
   Agent &a = ag[tick % AG];
   if (!a.on || a.st != T_DRIVE) return;
   const float d = len(flat(a.p - c));
+  if(city.osm && a.car!=hero.veh) {                                  // out of the map, or into a tunnel
+    const Lane &l=gMap.lane[a.plan[0]];
+    if(!l.link && gMap.node[l.n1].exit && a.s>l.len-9) {drop(a);return;}
+  }
   const bool clean = a.car < 0 || (!cars.v[a.car].mission && !cars.v[a.car].stolen);
   if (!clean) return;
   const float w = a.wait * soon;
@@ -44612,7 +44692,7 @@ struct Chart {
     arrays(rao, rbo);
     std::vector<V>().swap(vb);
     if(city.osm) {
-      marks={{"POWISLE",{-120,230},0},{"WISLA",{470,70},0},{"SKARPA",{-520,40},1},{"ELEKTROWNIA",{0,0},1},{"CN KOPERNIK",{55,-120},1},{"BUW",{-190,-205},1},{"MOST SWIETOKRZYSKI",{440,-125},1}};
+      marks={{"POWISLE",{-120,230},0},{"WISLA",{470,70},0},{"SKARPA",{-520,40},1},{"ELEKTROWNIA",{0,0},1},{"CN KOPERNIK",{55,-120},1},{"BUW",{-190,-205},1},{"MOST SWIETOKRZYSKI",{440,-125},1},{"PRAGA",{1450,-120},0},{"SOLEC",{300,900},0},{"CZERNIAKOW",{640,1700},0},{"MOST PONIATOWSKIEGO",{800,560},1},{"MOST LAZIENKOWSKI",{1330,1770},1},{"SASKA KEPA",{1560,1050},0}};
       return;
     }
     if(city.custom) {
@@ -44915,7 +44995,10 @@ struct Chart {
     if (keep) used.push_back({x, y, w, h});
     return true;
   }
-  float least() const { return std::max(ink.H / (MAP_Z1 - MAP_Z0 + 60), ink.W / (MAP_X1 - MAP_X0 + 260)); }
+  float least() const {
+    if(auto g=city.osm.get()) return std::max(ink.H/(g->z1-g->z0+60),ink.W/(g->x1-g->x0+260));
+    return std::max(ink.H / (MAP_Z1 - MAP_Z0 + 60), ink.W / (MAP_X1 - MAP_X0 + 260));
+  }
   void open(vec3 p) {
     openT = 0;
     look = {p.x, p.z};
@@ -44951,6 +45034,7 @@ struct Chart {
       if (moved) look = grabLook - (cur - grabAt) * (1 / mag);
     }
     float hx = ink.W * .5f / mag, hz = ink.H * .5f / mag, x0 = MAP_X0 - 130, x1 = MAP_X1 + 130, z0 = MAP_Z0 - 30, z1 = MAP_Z1 + 30;
+    if(auto g=city.osm.get()) {x0=g->x0-130;x1=g->x1+130;z0=g->z0-30;z1=g->z1+30;}
     look.x = x1 - x0 < 2 * hx ? (x0 + x1) * .5f : clampf(look.x, x0 + hx, x1 - hx);
     look.y = z1 - z0 < 2 * hz ? (z0 + z1) * .5f : clampf(look.y, z0 + hz, z1 - hz);
     if ((click && !moved) || ok) {
@@ -46642,11 +46726,6 @@ struct Game {
       if(city.osm) {
         vec3 p=city.start;
         cars.spawn(VK_BMX,onLand({p.x+2,p.y+1,p.z+1}),0,VM_PARKED,rgb(0xe1562a));
-        auto &list=city.osm->parked;
-        for(int i=0;i<int(list.size()*city.traffic);i++) {
-          vec3 at{list[i].x,city.osm->at(list[i].x,list[i].y)+.1f,list[i].y};
-          cars.spawn(i%3?VK_SEDAN:VK_VAN,onLand(at),list[i].z,VM_PARKED);
-        }
       } else {
       cars.spawn(VK_BMX,onLand({-28,1,7.8f}),0,VM_PARKED,rgb(0xe1562a));
       cars.spawn(VK_SEDAN,onLand({-17,1,4.6f}),0,VM_PARKED,rgb(0x235368));
@@ -46799,10 +46878,11 @@ struct Game {
     }
     vec3 home = hero.p;
     if (mode == TITLE) hero.p = front.focus;  // on the title the city lives where the camera flies
-    if(!city.custom) {traffic.step(DT, hero.p);lots.step(hero.p);}
+    if(!city.custom || city.osm) traffic.step(DT, hero.p);
+    if(!city.custom) lots.step(hero.p);
     police.step(DT);
     cars.step(DT);
-    int h = city.custom ? -1 : life.step(DT, hero.p, hero.v, hero.mode == PM_BOARD && sk8.st == SK_BAIL);
+    int h = city.custom && !city.osm ? -1 : life.step(DT, hero.p, hero.v, hero.mode == PM_BOARD && sk8.st == SK_BAIL);
     if (h >= 0 && hero.mode == PM_BOARD) {
       sk8.bump(flat(life.npc[h].p - sk8.pos));
     }
@@ -47042,7 +47122,7 @@ struct Game {
     police.draw(b, s, v);
     drawRiders(b, s, v);
     cars.draw(s, v);
-    if(!city.custom) traffic.drawSignals(b, v.eye);
+    if(!city.custom || city.osm) traffic.drawSignals(b, v.eye);
     if(!city.custom) harbor.draw(b, v);
     missions.draw(b, s, v);
     R.dyn.upload(m, true);

@@ -336,9 +336,10 @@ struct Kit {
     for (int k = 0; k < s.np; k++) s.pt[k] = p[rev ? s.np - 1 - k : k] - c;
     return i;
   }
+  bool atZero = false;  // prototypes of the fixtures are built on level ground at height 0, whatever the land is like at the origin
   // While a tile is being built only its own solids and the land exist.
   Ground ground(float x, float z, float yMax) const {
-    Ground g{terrainY(x, z), {0, 1, 0}, SF_ASPHALT, -1};
+    Ground g{atZero ? 0 : terrainY(x, z), {0, 1, 0}, SF_ASPHALT, -1};
     for (size_t i = 0; i < sol.size(); i++) {
       const Solid &s = sol[i];
       float u, v;
@@ -574,6 +575,7 @@ struct Kit {
     return t.back().y;
   }
 
+  inline static vec4 tPolish[8];  // road signs: crossing, one way, bicycle, bus, P, STOP, 30, 50
   inline static vec4 tPolice, tTaxi, tPlate, tMail, tNews[4], tPay, tOneWay, tMetro, tBus, tAds[8], tTags[8], tPosters[12], tMural, tGraf, tGhost[3], tBoard,
       tHot, tWork, tMenu, tCabDoor, tPoliceDoor, tVan, tTruck, tBlade[8], tPole[2], tBanner, tBanner2, tDock, tSteel, tFlag, tDJ, tShuttle, tChalk[2], tCrown,
       tFresh, tMeter, tCD, tHydro;
@@ -702,6 +704,31 @@ struct Kit {
   }
   void paintProps() { pack(&Kit::props_); }
   void props_(Sheet &A) {
+    if(::city.osm) {
+      const unsigned blue=0x1a4fa0,ink=0x111214,white=0xf6f6f2;
+      auto man=[=](Paint &p,float x,float y,float k) {
+        p.disc(ink,x+4*k,y+46*k,7*k);
+        p.poly(ink,{{x-5*k,y+38*k},{x+7*k,y+38*k},{x+6*k,y+14*k},{x-6*k,y+14*k}});
+        p.poly(ink,{{x+6*k,y+16*k},{x-1*k,y+16*k},{x+13*k,y-14*k},{x+20*k,y-12*k}});
+        p.poly(ink,{{x+1*k,y+16*k},{x-6*k,y+16*k},{x-20*k,y-12*k},{x-13*k,y-14*k}});
+        p.poly(ink,{{x+6*k,y+37*k},{x+4*k,y+30*k},{x+18*k,y+18*k},{x+21*k,y+22*k}});
+        p.poly(ink,{{x-4*k,y+37*k},{x-2*k,y+30*k},{x-16*k,y+17*k},{x-19*k,y+21*k}});
+      };
+      tPolish[0]=A.add(160,160,[=](Paint &p) {p.all(blue);p.frame(white,4,3);p.poly(white,{{14,22},{146,22},{80,142}});man(p,78,48,1);for(int i=0;i<5;i++) p.fill(ink,34+i*20.f,26,11,7);});
+      tPolish[1]=A.add(160,160,[=](Paint &p) {p.all(blue);p.frame(white,4,3);p.fill(white,69,20,22,76);p.poly(white,{{40,86},{120,86},{80,142}});});
+      tPolish[2]=A.add(160,120,[=](Paint &p) {
+        p.all(blue);
+        for(float x:{42.f,118.f}) {p.disc(white,x,42,30);p.disc(blue,x,42,23);}
+        p.poly(white,{{40,44},{46,40},{74,88},{68,90}});p.poly(white,{{66,90},{108,90},{108,83},{66,83}});
+        p.poly(white,{{116,44},{121,41},{106,98},{100,96}});p.poly(white,{{78,40},{84,42},{106,86},{101,89}});p.poly(white,{{42,45},{42,38},{82,38},{82,45}});
+        p.fill(white,58,92,20,7);p.fill(white,92,97,24,6);
+      });
+      tPolish[3]=A.add(160,160,[=](Paint &p) {p.all(blue);p.fill(white,26,22,108,116);p.fill(ink,38,44,84,70);p.fill(white,46,74,68,30);p.disc(ink,56,40,9);p.disc(ink,104,40,9);p.fill(white,44,52,12,8);p.fill(white,104,52,12,8);});
+      tPolish[4]=A.add(160,160,[=](Paint &p) {p.all(blue);p.frame(white,4,3);p.text("P",F_HELV,140,80,80,white,130);});
+      tPolish[5]=A.add(160,72,[=](Paint &p) {p.all(0xb3161c);p.text("STOP",F_HELV,60,80,36,white,150);});
+      tPolish[6]=A.add(160,110,[=](Paint &p) {p.all(white);p.text("30",F_HELV,104,80,55,ink,150);});
+      tPolish[7]=A.add(160,110,[=](Paint &p) {p.all(white);p.text("50",F_HELV,104,80,55,ink,150);});
+    }
     tGhost[0] = A.add(1340, 560, [](Paint &p) {
       if(::city.custom) {
         p.all(0x263336);
@@ -1424,7 +1451,7 @@ struct Kit {
     }
     m.st = S(0x4a3a2c, M_WOOD, .9f, 0, 1);
     vec3 p{0, 0, 0};
-    float rad = .13f;
+    float rad = ::city.osm ? .13f*clampf(h/8,.5f,2.1f) : .13f;
     std::vector<vec3> tips;
     vec3 d{0, 1, 0};
     for (int i = 0; i < 5; i++) {
@@ -5615,9 +5642,28 @@ struct Kit {
     return o;
   }
   // Lamp housings on the corner posts of a junction. The traffic system lights them.
+  static vec3 signalPost(int lane,vec3 &d) {
+    const Lane &l=gMap.lane[lane];
+    const Road &r=gMap.road[l.road];
+    vec3 p=gMap.at(lane,l.len,&d);
+    d=norm(flat(d));
+    const bool fwd=l.n1==r.n1;
+    p+=vec3{-d.z,0,d.x}*(r.hw-(fwd?r.fwd:r.back)[l.idx]+.75f)+d*.6f;
+    p.y=::city.osm->at(p.x,p.z);
+    return p;
+  }
   static void signalHeads(int node, std::vector<SignalHead> &out) {
     out.clear();
     const Junction &j = gMap.node[node];
+    if(::city.osm) {                                                 // one post on the right of every approach
+      for(int l:j.in) if(gMap.lane[l].right<0) {
+        vec3 d;const vec3 p=signalPost(l,d);
+        const mat4 X=mAt(p,atan2f(-d.z,-d.x));
+        out.push_back({xform(X,{.2f,3.0f,0}),d*-1.f,gMap.lane[l].phase,false,p});
+        out.push_back({xform(X,{.2f,2.2f,0}),d*-1.f,gMap.lane[l].phase,true,p});
+      }
+      return;
+    }
     bool in[4] = {false, false, false, false};
     for (int l : j.in) {
       vec3 d;
@@ -8680,6 +8726,7 @@ struct Kit {
   void protoProp(int k) {  // prototypes stand on y = 0 and face +x
     const float y0 = CURB;
     bool shift = true;
+    atZero = true;
     switch (k) {  // the old block's fixtures were drawn standing on its sidewalk
       case PR_LAMP:
         lamp(0, 0, 0);
@@ -22811,7 +22858,7 @@ struct Slots {
 
 struct World {
   static constexpr float GC = 8, PAD = 1.3f, NEAR_R = 150, DROP_R = 230, SWAP = .7f;
-  static const int GX = 512, GZ = 340;  // collision cells; NEAR_R: tiles closer than this are built in full, and dropped beyond DROP_R; SWAP: seconds in which
+  static const int GX = 512, GZ = 480;  // collision cells; NEAR_R: tiles closer than this are built in full, and dropped beyond DROP_R; SWAP: seconds in which
                                         // one look melts into the other
   std::vector<Solid> sol;
   std::vector<Rail> rails;

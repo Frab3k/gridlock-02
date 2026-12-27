@@ -11,19 +11,19 @@ mean water level of the Vistula at the engine's WATER_Y (-2.2).
 Usage: py tools/import_osm.py [--refresh]     (needs numpy; downloads are cached in build/osm-cache)
 """
 import json, math, os, subprocess, sys, time, zlib
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 import numpy as np
-import interiors
+import interiors, streets
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(ROOT, 'build', 'osm-cache')
 OUT = os.path.join(ROOT, 'worlds', 'powisle-osm')
 AGENT = 'osm-import-script/1.0'
 LAT0, LON0 = 52.24077, 21.02783
-X0, Z0, X1, Z1 = -880, -420, 800, 520          # playable rectangle
+X0, Z0, X1, Z1 = -880, -420, 1720, 2240        # playable rectangle: Krakowskie Przedmiescie to Zieleniecka, Swietokrzyski bridge to Trasa Lazienkowska
 STEP = 4
 DATUM, RIVERBED = 79.1, -9.0
-RIVER = 2147531                                # Vistula multipolygon
+RIVER = 2147531, 12316374                      # Vistula multipolygons, north and south of Most Lazienkowski
 
 # ---------------------------------------------------------------- projections
 A = 6378137.0; F = 1 / 298.257222101; E2 = F * (2 - F); EP = E2 / (1 - E2)
@@ -51,42 +51,50 @@ def line(g):
 CURL = os.path.join(os.environ.get('SystemRoot', ''), 'System32', 'curl.exe') if os.name == 'nt' else 'curl'
 def curl(*a, t=20):
     return subprocess.run([CURL, '-sS', '-m', str(t), '-A', AGENT, *a], capture_output=True, text=True, encoding='utf8')
-QUERY = '''[out:json][timeout:120][bbox:52.2300,21.0120,52.2460,21.0480];
+QUERY = """[out:json][timeout:170][bbox:52.2195,21.0120,52.2475,21.0580];
 (way["building"];relation["building"];way["building:part"];way["highway"];way["railway"];way["natural"];relation["natural"];
-way["landuse"];relation["landuse"];way["leisure"];relation["leisure"];way["waterway"];node["natural"="tree"];
-node["highway"="street_lamp"];node["amenity"="bench"];way["man_made"];way["barrier"];);out body geom;'''
+way["landuse"];relation["landuse"];way["leisure"];relation["leisure"];way["waterway"];way["man_made"];way["barrier"];way["amenity"="parking"];
+node["natural"="tree"];node["highway"~"street_lamp|crossing|traffic_signals|bus_stop|give_way|stop"];
+node["amenity"~"bench|bicycle_parking|waste_basket"];node["advertising"="column"];);out body geom;"""
 def fetch_osm():
-    p = os.path.join(CACHE, 'osm.json')
+    p = os.path.join(CACHE, f'osm-{zlib.crc32(QUERY.encode()):08x}.json')
+    if '--refresh' in sys.argv and os.path.exists(p): os.replace(p, p + '.old')
     if not os.path.exists(p):
-        r = curl('--data-urlencode', 'data=' + QUERY, 'https://overpass-api.de/api/interpreter', t=180)
+        open(os.path.join(CACHE, 'query.txt'), 'w', encoding='utf8').write(QUERY)
+        r = subprocess.run([CURL, '-sS', '-m', '180', '-A', AGENT, '--data-urlencode', 'data@query.txt', 'https://overpass-api.de/api/interpreter'], capture_output=True, cwd=CACHE)
         json.loads(r.stdout)
-        open(p, 'w', encoding='utf8').write(r.stdout)
+        open(p, 'wb').write(r.stdout)
     return json.load(open(p, encoding='utf8'))['elements']
 
-GX, GZ, GS, GNX, GNZ = -912, -608, 8, 229, 165  # raw elevation samples
+GX, GZ, GS, GNX, GNZ = -912, -608, 8, 337, 365  # raw elevation samples, fetched in rectangles so that an extension keeps what is there
+BLOCKS = [('dem', 0, 0, 229, 165), ('dem-east', 229, 0, 108, 165), ('dem-south', 0, 165, 337, 200)]
 def fetch_dem():
-    xs, zs = np.meshgrid(GX + GS * np.arange(GNX), GZ + GS * np.arange(GNZ))
+    out = np.zeros((GNZ, GNX))
+    for name, i, j, nx, nz in BLOCKS: out[j:j+nz, i:i+nx] = fetch_block(name, GX + i*GS, GZ + j*GS, nx, nz)
+    return out
+def fetch_block(name, gx, gz, nx, nz):
+    xs, zs = np.meshgrid(gx + GS * np.arange(nx), gz + GS * np.arange(nz))
     la, lo = inverse(xs.ravel().astype(float), zs.ravel().astype(float))
     e, n = tm(la, lo, 19.0, .9993)                   # EPSG:2180
     pts = [f'{b - 5300000:.0f}%20{a + 500000:.0f}' for a, b in zip(e, n)]
-    d = os.path.join(CACHE, 'dem'); os.makedirs(d, exist_ok=True)
+    d = os.path.join(CACHE, name); os.makedirs(d, exist_ok=True)
     def job(i):
         p = os.path.join(d, f'{i}.json'); q = pts[i:i + 250]
         if os.path.exists(p):
             v = json.load(open(p))
             if len(v) == len(q) and min(v) > 60: return v
         v = []
-        for t in range(5):                             # the service answers 0 when it is overloaded
+        for t in range(12):                            # the service answers 0 when it is overloaded
             r = curl('https://services.gugik.gov.pl/nmt/?request=GetHByPointList&list=' + ','.join(q))
             try:
                 v = [float(s.split()[2]) for s in r.stdout.strip().split(',') if s.strip()]
                 if len(v) == len(q) and min(v) > 60:
                     json.dump(v, open(p, 'w')); return v
             except (ValueError, IndexError): pass
-            time.sleep(1 + t)
-        raise SystemExit(f'elevation block {i} incomplete: {len(v)} values, {sum(h <= 60 for h in v)} empty')
+            time.sleep(2 + 2 * t)
+        raise SystemExit(f'elevation block {name}/{i} incomplete: {len(v)} values, {sum(h <= 60 for h in v)} empty')
     with ThreadPoolExecutor(4) as ex: v = list(ex.map(job, range(0, len(pts), 250)))
-    return np.array(sum(v, [])).reshape(GNZ, GNX)
+    return np.array(sum(v, [])).reshape(nz, nx)
 
 # ---------------------------------------------------------------- geometry
 def area(p): return .5 * sum(a[0]*b[1] - b[0]*a[1] for a, b in zip(p, p[1:] + p[:1]))
@@ -216,12 +224,15 @@ class Land:
         u = xs - i; v = (zs - j)[:, None]; r = raw - DATUM
         self.dry = (r[j][:, i] * (1-u) + r[j][:, i+1] * u) * (1-v) + (r[j+1][:, i] * (1-u) + r[j+1][:, i+1] * u) * v
         px, pz = np.meshgrid(GX + STEP * np.arange(self.nx), GZ + STEP * np.arange(self.nz))
-        wet = np.zeros(px.shape, bool)                 # even-odd rule over every ring at once
-        for w in water:
-            for a, b in zip(w, w[1:]):
-                if a[1] == b[1]: continue
-                k = (a[1] > pz) != (b[1] > pz)
-                wet ^= k & (px < (b[0]-a[0]) * (pz-a[1]) / (b[1]-a[1]) + a[0])
+        wet = np.zeros(px.shape, bool)
+        for rings in water:                            # even-odd rule over all rings of one stretch at once
+            part = np.zeros(px.shape, bool)
+            for w in rings:
+                for a, b in zip(w, w[1:]):
+                    if a[1] == b[1]: continue
+                    k = (a[1] > pz) != (b[1] > pz)
+                    part ^= k & (px < (b[0]-a[0]) * (pz-a[1]) / (b[1]-a[1]) + a[0])
+            wet |= part
         self.wet = wet
         self.h = np.where(wet, RIVERBED, np.maximum(self.dry, -1.4)).round(2)
     def at(self, x, z, grid=None):                     # same triangles as the engine
@@ -262,13 +273,26 @@ def width(t):
     w = WIDTH.get(k, 2.2)
     return w * .7 if t.get('oneway') == 'yes' and k in CARS and w > 6 else w
 
+def plan_state(rings, land):                           # in every worker: what stands where
+    grid = {}
+    for s in rings:
+        o = s[0]
+        for i in range(int(min(v[0] for v in o) // 20), int(max(v[0] for v in o) // 20) + 1):
+            for j in range(int(min(v[1] for v in o) // 20), int(max(v[1] for v in o) // 20) + 1): grid.setdefault((i, j), []).append(s)
+    STATE.update(land=lambda x, z: land.at(x, z), housed=lambda x, z: any(inside((x, z), s) for s in grid.get((x // 20, z // 20), [])),
+                 within=lambda x, z, pad=0: X0+pad < x < X1-pad and Z0+pad < z < Z1-pad)
+STATE = {}
+def plan_job(a):
+    what, r, t, y, h = a; q = STATE['land'], STATE['housed'], STATE['within']
+    if what == 'standard': return interiors.standard(r, t, y, h, *q)
+    return interiors.landmark(what, r, t, *((5.0, 3) if what == 'mall' else (5.6, 2)), *q)
+
 def main():
     os.makedirs(CACHE, exist_ok=True); os.makedirs(OUT, exist_ok=True)
-    if '--refresh' in sys.argv:
-        os.replace(os.path.join(CACHE, 'osm.json'), os.path.join(CACHE, 'osm.old.json'))
     osm = fetch_osm(); raw = fetch_dem()
-    river = next(e for e in osm if e['type'] == 'relation' and e['id'] == RIVER)
-    land = Land(raw, [line(m['geometry']) for m in river['members'] if m.get('geometry')])
+    rivers = [e for e in osm if e['type'] == 'relation' and e['id'] in RIVER]
+    if len(rivers) != len(RIVER): raise SystemExit('part of the river is missing from the map data')
+    land = Land(raw, [[line(m['geometry']) for m in e['members'] if m.get('geometry')] for e in rivers])
     def touches(p, pad=0): return max(v[0] for v in p) > X0-pad and min(v[0] for v in p) < X1+pad and max(v[1] for v in p) > Z0-pad and min(v[1] for v in p) < Z1+pad
     def within(x, z, pad=0): return X0+pad < x < X1-pad and Z0+pad < z < Z1-pad
     stats = {}
@@ -298,6 +322,7 @@ def main():
             if name == 'Elektrownia Powi\u015ble' and how == 'default': hgt, how = 21, 'estimated'
             if name == 'Centrum Nauki Kopernik': hgt = 13.2
             if 'Planetarium' in name: hgt = 15
+            if t.get('building') == 'stadium' and size > 20000: name, hgt = name or 'Stadion Narodowy', min(hgt, 42)      # mapped with its spire
             count('building height from ' + how)
             ground = [land.at(*v) for v in s[0]]; lo = min(ground); c = center(s[0])
             if lo < -1.6: lo = min([g for g in ground if g > -1.6] or [2])
@@ -320,23 +345,42 @@ def main():
         for i in range(int(min(v[0] for v in o) // 20), int(max(v[0] for v in o) // 20) + 1):
             for j in range(int(min(v[1] for v in o) // 20), int(max(v[1] for v in o) // 20) + 1): grid.setdefault((i, j), []).append(b)
     def housed(x, z): return any(inside((x, z), b['_s']) for b in grid.get((x // 20, z // 20), []))
-    def free(x, z, r=.6): return not any(housed(x + r*math.cos(a), z + r*math.sin(a)) for a in [k * math.pi / 4 for k in range(8)]) and not housed(x, z)
+    # 2 m cells with a building within 6 m: elsewhere there is nothing to look for
+    hood = np.zeros((int((X1-X0)//2) + 9, int((Z1-Z0)//2) + 9), bool)
+    for b in buildings:
+        o = b['_s'][0]
+        for u, v in zip(o, o[1:] + o[:1]):
+            n = int(math.dist(u, v)) + 1
+            for k in range(n): hood[min(max(int((u[0]+(v[0]-u[0])*k/n-X0)//2) + 4, 0), hood.shape[0]-1), min(max(int((u[1]+(v[1]-u[1])*k/n-Z0)//2) + 4, 0), hood.shape[1]-1)] = True
+        i0, i1 = (int((f(q[0] for q in o)-X0)//2) for f in (min, max)); j0, j1 = (int((f(q[1] for q in o)-Z0)//2) for f in (min, max))
+        for i in range(max(i0, -4), min(i1 + 1, hood.shape[0]-4)):
+            for j in range(max(j0, -4), min(j1 + 1, hood.shape[1]-4)):
+                if not hood[i+4, j+4] and inside((X0+2*i+1, Z0+2*j+1), b['_s']): hood[i+4, j+4] = True
+    for _ in range(4):
+        w = np.pad(hood, 1); hood = w[1:-1, 1:-1] | w[:-2, 1:-1] | w[2:, 1:-1] | w[1:-1, :-2] | w[1:-1, 2:] | w[:-2, :-2] | w[2:, 2:] | w[:-2, 2:] | w[2:, :-2]
+    hood = hood.tolist()
+    def free(x, z, r=.6):
+        i, j = int((x-X0)//2) + 4, int((z-Z0)//2) + 4
+        if r <= 4 and 0 <= i < len(hood) and 0 <= j < len(hood[0]) and not hood[i][j]: return True
+        return not any(housed(x + r*math.cos(a), z + r*math.sin(a)) for a in [k * math.pi / 4 for k in range(8)]) and not housed(x, z)
 
-    # floor plans
-    began = time.time(); land_at = lambda x, z: land.at(x, z)
-    memo_path = os.path.join(CACHE, 'plans.json'); memo = json.load(open(memo_path)) if os.path.exists(memo_path) else {}; fresh = {}
+    # floor plans, several at a time
+    began = time.time()
+    memo_path = os.path.join(CACHE, 'plans.json'); memo = json.load(open(memo_path)) if os.path.exists(memo_path) else {}; fresh, jobs = {}, []
     stamp = zlib.crc32(open(interiors.__file__, 'rb').read()) ^ zlib.crc32(repr([b['rings'] for b in buildings]).encode()) ^ zlib.crc32(land.h.tobytes())
     for b in buildings:
         k = b['_k']
         if b['low'] > .5 or k in ('roof', 'garage', 'garages', 'shed', 'hut', 'service', 'church', 'cathedral', 'chapel', 'houseboat', 'boat', 'ship') or 'Planetarium' in b['name'] or 'elektroenergetyczna' in b['name']: continue
         r, t = b['_s'], [[(p[i], p[i+1]) for i in range(0, len(p), 2)] for p in b['tri']]
         if land.under(b['x'], b['z']) or min(land.at(*v) for v in r[0]) < -1: continue
-        key = f"{stamp} {b['id']} {b['h']}"
-        if key in memo: plan = memo[key]
-        elif b['name'] == 'Elektrownia Powi\u015ble': plan = interiors.landmark('mall', r, t, 5.0, 3, land_at, housed, within)
-        elif b['name'] == 'Centrum Nauki Kopernik': plan = interiors.landmark('science', r, t, 5.6, 2, land_at, housed, within)
-        else: plan = interiors.standard(r, t, b['y'], b['h'], land_at, housed, within)
-        fresh[key] = plan and dict(plan)
+        what = {'Elektrownia Powi\u015ble': 'mall', 'Centrum Nauki Kopernik': 'science'}.get(b['name'], 'standard')
+        jobs.append((b, f"{stamp} {b['id']} {b['h']}", (what, r, t, b['y'], b['h'])))
+    todo = [j for j in jobs if j[1] not in memo]
+    if todo:
+        with ProcessPoolExecutor(min(8, max(1, (os.cpu_count() or 2) // 2)), initializer=plan_state, initargs=([b['_s'] for b in solid], land)) as ex:
+            for j, plan in zip(todo, ex.map(plan_job, [j[2] for j in todo], chunksize=6)): memo[j[1]] = plan and json.loads(json.dumps(plan, default=float))
+    for b, key, _ in jobs:
+        k = b['_k']; plan = memo[key]; fresh[key] = plan and dict(plan)
         if not plan: count('buildings without an entrance'); continue
         if plan['kind'] == 'house': plan['use'] = 'office' if k in ('office', 'commercial', 'public', 'university', 'school', 'educational_research', 'college', 'civic', 'government', 'retail') else 'flat'
         else: plan['use'] = plan['kind']
@@ -345,138 +389,397 @@ def main():
         def neat(v): return round(v, 3) if isinstance(v, float) else [neat(q) for q in v] if isinstance(v, (list, tuple)) else v
         b['plan'] = {q: neat([flat(p) for p in v]) if q in ('slab', 'paved', 'atria') else neat(v) for q, v in plan.items() if q != 'cells'}
     json.dump(fresh, open(memo_path, 'w'), default=float)
-    print(f'floor plans {time.time()-began:.1f} s')
+    print(f'{len(buildings)} buildings, floor plans {time.time()-began:.1f} s', flush=True)
 
     # ground cover, streets and decks
     COVER = {('landuse', 'grass'): 'grass', ('leisure', 'garden'): 'grass', ('leisure', 'park'): 'grass', ('natural', 'scrub'): 'wood', ('natural', 'sand'): 'sand',
              ('natural', 'wood'): 'wood', ('landuse', 'forest'): 'wood', ('landuse', 'meadow'): 'grass', ('natural', 'grassland'): 'grass', ('leisure', 'pitch'): 'pitch',
-             ('landuse', 'flowerbed'): 'grass', ('natural', 'water'): 'water', ('natural', 'shoal'): 'sand', ('leisure', 'playground'): 'sand'}
-    areas, roads, bridges, woods = [], [], [], []
+             ('landuse', 'flowerbed'): 'bed', ('natural', 'water'): 'water', ('natural', 'shoal'): 'sand', ('leisure', 'playground'): 'sand', ('amenity', 'parking'): 'parking'}
+    areas, roads, bridges, woods, lots, plots, lawns = [], [], [], [], [], [], []
+    tunnels, nodes_ = set(), {}
     for e in osm:
+        if e['type'] == 'node': nodes_[e['id']] = e
         t = e.get('tags', {}); layer = num(t.get('layer')) or 0
         kind = next((v for (a, b), v in COVER.items() if t.get(a) == b), None)
+        if kind == 'parking' and t.get('parking') in ('underground', 'multi-storey', 'rooftop', 'garage_boxes', 'carports'): continue
         plaza = t.get('area') == 'yes' and t.get('highway') in ('pedestrian', 'footway')
-        if (kind or plaza) and e.get('id') != RIVER and layer >= 0 and t.get('indoor') != 'yes':
+        if (kind or plaza) and e.get('id') not in RIVER and layer >= 0 and t.get('indoor') != 'yes' and e['type'] != 'node':
             for s in shapes(e, .25):
-                if not touches(s[0]) or abs(area(s[0])) < 6: continue
+                if not touches(s[0]) or abs(area(s[0])) < 4: continue
                 s, tri = pieces(s)
                 if not tri: count('broken areas'); continue
                 areas.append(dict(k=kind or 'plaza', p=[flat(q) for q in tri]))
                 if kind == 'wood': woods.append(s)
+                if kind == 'parking': lots.append(s[0])
+                if kind == 'bed': plots.append(s)
+                if kind in ('grass', 'bed'): lawns.append(s)
             continue
         if e['type'] != 'way' or 'geometry' not in e: continue
-        p = simplify(line(e['geometry']), .08)
-        if len(p) < 2 or not touches(p): continue
+        if not all(e['geometry']) or len(e['geometry']) < 2: continue
+        full = line(e['geometry'])
+        if not touches(full, 60): continue
         rail = t.get('railway') in ('rail', 'tram', 'light_rail'); hw = t.get('highway')
         bridge = t.get('bridge', 'no') != 'no'
         if not (rail or hw) or hw in ('proposed', 'construction', 'corridor', 'elevator', 'platform', 'raceway') or t.get('indoor') == 'yes': continue
-        if t.get('tunnel', 'no') not in ('no', 'building_passage') or layer < 0: count('tunnel ways left out'); continue
+        if t.get('tunnel', 'no') not in ('no', 'building_passage') or layer < 0:
+            count('tunnel ways left out')
+            if hw and hw.replace('_link', '') in CARS: tunnels.update((e['nodes'][0], e['nodes'][-1]))
+            continue
         w = 3.2 if rail else width(t)
         kind = 'rail' if rail else 'steps' if hw == 'steps' else 'road' if hw.replace('_link', '') in CARS else 'cycle' if hw == 'cycleway' else 'walk'
-        (bridges if bridge else roads).append(dict(id=e['id'], name=t.get('name', ''), k=kind, w=round(w, 2), p=p, hw=hw or 'rail'))
-    # The Swietokrzyski deck is one slab with footways on both sides.
-    main_ = [b for b in bridges if b['name'].startswith('Most \u015awi') and b['k'] == 'road']
-    def near(p, q): 
-        dx, dz = q[1][0]-q[0][0], q[1][1]-q[0][1]; L = dx*dx + dz*dz or 1; u = min(1, max(0, ((p[0]-q[0][0])*dx + (p[1]-q[0][1])*dz) / L))
-        return math.dist(p, (q[0][0]+u*dx, q[0][1]+u*dz))
-    def beside(b): return b not in main_ and all(min(near(v, (g['p'][i], g['p'][i+1])) for g in main_ for i in range(len(g['p'])-1)) < 16 for v in (b['p'][0], b['p'][-1]))
-    bridges = [b for b in bridges if not beside(b)]
-    for b in main_: b['w'] = 30
-    chains = []
-    for b in bridges:                                  # join consecutive bridge ways, so that heights come from the abutments
-        b = dict(b)
-        again = True
-        while again:
-            again = False
-            for c in chains:
-                if c['k'] != b['k'] or c['w'] != b['w']: continue
-                for p, q in ((c['p'], b['p']), (c['p'], b['p'][::-1]), (c['p'][::-1], b['p']), (c['p'][::-1], b['p'][::-1])):
-                    if math.dist(p[-1], q[0]) < .1: b['p'] = p + q[1:]; chains.remove(c); again = True; break
-                if again: break
-        chains.append(b)
-    pair = [c for c in chains if c['name'].startswith('Most \u015awi')]     # two carriageways on one deck: keep the centre line
-    if len(pair) == 2:
-        a, b = (c['p'] if c['p'][0][0] < c['p'][-1][0] else c['p'][::-1] for c in pair)
-        chains = [c for c in chains if c not in pair] + [dict(pair[0], p=[tuple((u+v)/2 for u, v in zip(a[i], b[i])) for i in (0, -1)])]
-    chains = [c for c in chains if any(within(*c['p'][i]) for i in (0, -1))]       # Poniatowski only clips the corner of the map
-    decks = []
-    for c in chains:
-        p = c['p']; L = [0]
-        for a, b in zip(p, p[1:]): L.append(L[-1] + math.dist(a, b))
-        ya, yb = land.at(*p[0], land.dry) + .06, land.at(*p[-1], land.dry) + .06
-        decks.append(dict(name=c['name'], k=c['k'], w=c['w'], p=[[round(v[0], 2), round(ya + (yb-ya) * l / max(L[-1], .1), 2), round(v[1], 2)] for v, l in zip(p, L)]))
-
-    # trees, lamps, benches
-    trees, lamps, benches = [], [], []
-    for e in osm:
-        if e['type'] != 'node': continue
-        t = e['tags']; x, z = (float(v) for v in local(e['lat'], e['lon']))
-        if not within(x, z, 2) or land.under(x, z) or not free(x, z, .3): continue
-        if t.get('natural') == 'tree': trees.append([round(x, 1), round(z, 1), round(min(22, num(t.get('height')) or 7 + 6 * rnd(e['id'])), 1)])
-        elif t.get('highway') == 'street_lamp': lamps.append([round(x, 1), round(z, 1)])
-        elif t.get('amenity') == 'bench': benches.append([round(x, 1), round(z, 1)])
-    have = {(int(t[0] // 6), int(t[1] // 6)) for t in trees}
-    for s in woods:                                    # mapped woodland without single trees
-        o = s[0]
-        for i in range(int(min(v[0] for v in o) // 9), int(max(v[0] for v in o) // 9) + 1):
-            for j in range(int(min(v[1] for v in o) // 9), int(max(v[1] for v in o) // 9) + 1):
-                x, z = i * 9 + 8 * rnd(i, j), j * 9 + 8 * rnd(j, i, 1)
-                if (int(x // 6), int(z // 6)) in have or not within(x, z, 2) or not inside((x, z), s) or land.under(x, z) or not free(x, z, 1): continue
-                have.add((int(x // 6), int(z // 6))); trees.append([round(x, 1), round(z, 1), round(7 + 6 * rnd(i, j, 2), 1)]); count('trees filled into woodland')
-
-    # greenery that is not mapped: street trees, lawns with trees in courtyards, hedges and beds along the walls
-    doors_ = [e for b in buildings if b.get('plan') for e in b['plan']['entries']]
-    pave = {}
-    for p, w in [(r['p'], r['w']) for r in roads] + [([(q[0], q[2]) for q in d['p']], d['w']) for d in decks]:
-        for a, b in zip(p, p[1:]):
-            L = math.dist(a, b)
-            for s in np.arange(0, L + .01, max(.7, w/4)): q = (a[0]+(b[0]-a[0])*s/max(L, .1), a[1]+(b[1]-a[1])*s/max(L, .1)); pave.setdefault((int(q[0]//10), int(q[1]//10)), []).append((*q, w/2))
-    def clear(x, z, r):
-        if not within(x, z, 3) or land.under(x, z) or any(abs(x-e[0]-e[2]*2.5) < 3.4 and abs(z-e[1]-e[3]*2.5) < 3.4 for e in doors_): return False
-        i, j = int(x//10), int(z//10)
-        for a in (-1, 0, 1):
-            for b in (-1, 0, 1):
-                for q in pave.get((i+a, j+b), ()):
-                    if (x-q[0])**2 + (z-q[1])**2 < (q[2]+r)**2: return False
-        return free(x, z, r)
-    spot = {}
-    for t in trees: spot.setdefault((int(t[0]//6), int(t[1]//6)), []).append(t)
-    def lonely(x, z, d): return all(math.hypot(x-t[0], z-t[1]) > d for a in (-1, 0, 1) for b in (-1, 0, 1) for t in spot.get((int(x//6)+a, int(z//6)+b), ()))
-    def plant_tree(x, z, h, why):
-        t = [round(x, 1), round(z, 1), round(h, 1)]; trees.append(t); spot.setdefault((int(x//6), int(z//6)), []).append(t); count(why)
+        rank = streets.RANK.get((hw or '').replace('_link', ''))
+        (bridges if bridge else roads).append(dict(id=e['id'], name=t.get('name', ''), k=kind, w=round(w, 2), p=full, n=e['nodes'], hw=hw or 'rail', t=t, rank=rank, bridge=bridge))
+    # heights of the bridges, with the stairs that lead up to them
+    grounded = {}
     for r in roads:
-        if r['k'] != 'road': continue
-        for a, b in zip(r['p'], r['p'][1:]):
-            L = math.dist(a, b)
-            if L < 6: continue
-            d = ((b[0]-a[0])/L, (b[1]-a[1])/L)
-            for s in np.arange(3, L - 2, 4.0):
-                for side in (-1, 1):
-                    o = side * (r['w']/2 + 1.3); x, z = a[0]+d[0]*s-d[1]*o, a[1]+d[1]*s+d[0]*o
-                    if lonely(x, z, 5.8) and clear(x, z, .9): plant_tree(x, z, 8 + 5*rnd(r['id'], s, side), 'street trees added')
-    def polys(ok): return [[(p[i], p[i+1]) for i in range(0, len(p), 2)] for a in areas if ok(a['k']) for p in a['p']]
-    n_, m_ = int((X1-X0)//4), int((Z1-Z0)//4); gx, gz = np.meshgrid(X0 + 2 + 4*np.arange(n_), Z0 + 2 + 4*np.arange(m_), indexing='ij')
-    def cover(ps):
-        g = np.zeros(gx.shape, bool)
+        if r['k'] != 'steps':
+            for n in r['n']: grounded.setdefault(r['k'] in ('road', 'rail'), set()).add(n)
+    dry = lambda x, z: land.at(x, z, land.dry)
+    heights = {}
+    for road in (True, False): heights.update(streets.bridge_heights([b for b in bridges if (b['k'] in ('road', 'rail')) == road], grounded.get(road, set()), dry))
+    spans = {}                                         # tracks and paths on a road bridge lie level with its roadway
+    for b in bridges:
+        if b['k'] != 'road': continue
+        for i in range(len(b['p'])-1):
+            p, q = b['p'][i], b['p'][i+1]
+            for x in range(int((min(p[0], q[0])-14)//40), int((max(p[0], q[0])+14)//40) + 1):
+                for z in range(int((min(p[1], q[1])-14)//40), int((max(p[1], q[1])+14)//40) + 1): spans.setdefault((x, z), []).append((p, q, heights[b['n'][i]], heights[b['n'][i+1]]))
+    for b in bridges:
+        if b['k'] == 'road': continue
+        for i, (n, c) in enumerate(zip(b['n'], b['p'])):
+            d = streets.unit(b['p'][max(0, i-1)], b['p'][min(len(b['p'])-1, i+1)]); best = (14, None)
+            for p, q, u, v in spans.get((int(c[0]//40), int(c[1]//40)), ()):
+                e = streets.unit(p, q); t = ((c[0]-p[0])*e[0] + (c[1]-p[1])*e[1]) / max(.1, math.dist(p, q))
+                if abs(d[0]*e[0] + d[1]*e[1]) < .96 or not -.05 < t < 1.05: continue
+                o = abs((c[0]-p[0])*e[1] - (c[1]-p[1])*e[0])
+                if o < best[0] and abs(u + (v-u)*t - heights[n]) < 5: best = (o, u + (v-u)*t)
+            if best[1] is not None: heights[n] = best[1]
+    for r in [r for r in roads if r['k'] == 'steps']:
+        a, b = r['n'][0], r['n'][-1]
+        if (a in heights) == (b in heights): continue
+        top, low = (a, b) if a in heights else (b, a); L = [0]
+        for u, v in zip(r['p'], r['p'][1:]): L.append(L[-1] + math.dist(u, v))
+        yl = land.at(*(r['p'][-1] if low == b else r['p'][0])) + .06; yt = heights[top]
+        if yt - yl < .8 or (yt - yl) / L[-1] > 1.1: continue
+        for n, l in zip(r['n'], L):
+            if n != top: heights[n] = yt + (yl - yt) * (l if top == a else L[-1] - l) / L[-1]
+        roads.remove(r); r['bridge'] = True; bridges.append(r); count('stairs up to bridges')
+    def height_at(n, q, bridge): return heights[n] if bridge and n in heights else land.at(*q) + .05
+
+    # traffic and pavements
+    cross_ = [e for e in nodes_.values() if e['tags'].get('highway') == 'crossing']
+    at_ = lambda e: tuple(float(v) for v in local(e['lat'], e['lon']))
+    lights = [at_(e) for e in nodes_.values() if e['tags'].get('highway') == 'traffic_signals' or e['tags'].get('highway') == 'crossing' and e['tags'].get('crossing') == 'traffic_signals']
+    cgrid = {}
+    for e in cross_: q = at_(e); cgrid.setdefault((int(q[0]//40), int(q[1]//40)), []).append(q)
+    drive = [r for r in roads + bridges if r['k'] == 'road' and r['rank'] and r['t'].get('access') not in ('no', 'private') and r['t'].get('motor_vehicle') not in ('no', 'private') and r['t'].get('area') != 'yes']
+    J, E = streets.traffic(drive, tunnels, lights, cgrid, (X0, Z0, X1, Z1), height_at)
+    span = 2; gw, gd = int((X1-X0)//span), int((Z1-Z0)//span); rx, rz = np.meshgrid(X0 + span*(np.arange(gw)+.5), Z0 + span*(np.arange(gd)+.5), indexing='ij')
+    def raster(ps, x_=rx, z_=rz, s_=span):
+        g = np.zeros(x_.shape, bool)
         for p in ps:
-            i0, i1 = max(0, int((min(v[0] for v in p)-X0)//4)), max(0, int((max(v[0] for v in p)-X0)//4)+1); j0, j1 = max(0, int((min(v[1] for v in p)-Z0)//4)), max(0, int((max(v[1] for v in p)-Z0)//4)+1)
-            x, z = gx[i0:i1, j0:j1], gz[i0:i1, j0:j1]; k = np.zeros(x.shape, bool)
+            i0, i1 = max(0, int((min(v[0] for v in p)-X0)//s_)), max(0, int((max(v[0] for v in p)-X0)//s_)+1); j0, j1 = max(0, int((min(v[1] for v in p)-Z0)//s_)), max(0, int((max(v[1] for v in p)-Z0)//s_)+1)
+            x, z = x_[i0:i1, j0:j1], z_[i0:i1, j0:j1]; k = np.zeros(x.shape, bool)
             for a, b in zip(p, p[1:] + p[:1]):
                 if a[1] != b[1]: k ^= ((a[1] > z) != (b[1] > z)) & (x < (b[0]-a[0])*(z-a[1])/(b[1]-a[1]) + a[0])
             g[i0:i1, j0:j1] |= k
         return g
-    onlawn, onother = cover(polys(lambda k: k == 'grass')), cover(polys(lambda k: k != 'grass')); green = np.zeros(gx.shape, bool)
+    def polys(ok): return [[(p[i], p[i+1]) for i in range(0, len(p), 2)] for a in areas if ok(a['k']) for p in a['p']]
+    soft = raster(polys(lambda k: k in ('grass', 'wood', 'bed')))
+    def on_green(x, z):
+        i, j = int((x-X0)//span), int((z-Z0)//span); return 0 <= i < gw and 0 <= j < gd and bool(soft[i, j])
+    feet = [r for r in roads + bridges if r['k'] in ('walk', 'steps') and r['t'].get('area') != 'yes']
+    wn, wl, made = streets.pavements(feet, on_green, height_at, lambda x, z: land.at(x, z) + .04, free, lambda x, z, pad: within(x, z, pad) and not (land.under(x, z) and False), (J, E), drive)
+    for p in made: roads.append(dict(id=0, name='', k='walk', w=2.2, p=p, n=[], hw='footway', t={}, rank=None, bridge=False))
+    print(f'traffic: {len(J)} junctions, {sum(j["lit"] for j in J)} lit, {len(E)} stretches; people: {len(wn)} nodes, {len(wl)} links, {len(made)} pavements added; {time.time()-began:.0f} s', flush=True)
+    for r in roads + bridges: r['q'] = simplify(r['p'], .08)
+    roads = [r for r in roads if touches(r['q'])]
+
+    # The Swietokrzyski deck is one slab with footways on both sides.
+    main_ = [b for b in bridges if b['name'].startswith('Most \u015awi') and b['k'] == 'road']
+    def near(p, q):
+        dx, dz = q[1][0]-q[0][0], q[1][1]-q[0][1]; L = dx*dx + dz*dz or 1; u = min(1, max(0, ((p[0]-q[0][0])*dx + (p[1]-q[0][1])*dz) / L))
+        return math.dist(p, (q[0][0]+u*dx, q[0][1]+u*dz))
+    def beside(b): return b not in main_ and all(min(near(v, (g['p'][i], g['p'][i+1])) for g in main_ for i in range(len(g['p'])-1)) < 16 for v in (b['p'][0], b['p'][-1]))
+    decks = []
+    def deck(b, p, w): decks.append(dict(name=b['name'], k=b['k'], w=w, p=[[round(v, 2) for v in q] for q in p]))
+    chains = []
+    for b in main_:
+        p = [(q[0], heights[n], q[1]) for n, q in zip(b['n'], b['p'])]
+        again = True
+        while again:
+            again = False
+            for c in chains:
+                for u, v in ((c, p), (c, p[::-1]), (c[::-1], p), (c[::-1], p[::-1])):
+                    if math.dist(u[-1], v[0]) < .3: p = u + v[1:]; chains.remove(c); again = True; break
+                if again: break
+        chains.append(p)
+    if len(chains) == 2: a, b = (c if c[0][0] < c[-1][0] else c[::-1] for c in chains); deck(main_[0], [tuple((u+v)/2 for u, v in zip(a[i], b[i])) for i in (0, -1)], 30)
+    else: raise SystemExit(f'the Swietokrzyski bridge has {len(chains)} carriageways')
+    for b in bridges:
+        if b in main_ or beside(b) or not touches(b['p']): continue
+        q = [(v[0], heights[n], v[1]) for n, v in zip(b['n'], b['p'])]; keep = [q[0]]
+        for u, v, w in zip(q, q[1:], q[2:]):              # drop what adds nothing
+            f = math.dist(streets.xz(u), streets.xz(v)) / max(.01, math.dist(streets.xz(u), streets.xz(v)) + math.dist(streets.xz(v), streets.xz(w)))
+            if abs(cross(streets.xz(keep[-1]), streets.xz(v), streets.xz(w))) > .15 * math.dist(streets.xz(keep[-1]), streets.xz(w)) or abs(u[1] + (w[1]-u[1])*f - v[1]) > .05: keep.append(v)
+        deck(b, keep + [q[-1]], b['w'])
+
+    # what is paved, for keeping other things off it: discs along the ways, those people use apart
+    doors_ = {}
+    for b in buildings:
+        for e in (b.get('plan') or {}).get('entries', ()): doors_.setdefault((int(e[0]//10), int(e[1]//10)), []).append(e)
+    pave, small, large = {}, {}, {}                    # everything; for quick checks the discs up to 2 m in 5 m cells, and the larger ones
+    def block(x, z, r, what=''):
+        q = (x, z, r, what); c = (int(x//10), int(z//10)); pave.setdefault(c, []).append(q)
+        if r <= 1.9: small.setdefault((int(x//5), int(z//5)), []).append(q)
+        else: large.setdefault(c, []).append(q)
+    for r in roads:
+        for a, b in zip(r['q'], r['q'][1:]):
+            L = math.dist(a, b)
+            for s in np.arange(0, L + .01, max(.7, r['w']/4)): block(a[0]+(b[0]-a[0])*s/max(L, .1), a[1]+(b[1]-a[1])*s/max(L, .1), r['w']/2, r['k'])
+    for d in decks:
+        for a, b in zip(d['p'], d['p'][1:]):
+            L = math.dist((a[0], a[2]), (b[0], b[2]))
+            for s in np.arange(0, L + .01, max(1, d['w']/4)):
+                x, y, z = (u + (v-u)*s/max(L, .1) for u, v in zip(a, b))
+                if y - land.at(x, z) < 9: block(x, z, d['w']/2, 'deck')
+    def around(x, z, r):
+        i, j, k = int(x//10), int(z//10), int(r//10) + 1
+        return [q for a in range(-k, k+1) for b in range(-k, k+1) for q in pave.get((i+a, j+b), ())]
+    def clear(x, z, r, skip=()):
+        if not within(x, z, 3) or land.under(x, z): return False
+        i, j = int(x//10), int(z//10)
+        for a in (-1, 0, 1):
+            for b in (-1, 0, 1):
+                if any(abs(x-e[0]-e[2]*2.5) < 3.4 and abs(z-e[1]-e[3]*2.5) < 3.4 for e in doors_.get((i+a, j+b), ())): return False
+                for q in large.get((i+a, j+b), ()):
+                    if (x-q[0])**2 + (z-q[1])**2 < (q[2]+r)**2 and q[3] not in skip: return False
+        i, j = int(x//5), int(z//5)
+        for a in (-1, 0, 1):
+            for b in (-1, 0, 1):
+                for q in small.get((i+a, j+b), ()):
+                    if (x-q[0])**2 + (z-q[1])**2 < (q[2]+r)**2 and q[3] not in skip: return False
+        return free(x, z, r)
+    def facing(x, z, kinds, reach=14):                 # heading from here to the nearest way of these kinds
+        c = min((q for q in around(x, z, reach) if q[3] in kinds and .3 < math.dist(q[:2], (x, z)) < reach), key=lambda q: math.dist(q[:2], (x, z)) - q[2], default=None)
+        return streets.unit((x, z), c[:2]) if c else None
+    turn = lambda u: round(math.atan2(u[0], -u[1]), 3)       # for things whose front is their -z side
+
+    # zebras
+    zebra, seen_z = [], {n: e for n, e in nodes_.items() if e['tags'].get('highway') == 'crossing' and e['tags'].get('crossing') not in ('unmarked', 'no', 'informal') and e['tags'].get('crossing:markings') != 'no'}
+    for r in roads + [b for b in bridges if b['k'] == 'road']:
+        if r['k'] != 'road' or r['bridge'] and r in main_: continue
+        for i, n in enumerate(r['n']):
+            if n not in seen_z or not within(*r['p'][i], 4) or r['bridge']: continue
+            a, b = r['p'][max(0, i-1)], r['p'][min(len(r['p'])-1, i+1)]; d = streets.unit(a, b); t = seen_z.pop(n)['tags']
+            zebra.append(dict(p=r['p'][i], d=d, w=r['w'], lit=t.get('crossing') == 'traffic_signals', one=r['t'].get('oneway') == 'yes', rank=r['rank'] or 0))
+
+    # parked cars: marked car parks, then along quiet streets
+    parked, spots_ = [], {}
+    def park(x, z, a):
+        if not within(x, z, 6) or land.under(x, z) or not free(x, z, 1.2) or any(math.dist((x, z), q) < 2.3 for u in (-1, 0, 1) for v in (-1, 0, 1) for q in spots_.get((int(x//8)+u, int(z//8)+v), ())): return False
+        spots_.setdefault((int(x//8), int(z//8)), []).append((x, z)); parked.append([round(x, 1), round(z, 1), round(a, 3)]); block(x, z, 1.9, 'car'); return True
+    for o in lots:
+        e = max(zip(o, o[1:] + o[:1]), key=lambda s: math.dist(*s)); u = streets.unit(*e); v = (-u[1], u[0])
+        a0, a1 = min(q[0]*u[0]+q[1]*u[1] for q in o), max(q[0]*u[0]+q[1]*u[1] for q in o); b0, b1 = min(q[0]*v[0]+q[1]*v[1] for q in o), max(q[0]*v[0]+q[1]*v[1] for q in o)
+        deep = b1 - b0; along_ = deep < 3.6
+        rows = [deep/2] if deep < 9 else [k for i in range(20) for k in (2.7 + 16*i, 13.7 + 16*i) if k < deep - 2]
+        for k in rows:
+            for s in np.arange(3.1 if along_ else 1.5, a1 - a0 - 1.2, 6.2 if along_ else 2.7):
+                x, z = u[0]*(a0+s) + v[0]*(b0+k), u[1]*(a0+s) + v[1]*(b0+k)
+                if rnd(round(x), round(z), 'lot') < .74 and inside((x, z), [o]) and not any(math.dist((x, z), q[:2]) < q[2] + .4 for q in around(x, z, 6) if q[3] == 'road' and q[2] > 1.9): park(x, z, math.atan2(u[1], u[0]) if along_ else math.atan2(v[1], v[0]) + (math.pi if rnd(x) < .3 else 0))
+    zspots = [z['p'] for z in zebra]
+    for r in roads:
+        if r['k'] != 'road' or r['hw'] not in ('residential', 'living_street', 'tertiary', 'unclassified'): continue
+        for a, b in zip(r['p'], r['p'][1:]):
+            L = math.dist(a, b)
+            if L < 13: continue
+            d = streets.unit(a, b)
+            for s in np.arange(6.5, L - 6, 6.1):
+                for side in (-1, 1):
+                    if rnd(r['id'], round(s), side) > .62: continue
+                    o = side * (r['w']/2 + 1.12); x, z = a[0]+d[0]*s - d[1]*o, a[1]+d[1]*s + d[0]*o
+                    if all(math.dist((x, z), q) > 11 for q in zspots) and all(clear(x+d[0]*k, z+d[1]*k, .75, ('road',) if abs(k) < 1 else ()) for k in (-2, 0, 2)): park(x, z, math.atan2(d[1], d[0]) + (math.pi if side < 0 else 0))
+
+    # lamps, benches, bins, bicycle stands, stops, kiosks
+    lamps, benches, bins, racks, stops, kiosks = [], [], [], [], [], []
+    def apart(q, o, d): return all(abs(q[0]-p[0]) > d or abs(q[1]-p[1]) > d or math.dist(q, p[:2]) > d for p in o)
+    for e in nodes_.values():
+        t = e['tags']; x, z = at_(e)
+        if not within(x, z, 3) or land.under(x, z) or not free(x, z, .4): continue
+        q = [round(x, 1), round(z, 1)]
+        if t.get('highway') == 'street_lamp': lamps.append(q)
+        elif t.get('amenity') == 'waste_basket': bins.append(q)
+        elif t.get('amenity') == 'bench':
+            g = num(t.get('direction')); u = None if g is not None else facing(x, z, ('walk', 'steps', 'cycle'))
+            benches.append(q + [round(math.radians(g), 3) if g is not None else turn(u) if u else round(6.28*rnd(x, z), 3)]); count('benches mapped')
+        elif t.get('amenity') == 'bicycle_parking':
+            u = facing(x, z, ('walk', 'road', 'cycle')) or (1, 0); racks.append(q + [turn(u), max(1, min(4, int((num(t.get('capacity')) or 8) // 5)))]); count('bicycle stands mapped')
+        elif t.get('advertising') == 'column': kiosks.append(q + [0, 2])
+        elif t.get('highway') == 'bus_stop':
+            u = facing(x, z, ('road',), 20)
+            if not u or not apart((x, z), stops, 25): continue
+            for k in (0, .8, 1.6, 2.4, 3.2, 4.4):
+                a, b = x - u[0]*k, z - u[1]*k
+                if clear(a, b, 1.1, ('walk',)) and clear(a - u[1]*1.6, b + u[0]*1.6, .8, ('walk',)) and clear(a + u[1]*1.6, b - u[0]*1.6, .8, ('walk',)):
+                    stops.append([round(a, 1), round(b, 1), turn(u)]); block(a, b, 2.3, 'thing'); break
+    for o in benches: block(o[0], o[1], .9, 'thing')
+    for o in racks: block(o[0], o[1], 1.2, 'thing')
+    for o in lamps + bins: block(o[0], o[1], .3, 'thing')
+    hold = {}
+    def scarce(q, d, what):                            # keeps things of one sort d metres apart
+        c = (what, int(q[0]//d), int(q[1]//d))
+        if any(math.dist(q, p) < d for a in (-1, 0, 1) for b in (-1, 0, 1) for p in hold.get((what, c[1]+a, c[2]+b), ())): return False
+        hold.setdefault(c, []).append(tuple(q)); return True
+    for o in benches: scarce(o[:2], 24, 'bench')
+    for o in lamps: scarce(o, 26, 'lamp')
+    for o in bins: scarce(o, 40, 'bin')
+    for o in racks: scarce(o[:2], 40, 'rack')
+    for r in roads:
+        if r['k'] not in ('walk', 'road'): continue
+        for a, b in zip(r['q'], r['q'][1:]):
+            L = math.dist(a, b)
+            if L < 9: continue
+            d = streets.unit(a, b)
+            for s in np.arange(4 + 4*rnd(r['id'], round(L)), L - 3, 8):
+                for side in ((-1, 1) if rnd(r['id'], s) < .5 else (1, -1)):
+                    n = (-d[1]*side, d[0]*side); c = (a[0]+d[0]*s, a[1]+d[1]*s)
+                    if r['k'] == 'walk' and r['hw'] != 'path':
+                        o = r['w']/2 + .55; x, z = c[0]+n[0]*o, c[1]+n[1]*o
+                        if all(clear(x+d[0]*k, z+d[1]*k, .42) for k in (-.8, 0, .8)) and scarce((x, z), 24, 'bench'):
+                            benches.append([round(x, 1), round(z, 1), turn((-n[0], -n[1]))]); block(x, z, 1, 'thing'); count('benches added along pavements')
+                            x, z = x + d[0]*1.7, z + d[1]*1.7
+                            if clear(x, z, .3) and scarce((x, z), 40, 'bin'): bins.append([round(x, 1), round(z, 1)]); block(x, z, .4, 'thing')
+                        elif r['w'] >= 3 and clear(x+n[0], z+n[1], 1.5) and scarce((x, z), 170, 'kiosk'):
+                            kiosks.append([round(x+n[0], 1), round(z+n[1], 1), turn((-n[0], -n[1])), int(rnd(x) < .55)]); block(x+n[0], z+n[1], 1.7, 'thing')
+                    if r['k'] == 'road' and (r['rank'] or 0) > 1:
+                        o = r['w']/2 + .7; x, z = c[0]+n[0]*o, c[1]+n[1]*o
+                        if clear(x, z, .2) and scarce((x, z), 26, 'lamp'): lamps.append([round(x, 1), round(z, 1)]); block(x, z, .3, 'thing'); count('lamps added')
+    for b in buildings:                                # stands for bicycles beside the way in
+        if not b.get('plan') or b['plan']['use'] == 'flat' and rnd(b['x']) > .35: continue
+        for e in b['plan']['entries'][:1]:
+            for k in (4.6, -4.6, 6.5, -6.5):
+                x, z = e[0] + e[2]*1.5 - e[3]*k, e[1] + e[3]*1.5 + e[2]*k
+                if all(clear(x - e[3]*j, z + e[2]*j, .5) for j in (-1, 0, 1)) and scarce((x, z), 22, 'rack'):
+                    racks.append([round(x, 1), round(z, 1), turn((e[2], e[3])), 1]); block(x, z, 1.3, 'thing'); count('bicycle stands added'); break
+
+    # road signs: 0 pedestrian crossing, 1 give way, 2 stop, 3 priority road, 4 limit 30, 5 limit 50, 6 no parking, 7 one way, 8 cycleway, 9 bus stop, 10 no entry, 11 car park
+    signs = []
+    def sign(kind, c, d, off, gap=2.2):                # beside the road at c, on the right of whoever comes along d
+        for k in (0, .5, 1, 1.6):
+            x, z = c[0] - d[1]*(off+k), c[1] + d[0]*(off+k)
+            if clear(x, z, .12, ('walk', 'cycle')) and scarce((x, z), gap, 'sign'): signs.append([round(x, 2), round(z, 2), round(math.atan2(-d[1], -d[0]), 3), kind]); block(x, z, .2, 'thing'); return
+    for z in zebra:
+        if z['lit']: continue
+        d, c, o = z['d'], z['p'], z['w']/2 + .55
+        sign(0, (c[0]-d[0]*2.9, c[1]-d[1]*2.9), d, o)
+        if not z['one']: sign(0, (c[0]+d[0]*2.9, c[1]+d[1]*2.9), (-d[0], -d[1]), o)
+    legs = {}
+    for e in E:
+        for k in ('a', 'b'): legs.setdefault(e[k], []).append(e)
+    for i, e in enumerate(E):
+        if e['bridge']: continue
+        p = [streets.xz(q) for q in e['p']]; L = sum(math.dist(a, b) for a, b in zip(p, p[1:])); o = e['hw'] + .55
+        one = not e['back']; d0, d1 = streets.unit(p[0], p[1]), streets.unit(p[-2], p[-1]); neg = lambda d: (-d[0], -d[1])
+        for node, c, d, comes in ((e['b'], p[-1], d1, True), (e['a'], p[0], neg(d0), not one)):
+            top = max(x['rank'] for x in legs[node])
+            if not comes or J[node]['lit'] or J[node]['exit'] or len(legs[node]) < 3: continue
+            if e['rank'] < top: sign(2 if rnd(i, node) < .12 else 1, c, d, o)
+            elif e['rank'] > 2: sign(3, (c[0]-d[0]*6, c[1]-d[1]*6), d, o)
+        if one and L > 30 and e['rank'] < 5: sign(7, (p[0][0]+d0[0]*2, p[0][1]+d0[1]*2), d0, o); sign(10, p[-1], neg(d1), o)
+        mid = len(p)//2; dm = streets.unit(p[mid-1], p[mid])
+        if L > 60 and e['rank'] == 2: sign(4 if rnd(i) < .5 else 6, p[mid], dm, o, 40)
+        if L > 110 and e['rank'] > 2: sign(5 if rnd(i) < .6 else 6, p[mid], dm, o, 60)
+    for r in roads:
+        if r['k'] == 'cycle' and math.dist(r['q'][0], r['q'][-1]) > 25 and scarce(r['q'][0], 70, 'cycle'): sign(8, r['q'][0], streets.unit(*r['q'][:2]), r['w']/2 + .4)
+    for s in stops: u = (math.sin(s[2]), -math.cos(s[2])); sign(9, (s[0] - u[1]*3.1 + u[0]*.6, s[1] + u[0]*3.1 + u[1]*.6), (-u[1], u[0]), 0)
+    for o in lots:
+        if abs(area(o)) > 160: c = o[0]; sign(11, c, (1, 0), .4, 30)
+
+    # flower beds with stone rims: x, z, half length, half width, angle, 1 with a small tree in the middle
+    beds, trees, spot = [], [], {}
+    def lonely(x, z, d): return all(math.hypot(x-t[0], z-t[1]) > d for a in (-1, 0, 1) for b in (-1, 0, 1) for t in spot.get((int(x//9)+a, int(z//9)+b), ()))
+    def plant_tree(x, z, h, why, pit=None):            # pit: a bed of its own in the pavement
+        t = [round(x, 1), round(z, 1), round(h, 1), int(not on_green(x, z)) if pit is None else pit]
+        trees.append(t); spot.setdefault((int(x//9), int(z//9)), []).append(t); count(why)
+    def grown(x, z, *k):                               # small, medium or large, as the place allows
+        r, q = rnd(*k), rnd(*k, 1)
+        if r > .68 and free(x, z, 3.6): return 12.5 + 5*q
+        if r > .28 and free(x, z, 2): return 7 + 3.6*q
+        return 3.6 + 2*q
+    for r in roads:
+        if r['k'] != 'walk': continue
+        for a, b in zip(r['q'], r['q'][1:]):
+            L = math.dist(a, b)
+            if L < 6: continue
+            d = streets.unit(a, b)
+            for s in np.arange(3, L - 2, 5):
+                for side in (-1, 1):
+                    R = 1.3 + 1.5*rnd(r['id'], round(s), side, 'bed'); q = .62 + .38*rnd(s, side); o = side * (r['w']/2 + R*q + .7); x, z = a[0]+d[0]*s-d[1]*o, a[1]+d[1]*s+d[0]*o
+                    if rnd(s, r['id'], side) < .5 and on_green(x, z) and all(on_green(x+R*u, z+R*v) for u, v in ((1, 0), (-1, 0), (0, 1), (0, -1))) and clear(x, z, R + .25) and scarce((x, z), 21, 'bed'):
+                        k = int(rnd(x, z) < .6); beds.append([round(x, 1), round(z, 1), round(R, 2), round(R*q, 2), round(math.atan2(d[1], d[0]), 3), k])
+                        if k: plant_tree(x, z, 3.4 + 1.8*rnd(z, x), 'trees in flower beds', 0)
+                        block(x, z, R + .2, 'thing')
+    for e in nodes_.values():
+        t = e['tags']
+        if t.get('natural') != 'tree': continue
+        x, z = at_(e)
+        if not within(x, z, 2) or land.under(x, z) or not free(x, z, .3) or not lonely(x, z, 1.6): continue
+        if any((x-q[0])**2 + (z-q[1])**2 < (q[2]+.1)**2 for q in around(x, z, 5) if q[3] in ('road', 'thing', 'car')): count('mapped trees in the way'); continue
+        h = num(t.get('height')); plant_tree(x, z, min(20, max(3, h)) if h else grown(x, z, e['id']), 'mapped trees')
+    for s in woods:                                    # mapped woodland without single trees
+        o = s[0]
+        for i in range(int(min(v[0] for v in o) // 8), int(max(v[0] for v in o) // 8) + 1):
+            for j in range(int(min(v[1] for v in o) // 8), int(max(v[1] for v in o) // 8) + 1):
+                x, z = i * 8 + 7 * rnd(i, j), j * 8 + 7 * rnd(j, i, 1)
+                if inside((x, z), s) and lonely(x, z, 4.5) and clear(x, z, .8): plant_tree(x, z, grown(x, z, i, j, 2), 'trees filled into woodland', 0)
+    for r in roads:
+        if r['k'] != 'road' or not r['rank']: continue
+        for a, b in zip(r['p'], r['p'][1:]):
+            L = math.dist(a, b)
+            if L < 6: continue
+            d = streets.unit(a, b)
+            for s in np.arange(3, L - 2, 4.0):
+                for side in (-1, 1):
+                    o = side * (r['w']/2 + 1.5); x, z = a[0]+d[0]*s-d[1]*o, a[1]+d[1]*s+d[0]*o
+                    if lonely(x, z, 8.5) and clear(x, z, 1.05): plant_tree(x, z, grown(x, z, r['id'], round(s), side), 'street trees added'); block(x, z, .9, 'thing')
+
+    # lawns in the courtyards, and what grows on them
+    n_, m_ = int((X1-X0)//4), int((Z1-Z0)//4); gx, gz = np.meshgrid(X0 + 2 + 4*np.arange(n_), Z0 + 2 + 4*np.arange(m_), indexing='ij')
+    onlawn, onother = raster(polys(lambda k: k == 'grass'), gx, gz, 4), raster(polys(lambda k: k != 'grass'), gx, gz, 4); green = np.zeros(gx.shape, bool)
     for i, j in np.argwhere(~onlawn & ~onother).tolist():
         x, z = float(gx[i, j]), float(gz[i, j]); g = sum(rnd((i+a)//5, (j+b)//5, 77) for a, b in ((0, 0), (2, 0), (0, 2), (2, 2))) / 4
         if g > .4 and clear(x, z, 2.2): green[i, j] = True
-    for i0, j0, i1, j1 in interiors.tiles(green):
+    k = np.pad(green, 1); full = k[:-1, :-1] & k[1:, :-1] & k[:-1, 1:] & k[1:, 1:]        # only lawns at least two cells wide
+    green = full[:-1, :-1] | full[1:, :-1] | full[:-1, 1:] | full[1:, 1:]
+    rims = [flat(q + [q[0]]) for s in lawns for q in s]
+    bits = [(i+a, j+b, i+c, j+d) for i in range(0, n_, 32) for j in range(0, m_, 32) for a, b, c, d in interiors.tiles(green[i:i+32, j:j+32])]
+    for i0, j0, i1, j1 in bits:
         a, b, c, d = X0+4*i0, Z0+4*j0, X0+4*i1, Z0+4*j1; areas.append(dict(k='grass', p=[[a, b, c, b, c, d, a, d]])); count('courtyard lawns added')
-    bushes = []                                        # x, z, length, angle, kind: 0 shrub, 1 hedge, 2 flower bed
+    k = np.pad(green, 1)
+    for axis in (0, 1):                                # straight stretches of their outline
+        edge = k[1:, 1:-1] != k[:-1, 1:-1] if axis == 0 else (k[1:-1, 1:] != k[1:-1, :-1]).T
+        for i in range(edge.shape[0]):
+            for s, e, on in interiors.runs([True if v else None for v in edge[i].tolist()]):
+                rims.append([X0+4*i, Z0+4*s, X0+4*i, Z0+4*e] if axis == 0 else [X0+4*s, Z0+4*i, X0+4*e, Z0+4*i])
+    bushes = []                                        # x, z, length, angle, kind: 0 shrub, 1 hedge, 2 flower strip, 3 flowers
     for i, j in np.argwhere(green | onlawn).tolist():
         x, z = float(gx[i, j]) + 3*rnd(i, j, 5) - 1.5, float(gz[i, j]) + 3*rnd(j, i, 6) - 1.5
-        if rnd(i, j, 7) < .3 and lonely(x, z, 5.5) and clear(x, z, 1.2): plant_tree(x, z, 6 + 7*rnd(i, j, 8), 'lawn trees added')
+        if rnd(i, j, 7) < .34 and lonely(x, z, 6) and clear(x, z, 1.1): plant_tree(x, z, grown(x, z, i, j, 8), 'lawn trees added', 0)
         x, z = float(gx[i, j]) + 3*rnd(i, j, 9) - 1.5, float(gz[i, j]) + 3*rnd(j, i, 10) - 1.5
-        if rnd(i, j, 11) < .3 and clear(x, z, .8): bushes.append([round(x, 1), round(z, 1), round(.7 + .9*rnd(i, j, 12), 2), 0, 0])
+        if rnd(i, j, 11) < .1 and clear(x, z, .8): bushes.append([round(x, 1), round(z, 1), round(.7 + .9*rnd(i, j, 12), 2), 0, 0])
+    for s in plots:
+        o = s[0]
+        for x in np.arange(min(v[0] for v in o) + .5, max(v[0] for v in o), 1.3):
+            for z in np.arange(min(v[1] for v in o) + .5, max(v[1] for v in o), 1.3):
+                x_, z_ = float(x) + .6*rnd(x, z), float(z) + .6*rnd(z, x)
+                if inside((x_, z_), s) and within(x_, z_, 3): bushes.append([round(x_, 1), round(z_, 1), .8, 0, 3])
+    for e in osm:
+        if e['type'] == 'way' and e.get('tags', {}).get('barrier') == 'hedge' and all(e.get('geometry') or [None]):
+            p = streets.resample([(q[0], 0, q[1]) for q in line(e['geometry'])], 2.7)
+            for a, b in zip(p, p[1:]):
+                L = math.dist(a, b); x, z = (a[0]+b[0])/2, (a[2]+b[2])/2
+                if L > .6 and within(x, z, 3) and clear(x, z, .1): bushes.append([round(x, 2), round(z, 2), round(L, 2), round(math.atan2(b[2]-a[2], b[0]-a[0]), 3), 1]); count('mapped hedges')
     for b in buildings:
         if b['low'] > .5 or 'Planetarium' in b['name'] or b['name'] == 'Elektrownia Powi\u015ble': continue
         o = b['_s'][0]; sg = 1 if area(o) > 0 else -1
@@ -486,23 +789,18 @@ def main():
             d = ((c[0]-a[0])/L, (c[1]-a[1])/L); n = (sg*d[1], -sg*d[0])
             for s in np.arange(2, L - 1.5, 3.1):
                 x, z = a[0]+d[0]*s+n[0]*.75, a[1]+d[1]*s+n[1]*.75
-                if rnd(b['x'], s, 3) < .45 and all(clear(x+d[0]*q+n[0]*.35, z+d[1]*q+n[1]*.35, .15) for q in (-1.4, 0, 1.4)):
+                if rnd(b['x'], s, 3) < .36 and all(clear(x+d[0]*q+n[0]*.35, z+d[1]*q+n[1]*.35, .15) for q in (-1.4, 0, 1.4)):
                     bushes.append([round(x, 2), round(z, 2), 2.9, round(math.atan2(d[1], d[0]), 3), 1 if rnd(b['x'], 4) < .6 else 2])
-
-    # parked cars and strolls
-    drive = [r for r in roads if r['k'] == 'road']; strolls, parked = [], []
-    for r in roads:
-        for a, b in zip(r['p'], r['p'][1:]):
-            L = math.dist(a, b)
-            if not (within(*a, 4) and within(*b, 4)): continue
-            d = ((b[0]-a[0]) / max(L, .1), (b[1]-a[1]) / max(L, .1))
-            if r['k'] == 'walk' and L > 28 and all(free(a[0]+d[0]*s, a[1]+d[1]*s, .5) for s in range(0, int(L), 3)): strolls.append([round(v, 1) for v in (*a, *b)])
-            if r['hw'] in ('residential', 'living_street', 'tertiary') and L > 14:
-                for s in range(7, int(L) - 6, 7):
-                    if rnd(r['id'], s) > .45: continue
-                    o = r['w'] / 2 - 1.05; x, z = a[0]+d[0]*s - d[1]*o, a[1]+d[1]*s + d[0]*o
-                    if free(x, z, 2.6): parked.append([round(x, 1), round(z, 1), round(math.atan2(d[1], d[0]), 3)])
-    base = (0, 40); strolls.sort(key=lambda s: math.dist(s[:2], base)); parked.sort(key=lambda s: math.dist(s[:2], base))
+    for d in decks:                                    # piers, clear of what runs underneath
+        d['piers'] = []
+        if d['k'] not in ('road', 'rail') or d['name'].startswith('Most \u015awi'): continue
+        for a, b in zip(d['p'], d['p'][1:]):
+            L = math.dist((a[0], a[2]), (b[0], b[2]))
+            for s in np.arange(9, L - 4, 26):
+                x, y, z = (u + (v-u)*s/L for u, v in zip(a, b))
+                if y - land.at(x, z) > 3 and within(x, z, 2) and not any(math.dist((x, z), q[:2]) < q[2] + 1.5 for q in around(x, z, 14) if q[3] in ('road', 'rail', 'walk', 'cycle', 'car')) and scarce((x, z), 6, 'pier'): d['piers'].append([round(x, 1), round(z, 1), round(y, 2)])
+    for r in roads: r['p'] = r['q']
+    print(f'streets furnished {time.time()-began:.0f} s', flush=True)
 
     # the stakeout: an outside ladder on the power station and a lookout visible from its roof
     plant = max((b for b in buildings if b['name'] == 'Elektrownia Powi\u015ble'), key=lambda b: abs(area(b['_s'][0])))
@@ -551,11 +849,16 @@ def main():
     geo = dict(attribution='Streets, buildings and trees: (c) OpenStreetMap contributors, ODbL 1.0. Terrain: GUGiK (NMT).', origin=[LAT0, LON0], datum=DATUM,
                bounds=[X0, Z0, X1, Z1], terrain=dict(x=GX, z=GZ, step=STEP, nx=land.nx, nz=land.nz, h=[int(round(v * 100)) for v in land.h.ravel()]),
                buildings=buildings, areas=areas, roads=[dict(name=plain(r['name']), k=r['k'], w=r['w'], p=flat(r['p'])) for r in roads], decks=decks,
-               trees=trees, bushes=bushes, lamps=lamps, benches=benches, strolls=strolls[:64], parked=parked[:60], names=names, ladder=ladder, spots=spots,
+               trees=trees, bushes=bushes, lamps=lamps, benches=benches, bins=bins, racks=racks, stops=stops, kiosks=kiosks, signs=signs, beds=beds, rims=rims, parked=parked,
+               zebra=[[round(z['p'][0], 2), round(z['p'][1], 2), round(math.atan2(z['d'][1], z['d'][0]), 3), z['w']] for z in zebra],
+               junctions=[[round(j['c'][0], 1), round(j['c'][1], 1), round(j['r'], 1), int(j['lit']), int(j['exit'])] for j in J],
+               streets=[dict(name=plain(e['name']), a=e['a'], b=e['b'], hw=round(e['hw'], 2), fwd=[round(o, 2) for o in e['fwd']], back=[round(o, 2) for o in e['back']], v=e['v'], rank=e['rank'],
+                             bridge=int(e['bridge']), pa=e['pa'], pb=e['pb'], p=[round(c, 2) for q in e['p'] for c in q]) for e in E],
+               walkers=dict(p=[c for q in wn for c in q], l=[[l[0], l[1], l[2], round(l[3], 2), round(l[4], 2), l[5], l[6]] for l in wl]), names=names, ladder=ladder, spots=spots,
                spawn=[round(v, 1) for v in spawn], roof=[round(v, 2) for v in roof])
     json.dump(geo, open(os.path.join(OUT, 'geo.json'), 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
     dry = float((~land.wet[(Z0-GZ)//STEP:(Z1-GZ)//STEP, (X0-GX)//STEP:(X1-GX)//STEP]).sum()) * STEP * STEP / 1e6
     print(f'land {dry:.2f} km2 of {(X1-X0)*(Z1-Z0)/1e6:.2f} km2; land heights {land.h[~land.wet].min():.1f}..{land.h.max():.1f}')
-    for k in ('buildings', 'areas', 'roads', 'decks', 'trees', 'bushes', 'lamps', 'benches', 'strolls', 'parked', 'names'): print(k, len(geo[k]))
+    for k in ('buildings', 'areas', 'roads', 'decks', 'trees', 'bushes', 'lamps', 'benches', 'bins', 'racks', 'stops', 'kiosks', 'signs', 'beds', 'rims', 'parked', 'zebra', 'names'): print(k, len(geo[k]))
     print(stats); print('ladder', ladder); print('spots', spots); print('spawn', geo['spawn'], 'plant', plant['h'], 'decks', [(d['name'], d['k'], d['p'][0], d['p'][-1]) for d in decks if len(d['name'])])
 if __name__ == '__main__': main()
