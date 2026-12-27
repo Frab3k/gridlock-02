@@ -13,7 +13,7 @@ Usage: py tools/import_osm.py [--refresh]     (needs numpy; downloads are cached
 import json, math, os, subprocess, sys, time, zlib
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 import numpy as np
-import interiors, streets
+import interiors, streets, grade
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(ROOT, 'build', 'osm-cache')
@@ -295,6 +295,8 @@ def main():
     land = Land(raw, [[line(m['geometry']) for m in e['members'] if m.get('geometry')] for e in rivers])
     def touches(p, pad=0): return max(v[0] for v in p) > X0-pad and min(v[0] for v in p) < X1+pad and max(v[1] for v in p) > Z0-pad and min(v[1] for v in p) < Z1+pad
     def within(x, z, pad=0): return X0+pad < x < X1-pad and Z0+pad < z < Z1-pad
+    began = time.time(); sunk, rail, tubes = grade.shape(land, osm, line, width, CARS, num, (X0, Z0, X1, Z1)); stands = grade.platforms(rail, osm, line); flights = grade.access(rail, land, stands)
+    print(f'land graded {time.time()-began:.0f} s', flush=True)
     stats = {}
     def count(k, n=1): stats[k] = stats.get(k, 0) + n
 
@@ -396,7 +398,7 @@ def main():
              ('natural', 'wood'): 'wood', ('landuse', 'forest'): 'wood', ('landuse', 'meadow'): 'grass', ('natural', 'grassland'): 'grass', ('leisure', 'pitch'): 'pitch',
              ('landuse', 'flowerbed'): 'bed', ('natural', 'water'): 'water', ('natural', 'shoal'): 'sand', ('leisure', 'playground'): 'sand', ('amenity', 'parking'): 'parking'}
     areas, roads, bridges, woods, lots, plots, lawns = [], [], [], [], [], [], []
-    tunnels, nodes_ = set(), {}
+    tunnels, nodes_, tubes_, rail_ = set(), {}, [], rail['tracks']
     for e in osm:
         if e['type'] == 'node': nodes_[e['id']] = e
         t = e.get('tags', {}); layer = num(t.get('layer')) or 0
@@ -418,15 +420,18 @@ def main():
         if not all(e['geometry']) or len(e['geometry']) < 2: continue
         full = line(e['geometry'])
         if not touches(full, 60): continue
-        rail = t.get('railway') in ('rail', 'tram', 'light_rail'); hw = t.get('highway')
+        rail_way = t.get('railway') in ('rail', 'tram', 'light_rail'); hw = t.get('highway')
         bridge = t.get('bridge', 'no') != 'no'
-        if not (rail or hw) or hw in ('proposed', 'construction', 'corridor', 'elevator', 'platform', 'raceway') or t.get('indoor') == 'yes': continue
+        if not (rail_way or hw) or hw in ('proposed', 'construction', 'corridor', 'elevator', 'platform', 'raceway') or t.get('indoor') == 'yes': continue
+        if rail_way and t['railway'] == 'rail' and min(abs(u.of(full[len(full)//2])[1]) for u in rail_.values()) < 2.5: continue      # part of the railway, built as a whole
+        if e['id'] in grade.ROAD_TUNNEL:
+            tubes_.append(dict(id=e['id'], name='Tunel Wis\u0142ostrady', k='road', w=round(width(t), 2), p=full, n=e['nodes'], hw=hw, t=t, rank=streets.RANK[hw.replace('_link', '')], bridge=True)); continue
         if t.get('tunnel', 'no') not in ('no', 'building_passage') or layer < 0:
             count('tunnel ways left out')
             if hw and hw.replace('_link', '') in CARS: tunnels.update((e['nodes'][0], e['nodes'][-1]))
             continue
-        w = 3.2 if rail else width(t)
-        kind = 'rail' if rail else 'steps' if hw == 'steps' else 'road' if hw.replace('_link', '') in CARS else 'cycle' if hw == 'cycleway' else 'walk'
+        w = 3.2 if rail_way else width(t)
+        kind = 'rail' if rail_way else 'steps' if hw == 'steps' else 'road' if hw.replace('_link', '') in CARS else 'cycle' if hw == 'cycleway' else 'walk'
         rank = streets.RANK.get((hw or '').replace('_link', ''))
         (bridges if bridge else roads).append(dict(id=e['id'], name=t.get('name', ''), k=kind, w=round(w, 2), p=full, n=e['nodes'], hw=hw or 'rail', t=t, rank=rank, bridge=bridge))
     # heights of the bridges, with the stairs that lead up to them
@@ -464,7 +469,10 @@ def main():
         for n, l in zip(r['n'], L):
             if n != top: heights[n] = yt + (yl - yt) * (l if top == a else L[-1] - l) / L[-1]
         roads.remove(r); r['bridge'] = True; bridges.append(r); count('stairs up to bridges')
-    def height_at(n, q, bridge): return heights[n] if bridge and n in heights else land.at(*q) + .05
+    for w in tubes_:                                   # both tubes of the tunnel, and where the streets run into them
+        for n in w['n']: heights[n] = sunk[n] + .05
+    mouths = {w['n'][i] for w in tubes_ for i in (0, -1)}
+    def height_at(n, q, bridge): return heights[n] if n in heights and (bridge or n in mouths) else land.at(*q) + .05
 
     # traffic and pavements
     cross_ = [e for e in nodes_.values() if e['tags'].get('highway') == 'crossing']
@@ -472,7 +480,7 @@ def main():
     lights = [at_(e) for e in nodes_.values() if e['tags'].get('highway') == 'traffic_signals' or e['tags'].get('highway') == 'crossing' and e['tags'].get('crossing') == 'traffic_signals']
     cgrid = {}
     for e in cross_: q = at_(e); cgrid.setdefault((int(q[0]//40), int(q[1]//40)), []).append(q)
-    drive = [r for r in roads + bridges if r['k'] == 'road' and r['rank'] and r['t'].get('access') not in ('no', 'private') and r['t'].get('motor_vehicle') not in ('no', 'private') and r['t'].get('area') != 'yes']
+    drive = tubes_ + [r for r in roads + bridges if r['k'] == 'road' and r['rank'] and r['t'].get('access') not in ('no', 'private') and r['t'].get('motor_vehicle') not in ('no', 'private') and r['t'].get('area') != 'yes']
     J, E = streets.traffic(drive, tunnels, lights, cgrid, (X0, Z0, X1, Z1), height_at)
     span = 2; gw, gd = int((X1-X0)//span), int((Z1-Z0)//span); rx, rz = np.meshgrid(X0 + span*(np.arange(gw)+.5), Z0 + span*(np.arange(gd)+.5), indexing='ij')
     def raster(ps, x_=rx, z_=rz, s_=span):
@@ -489,7 +497,37 @@ def main():
     def on_green(x, z):
         i, j = int((x-X0)//span), int((z-Z0)//span); return 0 <= i < gw and 0 <= j < gd and bool(soft[i, j])
     feet = [r for r in roads + bridges if r['k'] in ('walk', 'steps') and r['t'].get('area') != 'yes']
-    wn, wl, made = streets.pavements(feet, on_green, height_at, lambda x, z: land.at(x, z) + .04, free, lambda x, z, pad: within(x, z, pad) and not (land.under(x, z) and False), (J, E), drive)
+    def path(name, pts, w=2.4):                        # people also walk where the map has no ordinary pavement: under ground and on the platforms
+        n = []
+        for i, q in enumerate(pts):
+            k = q[3] if len(q) > 3 and q[3] else (name, i); n.append(k); heights[k] = q[1]
+        feet.append(dict(k='walk', t={}, bridge=True, w=w, n=n, p=[(q[0], q[2]) for q in pts]))
+    ends_ = [(n, q) for r in roads if r['k'] in ('walk', 'steps') for n, q in zip(r['n'], r['p'])]
+    def shift(a, b, o): d = streets.unit((a[0], a[2]), (b[0], b[2])); return a[0] - d[1]*o, a[2] + d[0]*o
+    for u in tubes:
+        if u['k'] != 'stop': continue
+        q = u['p']; pts = []
+        for i, v in enumerate(q): a, b = (v, q[i+1]) if i + 1 < len(q) else (q[i-1], v); d = streets.unit((a[0], a[2]), (b[0], b[2])); pts.append((v[0] - d[1]*u['mid'], v[1], v[2] + d[0]*u['mid']))
+        for v in tubes:
+            if v['k'] != 'stairs' or v['id'] != u['id']: continue
+            t = v['p'][1]; n, c = min(ends_, key=lambda e: math.dist(e[1], (t[0], t[2]))); top = [(t[0], t[1], t[2])]
+            if math.dist(c, (t[0], t[2])) < 25: top.append((c[0], land.at(*c) + .05, c[1], n))
+            pts = pts + top if math.dist((t[0], t[2]), (pts[-1][0], pts[-1][2])) < math.dist((t[0], t[2]), (pts[0][0], pts[0][2])) else top[::-1] + pts
+        path(f"stop{u['id']}", pts)
+    for i, st in enumerate(stands):
+        pts = []; q = st['p']
+        for j, v in enumerate(q): a, b = (v, q[j+1]) if j + 1 < len(q) else (q[j-1], v); pts.append((*shift(a, b, 0), 0) if False else None); d = streets.unit((a[0], a[2]), (b[0], b[2])); o = (v[3] + v[4])/2; pts[-1] = (v[0] - d[1]*o, v[1], v[2] + d[0]*o)
+        path(f'platform{i}', pts, max(1.6, q[0][4] - q[0][3] - 2.2))
+    for i, (a, b, w) in enumerate(flights):
+        n, c = min(ends_, key=lambda e: math.dist(e[1], (b[0], b[2])) + (99 if abs(land.at(*e[1]) - b[1]) > 3 else 0)); low = [tuple(b)]
+        k, m = min(((k, m) for f in feet if str(f['n'][0]).startswith("('platform") for k, m in zip(f['n'], f['p'])), key=lambda e: math.dist(e[1], (a[0], a[2])) if abs(heights[e[0]] - a[1]) < 1 else math.dist(e[1], (b[0], b[2])))
+        if abs(heights[k] - a[1]) < 1:                 # from the platform down to the land
+            if math.dist(c, (b[0], b[2])) < 45: low.append((c[0], land.at(*c) + .05, c[1], n))
+            path(f'flight{i}', [(m[0], heights[k], m[1], k), tuple(a)] + low, w - .6)
+        else:
+            n, c = min(ends_, key=lambda e: math.dist(e[1], (a[0], a[2]))); high = [(c[0], land.at(*c) + .05, c[1], n)] if math.dist(c, (a[0], a[2])) < 45 else []
+            path(f'flight{i}', high + [tuple(a), tuple(b), (m[0], heights[k], m[1], k)], w - .6)
+    wn, wl, made = streets.pavements(feet, on_green, height_at, lambda x, z: land.at(x, z) + .04, free, lambda x, z, pad: (within(x, z, pad) or 1066 < x < 1146 and -590 < z < 0) and not (land.under(x, z) and False), (J, E), drive)
     for p in made: roads.append(dict(id=0, name='', k='walk', w=2.2, p=p, n=[], hw='footway', t={}, rank=None, bridge=False))
     print(f'traffic: {len(J)} junctions, {sum(j["lit"] for j in J)} lit, {len(E)} stretches; people: {len(wn)} nodes, {len(wl)} links, {len(made)} pavements added; {time.time()-began:.0f} s', flush=True)
     for r in roads + bridges: r['q'] = simplify(r['p'], .08)
@@ -537,6 +575,20 @@ def main():
         for a, b in zip(r['q'], r['q'][1:]):
             L = math.dist(a, b)
             for s in np.arange(0, L + .01, max(.7, r['w']/4)): block(a[0]+(b[0]-a[0])*s/max(L, .1), a[1]+(b[1]-a[1])*s/max(L, .1), r['w']/2, r['k'])
+    def along(p, every=1.5):                           # points with height and sides along a strip
+        for a, b in zip(p, p[1:]):
+            L = math.dist((a[0], a[2]), (b[0], b[2])); d = streets.unit((a[0], a[2]), (b[0], b[2]))
+            for s in np.arange(0, L + .01, every): yield [u + (v-u)*s/max(L, .01) for u, v in zip(a, b)], d
+    for u in tubes:
+        if u['open']:
+            for v, d in along(u['p']):
+                for o in np.arange(v[3] - .5, v[4] + 1.6, 2): block(v[0] - d[1]*o, v[2] + d[0]*o, 1.5, 'pit')
+    for u in list(rail['beds'].values()):
+        for v, d in along(u[30:], 2): block(v[0], v[2], 3.1, 'track' if not v[5] else 'high')
+    for st in stands:
+        for v, d in along(st['p'], 2): block(v[0] - d[1]*(v[3]+v[4])/2, v[2] + d[0]*(v[3]+v[4])/2, (v[4]-v[3])/2 + .6, 'platform')
+    for a, b, w in flights:
+        for v, d in along([a, b], 1): block(v[0], v[2], w/2 + .5, 'platform')
     for d in decks:
         for a, b in zip(d['p'], d['p'][1:]):
             L = math.dist((a[0], a[2]), (b[0], b[2]))
@@ -616,6 +668,7 @@ def main():
         elif t.get('amenity') == 'bicycle_parking':
             u = facing(x, z, ('walk', 'road', 'cycle')) or (1, 0); racks.append(q + [turn(u), max(1, min(4, int((num(t.get('capacity')) or 8) // 5)))]); count('bicycle stands mapped')
         elif t.get('advertising') == 'column': kiosks.append(q + [0, 2])
+        elif t.get('highway') == 'bus_stop' and any(math.dist((x, z), c) < 14 for q in grade.STOPS.values() for a, b in [q] for c in (a, b, ((a[0]+b[0])/2, (a[1]+b[1])/2))): continue
         elif t.get('highway') == 'bus_stop':
             u = facing(x, z, ('road',), 20)
             if not u or not apart((x, z), stops, 25): continue
@@ -799,6 +852,17 @@ def main():
             for s in np.arange(9, L - 4, 26):
                 x, y, z = (u + (v-u)*s/L for u, v in zip(a, b))
                 if y - land.at(x, z) > 3 and within(x, z, 2) and not any(math.dist((x, z), q[:2]) < q[2] + 1.5 for q in around(x, z, 14) if q[3] in ('road', 'rail', 'walk', 'cycle', 'car')) and scarce((x, z), 6, 'pier'): d['piers'].append([round(x, 1), round(z, 1), round(y, 2)])
+    pillars = []; last = {}
+    for k, u in rail['beds'].items():                  # pillars of the railway bridges stand clear of the streets below
+        run = 0
+        for v, d in along(u[30:], 1):
+            run = run + 1 if v[5] > .99 else 0; g = land.at(v[0], v[2])
+            if run < 6 or v[1] - g < 3 or math.dist(last.get(k, (0, 0)), (v[0], v[2])) < 15: continue
+            if any(math.dist((v[0], v[2]), q[:2]) < q[2] + 1.6 for q in around(v[0], v[2], 14) if q[3] in ('road', 'walk', 'cycle', 'steps', 'car')): continue
+            last[k] = (v[0], v[2]); pillars.append([round(v[0], 1), round(v[1], 2), round(v[2], 1)])
+    tight = [(round(d['p'][0][0]), round(d['p'][0][2]), d['name'], round(c, 1)) for d in decks for c in [min((v[1] - 1.1 - land.at(v[0], v[2]) for v, _ in along([[*q] for q in d['p']], 1) if any(math.dist((v[0], v[2]), q[:2]) < 1.5 for q in around(v[0], v[2], 6) if q[3] == 'road')), default=9)] if d['k'] != 'steps' and 1 < c < 4]
+    low = min((v[1] - 1.1 - land.at(v[0], v[2]), round(v[0]), round(v[2])) for u in rail['beds'].values() for v, _ in along(u[30:], 1) if any(math.dist((v[0], v[2]), q[:2]) < q[2] for q in around(v[0], v[2], 14) if q[3] == 'road'))
+    print(f'{len(pillars)} railway pillars; least room for a street under the railway {low}; low decks {tight}')
     for r in roads: r['p'] = r['q']
     print(f'streets furnished {time.time()-began:.0f} s', flush=True)
 
@@ -854,7 +918,11 @@ def main():
                junctions=[[round(j['c'][0], 1), round(j['c'][1], 1), round(j['r'], 1), int(j['lit']), int(j['exit'])] for j in J],
                streets=[dict(name=plain(e['name']), a=e['a'], b=e['b'], hw=round(e['hw'], 2), fwd=[round(o, 2) for o in e['fwd']], back=[round(o, 2) for o in e['back']], v=e['v'], rank=e['rank'],
                              bridge=int(e['bridge']), pa=e['pa'], pb=e['pb'], p=[round(c, 2) for q in e['p'] for c in q]) for e in E],
-               walkers=dict(p=[c for q in wn for c in q], l=[[l[0], l[1], l[2], round(l[3], 2), round(l[4], 2), l[5], l[6]] for l in wl]), names=names, ladder=ladder, spots=spots,
+               walkers=dict(p=[c for q in wn for c in q], l=[[l[0], l[1], l[2], round(l[3], 2), round(l[4], 2), l[5], l[6]] for l in wl]), names=names, ladder=ladder,
+               strips=[dict(k=u['k'], clear=u['clear'], open=u['open'], cap=u['cap'], p=[round(float(c), 2) for v in u['p'] for c in v]) for u in tubes],
+               railway=dict(tracks=[dict(k=int(k), p=[round(float(c), 2) for v in u for c in v]) for k, u in sorted(rail['beds'].items())], pillars=pillars, gantries=[[round(v, 2) for v in q] for q in grade.gantries(rail)],
+                            platforms=[dict(name=st['name'], track=st['track'], side=st['side'], s=[round(float(v), 1) for v in st['s']], p=[round(float(c), 2) for v in st['p'] for c in [*v, 0]]) for st in stands],
+                            stairs=[[round(v, 2) for v in [*a, *b, w]] for a, b, w in flights], notch=[1062, -596, 1150, Z0]), spots=spots,
                spawn=[round(v, 1) for v in spawn], roof=[round(v, 2) for v in roof])
     json.dump(geo, open(os.path.join(OUT, 'geo.json'), 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
     dry = float((~land.wet[(Z0-GZ)//STEP:(Z1-GZ)//STEP, (X0-GX)//STEP:(X1-GX)//STEP]).sum()) * STEP * STEP / 1e6
