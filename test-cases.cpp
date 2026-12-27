@@ -3,7 +3,6 @@
 #define SDL_MAIN_HANDLED
 #include "Urban_Explorer.cpp"
 #include <cassert>
-#include "city_editor.hpp"
 
 static LONG WINAPI crashed(EXCEPTION_POINTERS *e) {     // where it went wrong, for addr2line or nm
   void *at[14];
@@ -26,84 +25,9 @@ int main() {
   glewExperimental = GL_TRUE;
   if (!ctx || glewInit()!=GLEW_OK) return 2;
   glGetError();
-  if (auto name=std::getenv("URBAN_TEST_CITY")) {
-    city.load("worlds",name);
-    applyCityCases();
-  }
+  city.load("worlds");
+  applyCityCases();
   game.init();
-  if(city.custom && !city.osm) {
-    front.t=2;
-    game.frame(.016f,0,640,360,1);
-    assert(glGetError()==GL_NO_ERROR);
-    if(auto preview=std::getenv("URBAN_PREVIEW")) {
-      auto photograph=[&](const std::string &name) {
-      std::vector<unsigned char> shot(640*360*4),flipped(shot.size());
-      glReadPixels(0,0,640,360,GL_RGBA,GL_UNSIGNED_BYTE,shot.data());
-      for(int y=0;y<360;y++) memcpy(&flipped[640*4*y],&shot[640*4*(359-y)],640*4);
-      auto surface=SDL_CreateSurfaceFrom(640,360,SDL_PIXELFORMAT_RGBA32,flipped.data(),640*4);
-      assert(surface && SDL_SaveBMP(surface,name.c_str()));
-      SDL_DestroySurface(surface);
-      };
-      photograph(preview);
-      auto view=[&](const char *name,vec3 eye,vec3 at) {
-        View v;v.eye=eye;v.at=at;v.keep=at;
-        editingCity=true;game.draw(v,DT,0,640,360,1);editingCity=false;
-        photograph(std::string(preview)+name+".bmp");
-      };
-      view("plant",{-20,4,8},{-33,11,-26});
-      view("river",{-55,79,-78},{177,0,32});
-      view("stairs",{-33.42f,1.63f,-18.95f},{-34,2.25f,-23});
-      view("hill",{-91,4,0},{-180,20,0});
-    }
-    for(int dir:{1,-1}) {
-      player.toFoot({dir>0 ? city.west-5 : city.east+5,0,city.bridge},0);
-      hero.look={float(dir),0,0};
-      Input walk{};
-      walk.down[K_UP]=true;
-      for(int i=0;i<8000 && (dir>0?hero.p.x<city.east+4:hero.p.x>city.west-4);i++) {
-        player.step(walk,DT);
-        assert(hero.p.y>-.2f && hero.mode==PM_FOOT);
-      }
-      fprintf(stderr,"Bridge crossing ends at %.1f, %.1f\n",hero.p.x,hero.p.z);
-      assert(dir>0?hero.p.x>=city.east+4:hero.p.x<=city.west-4);
-    }
-    player.toFoot(city.start,0);
-    auto base=std::filesystem::temp_directory_path()/("urban-edit-"+std::to_string(GetCurrentProcessId()));
-    assert(std::filesystem::create_directory(base));
-    auto temp=base/"powisle";
-    std::filesystem::copy(city.dir,temp);
-    city.dir=temp;
-    editor.key(SDL_SCANCODE_F2);
-    editor.frame(640,360,1,DT);
-    auto n=rows(city.objects).size();
-    editor.focus={-35,0,110};
-    editor.key(SDL_SCANCODE_1);editor.key(SDL_SCANCODE_RETURN);
-    assert(rows(city.objects).size()==n+1);
-    editor.select();assert(editor.object);
-    editor.key(SDL_SCANCODE_DELETE);
-    assert(rows(city.objects).size()==n);
-    editor.focus={-33,0,-26};editor.select();
-    assert(editor.selection=="elektrownia");
-    editor.focus.x+=1;
-    editor.key(SDL_SCANCODE_RETURN);
-    assert(fabsf(city.roof.x+32.42f)<.01f);
-    editor.select();editor.focus.x-=1;
-    editor.key(SDL_SCANCODE_RETURN);
-    assert(fabsf(city.roof.x+33.42f)<.01f);
-    editor.key(SDL_SCANCODE_F5);editor.key(SDL_SCANCODE_F2);
-    assert(!editingCity && glGetError()==GL_NO_ERROR);
-    for(auto &file:std::filesystem::directory_iterator(temp)) std::filesystem::remove(file.path());
-    std::filesystem::remove(temp);std::filesystem::remove(base);
-    fprintf(stderr,"PASS editor save, remove and reload\n");
-  }
-  if(city.custom && !city.osm) {
-    player.toFoot({-100,0,0},0);
-    hero.look={-1,0,0};
-    Input walk{}; walk.down[K_UP]=true;
-    for(int i=0;i<5000 && hero.p.x>-192;i++) player.step(walk,DT);
-    fprintf(stderr,"Escarpment: %.1f at %.2f\n",hero.p.y,hero.p.x);
-    assert(hero.p.x<=-192 && fabsf(hero.p.y-20)<.2f);
-  }
   if(city.osm) {
     const OsmWorld &g=*city.osm;
     front.t=2;
@@ -112,7 +36,7 @@ int main() {
         if(above) {eye.y+=g.at(eye.x,eye.z);at.y+=g.at(at.x,at.z);}
         W.stream(eye,{},true);
         View v;v.eye=eye;v.at=at;v.keep=at;
-        editingCity=true;for(int i=0;i<3;i++) game.draw(v,DT,0,640,360,1);editingCity=false;
+        bareView=true;for(int i=0;i<3;i++) game.draw(v,DT,0,640,360,1);bareView=false;
         std::vector<unsigned char> shot(640*360*4),flipped(shot.size());
         glReadPixels(0,0,640,360,GL_RGBA,GL_UNSIGNED_BYTE,shot.data());
         for(int y=0;y<360;y++) memcpy(&flipped[640*4*y],&shot[640*4*(359-y)],640*4);
@@ -181,7 +105,7 @@ int main() {
         for(int i=0;i<44;i++) {
           float t=i*TAU/40;View v;v.eye=a;v.at=v.keep=a+vec3{cosf(t),0,sinf(t)}*20.f;
           auto t0=SDL_GetPerformanceCounter();
-          editingCity=true;game.draw(v,DT,0,1280,720,1);editingCity=false;glFinish();
+          bareView=true;game.draw(v,DT,0,1280,720,1);bareView=false;glFinish();
           double ms=1000.*(SDL_GetPerformanceCounter()-t0)/SDL_GetPerformanceFrequency();
           if(i>3) {sum+=ms;worst=std::max(worst,ms);}
         }
@@ -266,9 +190,13 @@ int main() {
       for(auto &l:gMap.lane) {
         if(l.link) {links++;continue;}
         if(l.next.empty() && !gMap.node[l.n1].exit) stuck++;
-        if(gMap.road[l.road].kind!=RK_BRIDGE) for(vec3 q:l.p) if(fabsf(q.y-g.at(q.x,q.z))>.3f) {floating++;break;}
+        if(gMap.road[l.road].kind!=RK_BRIDGE) for(vec3 q:l.p) if(fabsf(q.y-g.land(q.x,q.z,q.y))>.3f) {floating++;break;}
       }
       for(auto &l:life.net.link) if(l.rev<0) lost++;
+        for(size_t k=0;k<gMap.lane.size();k++) for(size_t m=0;m+1<gMap.lane[k].p.size();m++) {
+          const vec3 u=gMap.lane[k].p[m],w=gMap.lane[k].p[m+1];const float run=len(flat(w-u));
+          if(run>.5f && fabsf(w.y-u.y)>.15f*run+.05f) fprintf(stderr,"Steep lane %d: %.1f %.2f %.1f to %.1f %.2f %.1f\n",int(k),u.x,u.y,u.z,w.x,w.y,w.z);
+        }
       fprintf(stderr,"Lanes %d and %d turns; %d without a way on, %d off the ground. Walks: %d links, %d one-way\n",int(gMap.lane.size())-links,links,stuck,floating,int(life.net.link.size()),lost);
       const std::pair<const char*,vec2> at[]={{"solec",{g.spawn.x,g.spawn.y}},{"nowyswiat",{-560,480}},{"topiel",{-245,95}},{"rozdroze",{-60,1900}},{"waszyngtona",{1590,330}},{"zieleniecka",{1420,-100}},
                                               {"czerniakowska",{560,1700}},{"francuska",{1600,700}},{"wislostrada",{250,250}}};
@@ -303,11 +231,11 @@ int main() {
           int j=0;
           for(vec3 e:{d,d*-1.f,vec3{-d.z,0,d.x},vec3{0,0,0}}) {
             View v;v.eye=hero.p+vec3{0,j==3?26.f:1.7f,0}-(j==3?d*30.f:vec3{0,0,0});v.at=v.keep=j==3?hero.p+d*12.f:v.eye+e*20.f+vec3{0,-.6f,0};
-            editingCity=true;for(int i=0;i<3;i++) game.draw(v,DT,0,960,540,1);
+            bareView=true;for(int i=0;i<3;i++) game.draw(v,DT,0,960,540,1);
             glFinish();auto t0=SDL_GetPerformanceCounter();
             for(int i=0;i<10;i++) game.draw(v,DT,0,960,540,1),glFinish();
             fprintf(stderr,"  view %d: %.1f ms\n",j,100.*(SDL_GetPerformanceCounter()-t0)/SDL_GetPerformanceFrequency());
-            editingCity=false;
+            bareView=false;
             std::vector<unsigned char> shot(960*540*4),flip(shot.size());
             glReadPixels(0,0,960,540,GL_RGBA,GL_UNSIGNED_BYTE,shot.data());
             for(int y=0;y<540;y++) memcpy(&flip[960*4*y],&shot[960*4*(539-y)],960*4);
@@ -317,6 +245,147 @@ int main() {
         }
       }
       return stuck>0;
+    }
+    if(auto rail=std::getenv("URBAN_RAIL")) {               // even streets, the tunnel and the railway
+      const int part=atoi(rail);int bad=0;
+      auto check=[&](bool ok,const std::string &what) {if(!ok) bad++;fprintf(stderr,"%s %s\n",ok?"ok  ":"FAIL",what.c_str());};
+      auto num=[](float v) {char s[24];snprintf(s,24,"%.2f",v);return std::string(s);};
+      auto go=[&](vec3 t,int limit=2500) {
+        Input in{};in.down[K_UP]=true;
+        for(int i=0;i<limit && len(flat(t-hero.p))>.35f;i++) {gTime+=DT;hero.look=norm(flat(t-hero.p));player.step(in,DT);if(i%40==0) W.stream(hero.p,{},true);}
+        return len(flat(t-hero.p))<=.4f;
+      };
+      auto still=[&](int n) {for(int i=0;i<n;i++) {gTime+=DT;player.step(Input{},DT);}};
+      auto stand=[&](vec3 p) {W.stream(p,{},true);player.toFoot(p+vec3{0,.1f,0},0);still(30);};
+      if(part==0) {
+        std::vector<float> bend;float low=1e9f;vec2 at;
+        for(auto &r:g.roads) if(r.kind=="road") for(size_t i=0;i+1<r.p.size();i++) {
+          const float L=len(r.p[i+1]-r.p[i]);const vec2 d=norm(r.p[i+1]-r.p[i]);
+          for(float s=2;s<L-2;s+=2) {const vec2 c=r.p[i]+d*s,a=c-d*2,b=c+d*2;bend.push_back(fabsf(g.at(a.x,a.y)+g.at(b.x,b.y)-2*g.at(c.x,c.y)));}
+        }
+        std::sort(bend.begin(),bend.end());
+        fprintf(stderr,"Bumps of the streets over 4 m: median %.3f, 99 %% %.3f, worst %.3f m\n",bend[bend.size()/2],bend[bend.size()*99/100],bend.back());
+        check(bend[bend.size()*99/100]<.09f,"streets are even");
+        for(auto &r:g.roads) if(r.kind=="road") for(size_t i=0;i+1<r.p.size();i++) {
+          const float L=len(r.p[i+1]-r.p[i]);
+          for(float s=0;s<L;s+=2) {
+            const vec2 c=r.p[i]+(r.p[i+1]-r.p[i])*(s/L);float y;
+            for(auto &t:g.tracks) for(int j=30;j+1<int(t.p.p.size());j++) if(fabsf(t.p.p[j].p.x-c.x)<9 && fabsf(t.p.p[j].p.z-c.y)<9 && t.p.in(j,c.x,c.y,&y)) if(y-1.1f-g.at(c.x,c.y)<low) low=y-1.1f-g.at(c.x,c.y),at=c;
+          }
+        }
+        check(low>4.5f,"least room under the railway "+num(low)+" m at "+num(at.x)+" "+num(at.y));
+        for(size_t n=0;n<g.strips.size();n++) if(g.strips[n].kind=="stop") {                      // down one flight of stairs, along the stop and up the other
+          const OsmWorld::Strip *s[2]={&g.strips[n+1],&g.strips[n+2]};
+          for(int k=0;k<2;k++) {
+            const vec3 a=s[k]->p[1].p,b=s[k]->p[0].p,c=s[1-k]->p[0].p,d=s[1-k]->p[1].p;
+            const vec3 start=a+norm(flat(a-b))*1.5f;
+            stand({start.x,g.at(start.x,start.z),start.z});const float y0=hero.p.y;
+            const bool down=go(b);const float y1=hero.p.y;const bool on=go(c);const float y2=hero.p.y;const bool up=go(d+norm(flat(d-c))*1.2f);
+            check(down && on && up && fabsf(y1-b.y)<.2f && fabsf(y2-c.y)<.2f && hero.p.y>b.y+4,"stop "+std::to_string(n)+": stairs from "+num(y0)+" to "+num(y1)+", "+num(y2)+" and up to "+num(hero.p.y)+" at "+num(hero.p.x)+" "+num(hero.p.z));
+          }
+        }
+        for(size_t n=0;n<g.strips.size();n++) if(g.strips[n].kind=="road" && !g.strips[n].open) for(int kind:{0,1}) {     // through the tunnel by car and on foot
+          auto &p=g.strips[n].p;const vec3 d=norm(flat(p[1].p-p[0].p));vec3 a=p[0].p-d*26.f;a.y=g.at(a.x,a.z)+.4f;
+          W.stream(a,{},true);
+          if(!kind) {const int id=cars.spawn(VK_SEDAN,a,atan2f(d.z,d.x));player.toFoot(a+vec3{0,0,4},0);player.enter(id);hero.veh=id;cars.v[id].driver=DR_PLAYER;player.mode(PM_CAR);}
+          else stand(a);
+          float deep=1e9f,off=0;size_t j=0;int steps=0;const vec3 e=p.back().p+norm(flat(p.back().p-p[p.size()-2].p))*22.f;
+          for(;steps<int((kind?170:75)/DT) && j<=p.size();steps++) {
+            const vec3 t=j<p.size()?p[j].p:e,me=hero.p;
+            if(len(flat(t-me))<(kind?1.f:7.f)) {j++;continue;}
+            Input in{};in.down[K_UP]=true;in.down[K_SPRINT]=true;hero.stamina=1;hero.look=norm(flat(t-me));gTime+=DT;
+            if(!kind && len(cars.v[hero.veh].v)>16) in.down[K_UP]=false;
+            if(!kind) cars.step(DT);
+            player.step(in,DT);if(steps%30==0) W.stream(hero.p,{},true);
+            deep=std::min(deep,hero.p.y);
+            if(!kind && steps%1200==0) {auto &c=cars.v[hero.veh];fprintf(stderr,"    car %.0f s at %.1f %.2f %.1f speed %.1f gas %.2f brake %.2f steer %.2f hand %d contacts %d%d%d%d up %.2f mode %d damage %.2f\n",steps*DT,c.p.x,c.p.y,c.p.z,len(c.v),c.in.thr,c.in.brk,c.in.steer,int(c.in.hand),c.contact[0],c.contact[1],c.contact[2],c.contact[3],c.up().y,int(c.mode),c.health);}
+          }
+          check(j>p.size(),std::string(kind?"on foot":"by car")+" through tunnel "+std::to_string(n)+": "+std::to_string(j)+" of "+std::to_string(p.size()+1)+" points in "+num(steps*DT)+" s, lowest "+num(deep)+", at "+num(hero.p.x)+" "+num(hero.p.y)+" "+num(hero.p.z));
+          if(j<=p.size()) for(int i:W.list(hero.p,3)) {const Solid &o=W.sol[i];if(o.y0<hero.p.y+2 && std::max(o.ya,o.yb)>hero.p.y+.4f) fprintf(stderr,"    near: type %d surf %d at %.1f %.1f half %.2f %.2f, %.1f to %.1f, prop %d\n",int(o.t),int(o.surf),o.cx,o.cz,o.hx,o.hz,o.y0,o.ya,o.prop);}
+          (void)off;if(!kind) {const int id=hero.veh;player.toFoot(hero.p,0);if(id>=0) cars.v[id].driver=DR_NONE;}
+        }
+      }
+      if(part==1) {
+        gTime=400;trains.plan();
+        check(trains.track.size()==4,"four tracks");
+        std::map<std::string,int> halts;
+        for(float t=400;t<900;t+=.5f) trains.each(t,[&](const Trains::Train &a) {if(a.door>.99f) {halts[g.platforms[a.stand].name+std::to_string(a.t->k)]++;}});
+        for(auto &h:halts) fprintf(stderr,"  %s open doors for %.0f s of 500\n",h.first.c_str(),h.second*.5f);
+        check(halts.size()==4,"suburban trains stop at both stations in both directions");
+        for(size_t i=0;i<g.platforms.size();i++) {
+          auto &f=g.platforms[i];const auto &q=f.p.p[f.p.p.size()/2];const vec2 c=(q.l+q.r)*.5f;
+          bool more=false;const Trains::Track *t=nullptr;for(auto &a:trains.track) if(a.k==f.track) t=&a;
+          for(size_t h=0;h<t->halt.size();h++) if(t->halt[h].stand==int(i)) more=h+1<t->halt.size();
+          stand({c.x,q.p.y,c.y});
+          check(fabsf(hero.p.y-q.p.y)<.1f,"standing on the platform "+f.name);
+          // wait for a train and get on through the nearest door
+          bool on=false;
+          for(int n=0;n<int(260/DT) && !on;n++) {
+            Input in{};gTime+=DT;
+            trains.each(gTime,[&](const Trains::Train &a) {
+              if(a.t->k!=f.track || a.stand!=int(i) || a.door<.9f) return;
+              vec3 best;float l=1e9f;
+              for(int c=0;c<a.t->cars();c++) for(float d:{-5.f,5.f}) {const vec3 w=xform(a.car(c),{d,.8f,0});if(len(w-hero.p)<l) l=len(w-hero.p),best=w;}
+              in.down[K_UP]=true;hero.look=norm(flat(best-hero.p));
+            });
+            player.step(in,DT);on=trains.ride.on;
+          }
+          check(on,"boarded at "+f.name+" track "+std::to_string(f.track));
+          if(!on) continue;
+          const float t0=gTime;vec3 from=hero.p;int left=int(i);bool off=false;float fast=0;
+          for(int n=0;n<int(260/DT) && !off;n++) {
+            Input in{};gTime+=DT;
+            const auto a=trains.make(trains.track[trains.ride.track],trains.ride.n,gTime);fast=std::max(fast,fabsf(a.v));
+            if(a.stand<0) left=-1;
+            const float x=trains.ride.u-(floorf(trains.ride.u/Trains::UNIT)+.5f)*Trains::UNIT;
+            vec3 X;trains.seat(gTime,&X);const vec3 Z{-X.z,0,X.x};
+            const float want=x>0?5.f:-5.f;vec3 dir{0,0,0};
+            if(a.stand>=0 && left<0 && a.door>.95f) {if(fabsf(x-want)>.25f) dir=X*(-(want-x)*a.t->dir());else dir=Z*float(g.platforms[a.stand].side);}
+            else if(left==int(i) || a.stand<0) {if(fabsf(trains.ride.v)>.3f) dir=Z*(trains.ride.v>0?-1.f:1.f);}
+            if(len(dir)>.01f) {in.down[K_UP]=true;hero.look=norm(dir);}
+            player.step(in,DT);if(n%60==0) W.stream(hero.p,{},true);off=!trains.ride.on;
+          }
+          still(20);
+          std::string where="nowhere";for(auto &p:g.platforms) for(int j=0;j+1<int(p.p.p.size());j++) if(p.p.in(j,hero.p.x,hero.p.z)) where=p.name;
+          check(off && (more?where!=f.name && where!="nowhere":where!="nowhere"),"rode "+num(len(hero.p-from))+" m in "+num(gTime-t0)+" s, top speed "+num(fast*3.6f)+" km/h, got off at "+where+" height "+num(hero.p.y));
+        }
+        const auto &t=trains.track[0];const float mid=t.L*.5f;vec3 p=t.at(mid);                    // standing on the line
+        stand(p);bool hit=false;
+        for(int n=0;n<int(320/DT) && !hit;n++) {gTime+=DT;player.step(Input{},DT);hit=hero.mode==PM_RAGDOLL;}
+        check(hit,"a train knocks down whoever stands on the track");
+        for(auto &e:g.stairs) {
+          stand(e.b+norm(flat(e.b-e.a))*1.f);hero.mode=PM_FOOT;const bool up=go(e.a+norm(flat(e.a-e.b))*.8f);
+          check(up && fabsf(hero.p.y-e.a.y)<.35f,"stairs to a platform or roof: up to "+num(hero.p.y)+" of "+num(e.a.y));
+          if(!up) {fprintf(stderr,"    at %.2f %.2f, top %.2f %.2f\n",hero.p.x,hero.p.z,e.a.x,e.a.z);for(int i:W.list(hero.p,.9f)) {const Solid &o=W.sol[i];if(o.y0<hero.p.y+1.6f && std::max(o.ya,o.yb)>hero.p.y+.3f) fprintf(stderr,"    near: type %d surf %d at %.1f %.1f half %.2f %.2f, %.1f to %.1f\n",int(o.t),int(o.surf),o.cx,o.cz,o.hx,o.hz,o.y0,o.ya);}}
+        }
+      }
+      if(part==2) if(auto preview=std::getenv("URBAN_PREVIEW")) {
+        auto view=[&](const char *name,vec3 eye,vec3 at) {
+          W.stream(eye,{},true);View v;v.eye=eye;v.at=v.keep=at;
+          bareView=true;for(int i=0;i<3;i++) game.draw(v,DT,0,640,360,1);bareView=false;
+          std::vector<unsigned char> shot(640*360*4),flip(shot.size());glReadPixels(0,0,640,360,GL_RGBA,GL_UNSIGNED_BYTE,shot.data());
+          for(int y=0;y<360;y++) memcpy(&flip[640*4*y],&shot[640*4*(359-y)],640*4);
+          auto s=SDL_CreateSurfaceFrom(640,360,SDL_PIXELFORMAT_RGBA32,flip.data(),640*4);SDL_SaveBMP(s,(std::string(preview)+name+".bmp").c_str());SDL_DestroySurface(s);
+        };
+        gEnv.hour=12;trains.plan();gTime=400;
+        auto wait=[&](int stand) {for(float t=400;t<900;t+=.5f) {bool ok=false;trains.each(t,[&](const Trains::Train &a) {ok|=a.stand==stand && a.door>.99f;});if(ok) {gTime=t+3;return;}}};
+        const OsmWorld::Strip *tube=nullptr,*stop=nullptr;for(auto &s:g.strips) {if(s.kind=="road" && !s.open && !tube) tube=&s;if(s.kind=="stop" && !stop) stop=&s;}
+        const vec3 up{0,1.7f,0};
+        auto &q=tube->p;const vec3 d=norm(flat(q[1].p-q[0].p)),d2=norm(flat(q.back().p-q[q.size()-2].p));
+        view("portal",q[0].p-d*30.f+vec3{0,3,0},q[0].p+up);view("portal2",q.back().p+d2*30.f+vec3{0,3,0},q.back().p+up);
+        view("inside",q[6].p+up,q[14].p+up);
+        const auto &m=stop->p[1],&e=stop->p[6];view("stop",vec3{(m.l.x+m.r.x)/2,m.p.y+1.7f,(m.l.y+m.r.y)/2},vec3{(e.l.x+e.r.x)/2,m.p.y+1.3f,(e.l.y+e.r.y)/2});
+        const auto &s=*(stop+1);const vec3 a=s.p[1].p,b=s.p[0].p;view("stairs",a+norm(flat(a-b))*5.f+vec3{2,2.2f,1},b+vec3{0,3,0});
+        for(size_t i=0;i<g.platforms.size();i+=2) {
+          auto &f=g.platforms[i];const int n=int(f.p.p.size());wait(int(i));const auto &u=f.p.p[n/5],&v=f.p.p[n*4/5];
+          const vec3 x{(u.l.x+u.r.x)/2,u.p.y+1.75f,(u.l.y+u.r.y)/2},y{(v.l.x+v.r.x)/2,v.p.y+1.2f,(v.l.y+v.r.y)/2};
+          view(("platform"+std::to_string(i)).c_str(),x,y);view(("station"+std::to_string(i)).c_str(),x+vec3{-34,22,34}*1.f,y);
+          trains.each(gTime,[&](const Trains::Train &t) {if(t.stand==int(i)) {const mat4 c=t.car(1);view(("cabin"+std::to_string(i)).c_str(),xform(c,{-4.5f,2.4f,0}),xform(c,{5,2.0f,.3f}));view(("train"+std::to_string(i)).c_str(),xform(c,{-6,2.4f,f.side*8.f}),xform(c,{4,1.8f,0}));}});
+        }
+        gTime=470;view("river",{560,24,420},{700,15,170});view("viaduct",{470,4+g.at(470,470),470},{425,15,415});view("street",{170,1.8f+g.at(170,745),745},{150,14,690});view("solec",{300,30,660},{150,12,690});view("above",{1100,120,-140},{1100,10,-420});view("mouth",{-20,24,790},{-90,18,840});
+      }
+      fprintf(stderr,"Railway part %d: %d failures\n",part,bad);
+      return bad>0;
     }
     if(std::getenv("URBAN_VIEWS_ONLY")) return 0;
     if(auto part=std::getenv("URBAN_CLIMB")) {
@@ -461,8 +530,9 @@ int main() {
     assert(climb);
     vec2 a=climb->p.front(),b=climb->p.back();
     if(g.at(a.x,a.y)>g.at(b.x,b.y)) std::swap(a,b);
-    fprintf(stderr,"Steps rise %.1f m\n",rise);
-    walk({a.x,g.at(a.x,a.y),a.y},{b.x,g.at(b.x,b.y),b.y},6000);
+    fprintf(stderr,"Steps rise %.1f m, %.1f %.1f to %.1f %.1f\n",rise,a.x,a.y,b.x,b.y);
+    auto flight=climb->p;if(len(flight.front()-a)>.01f) std::reverse(flight.begin(),flight.end());
+    for(size_t i=0;i+1<flight.size();i++) {const vec2 u=flight[i],v=flight[i+1];walk({u.x,g.at(u.x,u.y),u.y},{v.x,g.at(v.x,v.y),v.y},6000);}
     assert(len(flat(hero.p-vec3{b.x,0,b.y}))<=2);
     W.stream(city.start,{},true);
     assert(glGetError()==GL_NO_ERROR);
@@ -478,31 +548,11 @@ int main() {
   for (auto &tile: W.tile) if (tile->state==Tile::LIVE) {
     for (auto &e: tile->escapes) {
       auto foot=e.landing(0);
-      if(!city.custom || city.osm) foot.y=W.ground(foot.x,foot.z,e.first.y-1.6f).y;
+      foot.y=W.ground(foot.x,foot.z,e.first.y-1.6f).y;
       player.toFoot(foot,0);
       stepPlayer(K_ACT,true);
       if(player.act!=Player::A_LADDER) fprintf(stderr,"Access fail %.2f %.2f %.2f\n",hero.p.x,hero.p.y,hero.p.z);
       assert(player.act==Player::A_LADDER);
-      if(city.custom && !city.osm) {
-        assert(e.interior || e.roofOnly);
-        auto checkBody=[&] {
-          vec3 q=hero.p,n;int id=-1;
-          if(W.collide(q,.29f,.015f,1.65f,n,-1,&id) && len(q-hero.p)>.003f) {
-            fprintf(stderr,"Blocked at %.2f %.2f %.2f level %.3f solid %.2f %.2f %.2f..%.2f\\n", hero.p.x,hero.p.y,hero.p.z,player.level,W.sol[id].cx,W.sol[id].cz,W.sol[id].y0,W.sol[id].yb);
-            assert(false);
-          }
-        };
-        for(int i=0;i<10000 && player.act==Player::A_LADDER;i++) {stepPlayer(K_UP); checkBody();}
-        assert(player.act==Player::A_MOVE && player.level==e.floors+1);
-        for(int i=0;i<20;i++) player.step(Input{},DT);
-        assert(player.ground);
-        stepPlayer(K_ACT,true);
-        assert(player.act==Player::A_LADDER);
-        for(int i=0;i<10000 && player.act==Player::A_LADDER;i++) {stepPlayer(K_DOWN);checkBody();}
-        assert(player.level==0 && player.ground);
-        ++tested;
-        continue;
-      }
       for (int i=0;i<2000 && player.level<1;i++) stepPlayer(K_UP);
       assert(player.level==1);
       stepPlayer(K_ACT,true);
@@ -526,11 +576,11 @@ int main() {
       assert(player.act==Player::A_AIR && player.vy>0);
       if (++tested==5) break;
     }
-    if (!city.custom && tested==5) break;
+    if (tested==5) break;
   }
   fprintf(stderr,"Access routes: %d\n",tested);
   assert(tested>0);
-  player.toFoot(city.osm?city.start:vec3{-33,0,-1},0);
+  player.toFoot(city.start,0);
   assert(hero.mode == PM_FOOT);
   assert(fabsf(VEH[VK_BMX].wheelR * 2 - .6096f) < .00001f);
   auto key = [](int k) {

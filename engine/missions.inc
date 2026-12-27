@@ -420,20 +420,7 @@ struct Missions {
   float ring = 0;
   Look dex;
 
-  // Short, independent walks along the two promenades and bridge.
-  CastMember walkers[32];
-  void populateBanks() {
-    for(int i=0;i<32;i++) {
-      auto &p=walkers[i];
-      p.on=false;
-      if(city.osm || i>=int(32*city.people)) continue;                 // the OpenStreetMap world has the full crowd
-      float bank=i%2 ? city.west-11.f : city.east+10.f;
-      vec3 at=i%4==0 ? vec3{city.west+6+i*3.f,1,city.bridge+(i%8?7.f:-7.f)}
-                       : vec3{bank+(i%3)*1.25f,1,float(-139+(i*61)%275)};
-      p.put(C_FARE,at,0,500+i);
-    }
-  }
-  void init() { places.init(); if(city.custom) populateBanks(); }
+  void init() { places.init(); }
   // ---- what the scripts are written with ----
   void next(int s = -1) {
     st = s < 0 ? st + 1 : s;
@@ -818,7 +805,7 @@ struct Missions {
     gDash.say("CASE CLOSED", std::string(d.name) + (again ? "  (again)  $" : "  $") + commas(again ? d.pay / 4 : d.pay), 0xffc020, 5);
     snd.play(SX_PASSED, .75f);
     if (last) say(d.who, last);
-    if (!city.custom && m == 3 && !again) park(VK_BMX, 0xff6a20);
+    
     clean();
     cur = -1;
     story = false;
@@ -1147,8 +1134,6 @@ struct Missions {
     };
     for (auto &a : act) cast(a);
     for (auto &a : host) cast(a);
-    if(city.custom) for(auto &a:walkers) cast(a);
-    if(!city.custom) places.draw(b, s, v);
   }
 };
 static Missions missions;
@@ -1168,7 +1153,7 @@ void Missions::script(float) {
     const vec3 foot=ladderBase;
     const bool above=player.roofArrivals!=startArrival && len(flat(player.lastRoof-city.roof))<1;
     if (!above || len(hero.p-player.lastRoof)>5) {
-      goal(foot,player.act==Player::A_LADDER ? "Hold W to the roof" : city.custom && !city.osm ? "E at the marked doorway, then hold W" : "E at the gold ladder, then hold W",1.3f);
+      goal(foot,player.act==Player::A_LADDER ? "Hold W to the roof" : "E at the gold ladder, then hold W",1.3f);
       return;
     }
     auto &man=act[1];
@@ -1808,11 +1793,9 @@ void Missions::idle(float dt) {
     return;
   }
   if (restT>0) return;
-  if(city.custom) {
-    if(!hero.dead && !hero.busted)
-      for(int i=0;i<STAKEOUT;i++) if(!(done & (1u<<i))) {begin(i,false);break;}
-    return;
-  }
+  if(!hero.dead && !hero.busted)
+    for(int i=0;i<STAKEOUT;i++) if(!(done & (1u<<i))) {begin(i,false);break;}
+  return;  // the side jobs below belong to the streets of the old city
   offers(dt);
   if (cur >= 0) return;
   if (awake > 2.2f && !(done & 1) && !(told & 1)) {
@@ -1894,18 +1877,6 @@ void Missions::step(float dt) {
   if (awake >= 0) awake += dt;
   restT = std::max(0.f, restT - dt);
   callT = std::max(0.f, callT - dt);
-  if(!city.custom) places.step(dt);
-  else for(int i=0;i<32;i++) {
-    auto &p=walkers[i];
-    if(!p.on) continue;
-    if(p.there()) {
-      vec3 q=p.home;
-      if(i%4==0) q.x=p.p.x>(city.east+city.west)/2?city.west+3:city.east-3;
-      else q.z=p.p.z>0?-149.f:149.f;
-      p.walk(q,1.1f+.15f*(i%4));
-    }
-    p.step(dt);
-  }
   sceneStep(dt);
   if (!call.empty()) {
     call.front().t -= dt;
@@ -1915,40 +1886,6 @@ void Missions::step(float dt) {
       gDash.talk(CAST_NAME[call.front().who], call.front().text);
       call.erase(call.begin());
     }
-  }
-  // something fast at the barricade, with the keys in it: somebody's at first, later whatever he owns
-  if (!city.custom && !giftGone) {
-    static const vec3 at_{74.5f, 1, -3.4f};
-    const float D = len(flat(at_ - hero.p));
-    Vehicle *g = gift.i >= 0 && cars.v[gift.i].on && cars.v[gift.i].gen == gift.gen ? &cars.v[gift.i] : nullptr;
-    if (gift.i >= 0 && (!g || g->driver >= 0 || len(g->p - at_) > 6)) {
-      if (g) g->mission = false;
-      giftGone = owns.empty();
-      if (!owns.empty() && D > 130 && (!mine() || mine()->kind != garage)) gift = Slot();
-      g = nullptr;
-    } else if (gift.i < 0 && D < 130 && Driver::loaded(at_)) {
-      const bool big = garage == VK_BUS || garage == VK_LIMO;
-      for (auto &c : cars.v)
-        if (c.on && c.driver < 0 && c.id != hero.veh && !c.mission && len(c.p - at_) < VEH[garage].half.x + 2.5f) cars.remove(c.id);
-      int i = cars.spawn(garage, onLand(at_), big ? PI / 2 : -.35f, VM_PARKED, rgb(garageCol));
-      if (i >= 0) {
-        cars.v[i].mission = true;
-        gift = {i, cars.v[i].gen};
-      }
-    }
-    if (owns.size() > 1 && cur < 0 && hero.mode == PM_FOOT && D < 7 && gift.i >= 0) {
-      const size_t next = (pick + 1) % owns.size();
-      gDash.hint(fmt("E: swap it for your %s", VEH[owns[next].first].name), .2f);
-      if (gKeys.act) {
-        gKeys.act = false;
-        snd.play(SX_DOOR);
-        fetch(next);
-        g = nullptr;
-      }
-    }
-    if (g && (!owns.empty() || !(done & 2)))
-      gDash.blip(g->p, garageCol == 0x0c0d10 || garageCol == 0x17181c ? 0xc8ccd4 : garageCol, BI_CAR, false,
-                 !owns.empty() ? "Your ride" : "Somebody's Vesper GT");
   }
   if (roll >= 0 && (roll += dt) > 90) roll = -1;
   if (cur >= 0 && (hero.dead || hero.busted)) {

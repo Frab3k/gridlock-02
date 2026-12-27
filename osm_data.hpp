@@ -52,6 +52,63 @@ struct OsmWorld {
   struct Bush { vec2 p; float size,angle; int kind; };              // kind: 0 shrub, 1 hedge, 2 flower bed
   std::vector<Bush> bushes;
   vec2 spawn,roof;
+  // Bands of ground with a height of their own: tunnels, the cuttings and stairs that lead into them, railway tracks and platforms.
+  struct Strip {
+    struct Pt { vec3 p; float lo,hi; bool high; vec2 l,r; };        // lo, hi: its sides, to the right of the direction it runs in; high: on a bridge
+    std::string kind; float clear=0; bool open=false,cap0=false,cap1=false;
+    std::vector<Pt> p;
+    void sides() {
+      for(size_t i=0;i<p.size();i++) {
+        const vec3 a=p[i?i-1:0].p,b=p[std::min(i+1,p.size()-1)].p;
+        const float L=std::max(.001f,sqrtf((b.x-a.x)*(b.x-a.x)+(b.z-a.z)*(b.z-a.z)));
+        const vec2 n{-(b.z-a.z)/L,(b.x-a.x)/L};
+        p[i].l={p[i].p.x+n.x*p[i].lo,p[i].p.z+n.y*p[i].lo};p[i].r={p[i].p.x+n.x*p[i].hi,p[i].p.z+n.y*p[i].hi};
+      }
+    }
+    bool in(int i,float x,float z,float *y=nullptr) const {         // between cross-sections i and i+1
+      const vec2 q[4]={p[i].l,p[i+1].l,p[i+1].r,p[i].r};
+      for(int k=0;k<4;k++) {
+        const vec2 a=q[k],b=q[(k+1)%4];
+        if((b.x-a.x)*(z-a.y)-(b.y-a.y)*(x-a.x)<-1e-4f) return false;
+      }
+      if(y) {
+        const vec3 a=p[i].p,b=p[i+1].p;const float dx=b.x-a.x,dz=b.z-a.z;
+        *y=a.y+(b.y-a.y)*std::max(0.f,std::min(1.f,((x-a.x)*dx+(z-a.z)*dz)/std::max(1e-6f,dx*dx+dz*dz)));
+      }
+      return true;
+    }
+  };
+  struct Track { int k; Strip p; };
+  struct Platform { std::string name; int track,side; float s0,s1; Strip p; };
+  struct Stair { vec3 a,b; float w; };
+  std::vector<Strip> strips;
+  std::vector<Track> tracks;
+  std::vector<Platform> platforms;
+  std::vector<Stair> stairs;
+  std::vector<vec3> pillars;
+  struct Gantry { vec2 a,b; float y; };
+  std::vector<Gantry> gantries;
+  float n0=0,nz0=0,n1=0,nz1=0;                                      // the station beyond the edge of the map: x from, z from, x to, z to
+  std::unordered_map<int,std::vector<std::pair<short,short>>> under;
+  static int cellOf(float x,float z) {return (int(floorf(x/16))+2048)*4096+int(floorf(z/16))+2048;}
+  // Calls f(strip, floor) for every underground strip at this place.
+  template<class T> void below(float x,float z,T &&f) const {
+    const auto c=under.find(cellOf(x,z));
+    if(c==under.end()) return;
+    float y;
+    for(auto &e:c->second) if(strips[e.first].in(e.second,x,z,&y)) f(strips[e.first],y);
+  }
+  // The land as somebody at height y meets it: under ground the floor of the tunnel, otherwise the surface.
+  float land(float x,float z,float y,bool *sunk=nullptr) const {
+    float open=-1e9f,shut=-1e9f;
+    below(x,z,[&](const Strip &s,float f) {if(s.open) open=std::max(open,f);else if(y<f+s.clear+.5f) shut=std::max(shut,f);});
+    if(sunk) *sunk=open>-1e8f || shut>-1e8f;
+    return std::max(open,shut)>-1e8f?std::max(open,shut):at(x,z);
+  }
+  void keep(float &x,float &z,float m) const {                       // inside the map, or on the station that sticks out of it
+    if(z<z0-m && x>n0-1 && x<n1+1) {x=std::max(n0+.8f,std::min(x,n1-.8f));z=std::max(z,nz0+.8f);return;}
+    x=std::max(x0-m,std::min(x,x1+m));z=std::max(z0-m,std::min(z,z1+m));
+  }
 
   float node(int i,int j) const { return h[size_t(j)*nx+i]; }
   float at(float x,float z) const {
@@ -181,6 +238,34 @@ struct OsmWorld {
       Walk k{int(n(0)),int(n(1)),int(n(2)),int(n(5)),int(n(6)),n(3),n(4)};
       checkCity(k.a>=0 && k.b>=0 && k.a<int(walkNode.size()) && k.b<int(walkNode.size()) && k.node<nj,"pavement");
       walks.push_back(k);
+    }
+    auto strip=[](const Json &v,Strip &s) {
+      auto &a=rows(v);checkCity(a.size()%6==0 && a.size()>=12,"strip");
+      for(size_t i=0;i<a.size();i+=6) s.p.push_back({{number(a[i]),number(a[i+1]),number(a[i+2])},number(a[i+3]),number(a[i+4]),number(a[i+5])>0,{},{}});
+      s.sides();
+    };
+    if(auto a=maybe(g,"strips")) for(auto &v:rows(*a)) {
+      Strip s;s.kind=label(v,"k");s.clear=field(v,"clear",0,20);s.open=field(v,"open")>0;
+      auto &c=rows(v.get("cap"),2);s.cap0=number(c[0])>0;s.cap1=number(c[1])>0;
+      strip(v.get("p"),s);
+      const int n=int(strips.size());
+      for(int i=0;i+1<int(s.p.size());i++) {
+        vec2 lo{1e9f,1e9f},hi{-1e9f,-1e9f};
+        for(vec2 q:{s.p[i].l,s.p[i].r,s.p[i+1].l,s.p[i+1].r}) {lo={std::min(lo.x,q.x),std::min(lo.y,q.y)};hi={std::max(hi.x,q.x),std::max(hi.y,q.y)};}
+        for(float x=floorf(lo.x/16)*16;x<=hi.x;x+=16) for(float z=floorf(lo.y/16)*16;z<=hi.y;z+=16) under[cellOf(x+1,z+1)].push_back({short(n),short(i)});
+      }
+      strips.push_back(std::move(s));
+    }
+    if(auto r=maybe(g,"railway")) {
+      for(auto &v:rows(r->get("tracks"))) {Track t;t.k=int(field(v,"k",1,4));strip(v.get("p"),t.p);tracks.push_back(std::move(t));}
+      for(auto &v:rows(r->get("platforms"))) {
+        Platform f;f.name=label(v,"name");f.track=int(field(v,"track",1,4));f.side=int(field(v,"side",-1,1));
+        auto &s=rows(v.get("s"),2);f.s0=number(s[0]);f.s1=number(s[1]);strip(v.get("p"),f.p);platforms.push_back(std::move(f));
+      }
+      for(auto &v:rows(r->get("stairs"))) {auto &q=rows(v,7);stairs.push_back({{number(q[0]),number(q[1]),number(q[2])},{number(q[3]),number(q[4]),number(q[5])},number(q[6])});}
+      for(auto &v:rows(r->get("pillars"))) {auto &q=rows(v,3);pillars.push_back({number(q[0]),number(q[1]),number(q[2])});}
+      for(auto &v:rows(r->get("gantries"))) {auto &q=rows(v,5);gantries.push_back({{number(q[0]),number(q[1])},{number(q[2]),number(q[3])},number(q[4])});}
+      auto &n=rows(r->get("notch"),4);n0=number(n[0]);nz0=number(n[1]);n1=number(n[2]);nz1=number(n[3]);
     }
     auto &l=g.get("ladder");
     ladder={{field(l,"x"),field(l,"y"),field(l,"z")},{field(l,"nx"),0,field(l,"nz")},field(l,"ground"),field(l,"rise"),int(field(l,"floors",1,12))};

@@ -1,7 +1,7 @@
 // ============================================================================
 //  Urban_Explorer  -  an open-world detective adventure game in C++
 //
-//  Manhattan, October 2002. Follow the missing negatives through the city.
+//  Powisle, Warsaw, at 1:1 from OpenStreetMap. Follow the missing negatives through the city.
 //
 //  Build & run (macOS, nothing to install beyond Apple's compiler):
 //
@@ -92,6 +92,7 @@ static bool replaceFile(const std::string &from, const std::string &to) {
 #include <mutex>
 #include <string>
 #include <thread>
+#include <unordered_map>
 #include <vector>
 
 // ============================================================================
@@ -3853,7 +3854,7 @@ struct UI {
 static UI ui;
 
 #include "city_data.hpp"
-#include "worlds/manhattan/map.inc"
+#include "engine/map.inc"
 
 // ---- printing for vehicles ---------------------------------------------------
 // Plates, liveries, badges, dials and cracked glass, painted once into the shared atlas before the meshes are built.
@@ -4146,7 +4147,7 @@ struct LawSigns {
     tail = gAtlas.add(300, 110, [](Paint &p) { p.text("AIR 4", F_HELV, 84, 150, 28, 0xf2f4f8, 280); });
   }
 };
-#include "worlds/manhattan/world.inc"
+#include "engine/world.inc"
 // ---- what just happened ------------------------------------------------------
 // Systems tell each other things through this list. Events raised during one tick can be read by everyone until the end of the next.
 enum EvType {
@@ -11440,7 +11441,7 @@ struct Fx {
         }
       }  // settled leaves lie flat
       if (p.kind != VAPOUR && p.kind != LEAF && p.kind != FLAME) {
-        float g = terrainY(p.p.x, p.p.z) + .02f;
+        float g = landY(p.p.x, p.p.z, p.p.y) + .02f;
         if (p.p.y < g || p.p.y < waterY(p.p.x, p.p.z)) {
           if (p.kind != SPARK) continue;
           p.v.y = fabsf(p.v.y) * .4f;
@@ -19692,7 +19693,7 @@ struct Ears {
                  : g.surf == SF_BRICK                                                   ? 5
                  : g.surf != SF_CONCRETE && g.surf != SF_ASPHALT                        ? 0
                  : plaza                                                                ? s.pos.x < 0 ? 2 : 0
-                 : s.pos.y > terrainY(s.pos.x, s.pos.z) + .05f || g.surf == SF_CONCRETE ? 1
+                 : s.pos.y > landY(s.pos.x, s.pos.z, s.pos.y) + .05f || g.surf == SF_CONCRETE ? 1
                                                                                         : 0;
       o.under = ground;
       o.grind = s.flags & SNF_GRIND ? sat(sp / 6) * slow + .2f : 0;
@@ -20435,15 +20436,15 @@ struct Contacts {
   // Contacts of a body with the land and everything standing on it.
   void world(Shell &s) {
     const Hull &h = *s.h;
-    float ground = terrainY(s.G.x, s.G.z);
+    float ground = landY(s.G.x, s.G.z, s.G.y);
     if (s.lo.y < ground + .02f || !terrainFlat(s.G.x, s.G.z) || !terrainFlat(s.lo.x, s.lo.z) || !terrainFlat(s.hi.x, s.hi.z))
       for (int k = 0; k < h.n; k++) {
         vec3 p = s.P[h.skin[k]];
-        float y = terrainY(p.x, p.z);
+        float y = landY(p.x, p.z, s.G.y);
         if (p.y >= y) continue;
-        vec3 n = terrainN(p.x, p.z);
+        vec3 n = landN(p.x, p.z, s.G.y);
         float d = (y - p.y) * n.y;
-        if (d > .9f && terrainY(s.G.x, s.G.z) < y - .8f) {
+        if (d > .9f && ground < y - .8f) {
           n = norm(flat(s.G - p));
           d = .3f;
         }
@@ -21320,7 +21321,7 @@ static void driveCar(Shell &b, float dt) {
     if (c.broken >> (VP_WHEEL_FL + w) & 1 || b.Y.y < .3f) continue;
     hub[w] = b.world(wheelHub(c.kind, w, 0, bent ? c.d : nullptr));
     g[w] = underWheel(hub[w], b.X, s.wheelR, hub[w].y + T * b.Y.y + .08f);
-    if (g[w].y < terrainY(hub[w].x, hub[w].z) - .5f) continue;
+    if (g[w].y < landY(hub[w].x, hub[w].z, hub[w].y) - .5f) continue;
     comp[w] = (g[w].y + s.wheelR - hub[w].y) / std::max(.35f, b.Y.y);
   }
   const float tc = c.in.hand ? 1.6f : f.spin;
@@ -21900,7 +21901,7 @@ inline void Garage::solve(float dt) {
       }
       if (l > 1e-5f) c.q = qnorm(qmul(qaxis(c.w / l, l * dt), c.q));
       c.p = s.G + c.v * dt + s.move - c.up() * c.s().cgY;
-      float g = terrainY(c.p.x, c.p.z);
+      float g = landY(c.p.x, c.p.z, c.p.y);
       if (c.p.y < g - 2.5f) {
         c.p.y = g + .3f;
         c.v = {0, 0, 0};
@@ -31464,6 +31465,7 @@ static Look crewOf(const Vehicle &c) {
   o.col = c.col;
   return driverLook(o);
 }  // the person seen at the controls, for when he is pulled out
+#include "trains.inc"
 struct Player {
   // ---- state ----
   enum Act { A_MOVE, A_AIR, A_LAND, A_ROLL, A_CLIMB, A_VAULT, A_FENCE, A_HIT, A_LADDER, A_HANG, A_PERCH, A_LEAP };
@@ -31536,6 +31538,7 @@ struct Player {
 
   // ---- changing over from one way of getting about to another ----
   void place(vec3 p, float yaw) {
+    trains.ride.on = false;
     hero.p = p;
     hero.p.y = floorAt(p, p.y + .5f);
     hero.v = hv = {0, 0, 0};
@@ -31640,7 +31643,7 @@ struct Player {
       if (c.id != skip && carNear(c, p, .5f))
         for (float h : {.55f, 1.1f})
           if (carBall(c, p + vec3{0, h, 0}, .24f, n) > 0) return false;
-    return waterY(p.x, p.z) < p.y + .3f && terrainY(p.x, p.z) < p.y + .6f;
+    return waterY(p.x, p.z) < p.y + .3f && landY(p.x, p.z, p.y) < p.y + .6f;
   }
   // Somewhere to stand near p, trying wider and wider rings.
   static vec3 freeNear(vec3 p, float yMax) {
@@ -31979,7 +31982,7 @@ struct Player {
       p.z = p0.z;
       hv = {0, 0, 0};
     }
-    if(city.osm) {p.x=clampf(p.x,city.osm->x0-2,city.osm->x1+2);p.z=clampf(p.z,city.osm->z0-2,city.osm->z1+2);}
+    if(city.osm) city.osm->keep(p.x,p.z,2);
     else {
       p.x = clampf(p.x, MAP_X0 - 5.4f, MAP_X1 - 3);
       p.z = clampf(p.z, MAP_Z0 - 3.4f, MAP_Z1 + 3.4f);
@@ -32092,6 +32095,62 @@ struct Player {
   }
 #include "fire_escape.inc"
 #include "climb.inc"
+  // Trains: riding in one, stepping in, and being in its way.
+  bool byTrain(const Input &in, float dt) {
+    if (!city.osm) return false;
+    trains.plan();
+    trains.listen(dt, hero.p);
+    if (trains.track.empty()) return false;
+    if (trains.ride.on) {
+      const int last = trains.ride.last;
+      const vec3 w = wish(in);
+      vec3 walk;
+      const bool off = trains.carry(w * (in.down[K_SPRINT] ? 3.4f : 1.9f), dt, hero.p, hero.v, walk);
+      hv = walk;
+      if (len(w) > .1f) hero.yaw = lerpAng(hero.yaw, atan2f(w.z, w.x), 1 - expf(-10 * dt));
+      const float gait = len(walk);
+      phase += gait * dt * TAU / strideOf(gait);
+      ground = true;
+      vy = 0;
+      if (off) {
+        hero.p.y = W.ground(hero.p.x, hero.p.z, hero.p.y + .4f).y;
+        return true;
+      }
+      if (trains.ride.last != last) gDash.hint("Now at: Warszawa " + city.osm->platforms[trains.ride.last].name, 6);
+      if (trains.ending()) {                                         // the line is only modelled this far
+        auto &f = city.osm->platforms[trains.ride.last].p;
+        auto &q = f.p[f.p.size() / 2];
+        const vec2 c = (q.l + q.r) * .5f;
+        trains.ride.on = false;
+        hv = hero.v = {0, 0, 0};
+        hero.p = {c.x, q.p.y, c.y};
+        W.stream(hero.p, {}, true);
+        gDash.hint("End of the line on this map: back at Warszawa " + city.osm->platforms[trains.ride.last].name, 7);
+      }
+      return true;
+    }
+    if (act == A_CLIMB || act == A_FENCE) return false;
+    vec3 push;
+    switch (trains.meet(hero.p, push)) {
+      case Trains::BOARDED: {
+        go(A_MOVE, 0, .1f);
+        plat = -1;
+        aiming = false;
+        const auto a = trains.make(trains.track[trains.ride.track], trains.ride.n, gTime);
+        const std::string next = trains.following(a);
+        gDash.hint(next.empty() ? "On the train: get off while the doors are open" : "On the train. Next stop: Warszawa " + next, 6);
+        return true;
+      }
+      case Trains::HIT:
+        hero.hp -= .35f;
+        thrown(push);
+        return true;
+      case Trains::PUSHED:
+        if (dot(hv, push) < 0) hv -= push * dot(hv, push);
+        return false;
+      default: return false;
+    }
+  }
   void onFoot(const Input &in, float dt) {
     if (act == A_LADDER) {
       climbEscape(in,dt);
@@ -32101,6 +32160,7 @@ struct Player {
       onTheWall(in, dt);
       return;
     }
+    if (byTrain(in, dt)) return;
     noGrab -= dt;
     if (in.hit[K_ACT] && grabEscape(true)) return;
     if (in.hit[K_ACT] && W.useDoor(hero.p, hero.look, true)) {snd.play(SX_DOOR, .45f);return;}
@@ -33275,24 +33335,9 @@ struct Player {
     float yaw;
     const char *name;
   };
-  static const Refuge &refuge(vec3 p, bool law) {
-    if(city.custom) {
-      static const Refuge hospital{{-33,0,-1},0,"POWISLE"},station{{206,0,1},PI,"PRAGA"};
-      return law ? station : hospital;
-    }
-    static const Refuge H[] = {{{-77.6f, .14f, -888}, -PI * .5f, "ST. CLEMENT'S HOSPITAL"},
-                               {{1836.5f, .14f, 961}, -PI * .5f, "EAST RIVER HOSPITAL"},
-                               {{977.6f, .14f, 345}, -PI * .5f, "MIDTOWN GENERAL"},
-                               {{-1549, 40, -180}, 0, "PALISADE HOSPITAL"}},
-                        P[] = {{{176, .14f, -541.4f}, 0, "18TH PRECINCT"},
-                               {{176, .14f, 902.6f}, 0, "14TH PRECINCT"},
-                               {{1408, .14f, -313.4f}, 0, "17TH PRECINCT"},
-                               {{-1729, 40, -180}, 0, "PALISADE HEIGHTS POLICE"}};
-    const Refuge *t = law ? P : H;
-    int b = 0;
-    for (int i = 1; i < 4; i++)
-      if (len(t[i].p - p) < len(t[b].p - p)) b = i;
-    return t[b];
+  static const Refuge &refuge(vec3, bool law) {
+    static const Refuge hospital{{-33,0,-1},0,"POWISLE"},station{{206,0,1},PI,"PRAGA"};
+    return law ? station : hospital;
   }
   float black() const { return fadeT; }  // 0 clear .. 1 black, for the camera
   void ending(float dt) {
@@ -33491,6 +33536,7 @@ struct Player {
       aboard(k);
       if (hero.mode == PM_BOARD) return;
     }
+    if (hero.mode != PM_FOOT) trains.ride.on = false;
     if (hero.mode == PM_FOOT)
       onFoot(k, dt);
     else if (hero.mode == PM_SWIM)
@@ -37872,7 +37918,7 @@ struct ModeCam {
     float m = L;
     for (int i = 1; i <= 8; i++) {
       vec3 a = o + d * (L * i / 8);
-      if (terrainY(a.x, a.z) > a.y + 1.1f) {
+      if (landY(a.x, a.z, a.y) > a.y + 1.1f) {
         m = L * (i - 1) / 8;
         break;
       }
@@ -38111,7 +38157,7 @@ struct ModeCam {
       dist = R < dist ? damp(dist, R, 26, dt) : damp(dist, R, 3.5f, dt);
       float L = std::min(dist, R);
       eye = p0 + d * L;
-      float land = terrainY(eye.x, eye.z), g = std::max(W.ground(eye.x, eye.z, eye.y + .5f).y, land > piv.y + .9f && !vs ? -1e9f : land) + .24f,
+      float land = landY(eye.x, eye.z, eye.y), g = std::max(W.ground(eye.x, eye.z, eye.y + .5f).y, land > piv.y + .9f && !vs ? -1e9f : land) + .24f,
             w = waterY(eye.x, eye.z) + .22f;
       ChaseCam::aside(eye, flat(d) * -1.f, rt);
       eye.y = std::max(eye.y, std::max(g, w));
@@ -38148,9 +38194,10 @@ struct ModeCam {
       yaw=lerpAng(yaw,hero.yaw,1-expf(-12*dt));
       pitch=damp(pitch,hero.v.y<0?.43f:-.08f,8,dt);
     }
-    if (s.mode==PM_FOOT && (mode==0 || binoculars || stair) && !ended && (!player.lookBack || binoculars)) {
+    const bool rail=trains.ride.on && s.mode==PM_FOOT;
+    if (s.mode==PM_FOOT && (mode==0 || binoculars || stair || rail) && !ended && (!player.lookBack || binoculars)) {
       eyeHeight=damp(eyeHeight,player.sneaking ? 1.24f : 1.61f,15,dt);
-      v.eye=s.pos+vec3{0,eyeHeight,0};
+      v.eye=(rail?trains.seat(gTime):s.pos)+vec3{0,eyeHeight,0};
       v.at=v.eye+yawDir(yaw)*cosf(pitch)+vec3{0,-sinf(pitch),0};
       v.roll=0;
       v.fov=binoculars ? 2*atanf(tanf(.53f)/zoom) : player.aiming ? .76f : 1.06f;
@@ -42107,7 +42154,7 @@ struct EvidencePhotos {
   void bind();
 };
 static EvidencePhotos photos;
-#include "worlds/manhattan/missions.inc"
+#include "engine/missions.inc"
 // ============================================================================
 //  19. INK
 //      Everything flat is drawn with this: lettering, icons, plates, brush
@@ -44673,27 +44720,6 @@ struct Chart {
       for(auto &b:g->houses) for(auto &p:b.tri) fill(p,C(0x282f3e));
       return;
     }
-    if(city.custom) {
-      rect(-270,-180,city.west,180,walk);
-      rect(city.crest,-180,city.toe,180,C(GREEN));
-      rect(city.east,-180,350,180,walk);
-      for(auto &r:rows(city.streets)) {
-        float x=field(r,"x"),z=field(r,"z"),w=field(r,"width")/2,d=field(r,"depth")/2;
-        rect(x-w,z-d,x+w,z+d,road);
-      }
-      for(auto &r:rows(city.buildings)) if(r.get("enabled").get<bool>()) {
-        float x=field(r,"x"),z=field(r,"z"),w=field(r,"width")/2,d=field(r,"depth")/2;
-        rect(x-w,z-d,x+w,z+d,C(0x282f3e));
-      }
-      rect(city.west,city.bridge-9,city.east,city.bridge+9,road);
-      rect(city.west,86,city.east,92,dim);
-      rect(city.west,150,city.east,164,road);
-      for(int j=-52;j<=52;j++) {
-        float hw=45*sqrtf(1-j*j/(54.f*54.f));
-        rect(city.stadium.x-hw,city.stadium.y+j,city.stadium.x+hw,city.stadium.y+j+1,C(0xb24b51));
-      }
-      return;
-    }
     // the land, with streets in it and blocks laid on top; beyond the edge of play the grid goes on, fainter
     rect(SHORE_W, -FAR, SHORE_E, FAR, C(0x5b5860));
     rect(SHORE_W, stZ(ST_HI) - 6, SHORE_E, stZ(ST_LO) + 6, road);
@@ -44946,10 +44972,6 @@ struct Chart {
       marks={{"POWISLE",{-120,230},0},{"WISLA",{470,70},0},{"SKARPA",{-520,40},1},{"ELEKTROWNIA",{0,0},1},{"CN KOPERNIK",{55,-120},1},{"BUW",{-190,-205},1},{"MOST SWIETOKRZYSKI",{440,-125},1},{"PRAGA",{1450,-120},0},{"SOLEC",{300,900},0},{"CZERNIAKOW",{640,1700},0},{"MOST PONIATOWSKIEGO",{800,560},1},{"MOST LAZIENKOWSKI",{1330,1770},1},{"SASKA KEPA",{1560,1050},0}};
       return;
     }
-    if(city.custom) {
-      marks={{"POWISLE",{-60,-45},0},{"PRAGA",{250,-45},0},{"STADION NARODOWY",city.stadium,0},{"CN KOPERNIK",{22,-61},1},{"ELEKTROWNIA",{-33,-26},1},{"SKARPA",{-148,44},1},{"WISLA",{110,70},0},{"MOST SWIETOKRZYSKI",{110,city.bridge},1}};
-      return;
-    }
     auto mid = [](int i, int k) { return vec2{avX(i) + AV_P * .5f, stZ(k) - ST_P * .5f}; };
     marks = {{"TIMES SQUARE", {bwayX(150), 150}, 0}, {"CENTRAL PARK", {520, -1105}, 0},       {"GRAND TERMINAL", mid(APARK, 42), 0},
              {"EMPIRE TOWER", mid(A6, 33), 0},       {"THE GARDEN", mid(A8, 33), 0},          {"HUDSON BRIDGE", {-880, BR_Z - 34}, 0},
@@ -45069,31 +45091,7 @@ struct Chart {
       wayAt = at;
       off = best;
     }
-    if(city.custom) {
-      way={from};
-      if(!city.osm) if((from.x<city.west && to.x>city.east)||(from.x>city.east && to.x<city.west)) {
-        bool east=from.x<to.x;
-        way.push_back({east?city.west-5:city.east+5,0,city.bridge});
-        way.push_back({east?city.east+5:city.west-5,0,city.bridge});
-      }
-      way.push_back(to);wayAt=0;
-    }
-    if (!city.custom && !job.valid() && (len(to - wayTo) > 4 || wayT > 1.6f || (off > 30 && wayT > .5f))) {
-      wayT = 0;
-      wayAsk = to;
-      job = std::async(std::launch::async, [from, to, head] {
-        auto w = gMap.route(from, to, head);
-        if (!w.empty()) return w;
-        vec3 q = to;
-        float d = 1e9f;
-        for (auto &n : gMap.node)
-          if (len(flat(n.p - to)) < d) {
-            d = len(flat(n.p - to));
-            q = n.p;
-          }
-        return gMap.route(from, q, head);
-      });
-    }
+    way={from,to};wayAt=0;
     std::vector<vec2> p;
     if (len(flat(to - from)) > 14 && way.size() > 1) {
       for (size_t i = wayAt + 1; i < way.size(); i++) p.push_back({way[i].x, way[i].z});
@@ -45388,45 +45386,7 @@ struct Chart {
         {"HELL'S KITCHEN", {-60, -330}}, {"THEATER DISTRICT", {440, -228}}, {"GARMENT DISTRICT", {330, 720}},    {"MIDTOWN", {790, 114}},
         {"MIDTOWN EAST", {1300, -420}},  {"TURTLE BAY", {1580, 114}},       {"PALISADE HEIGHTS", {-1600, -520}}, {"HUDSON PIERS", {-420, 560}},
         {"MURRAY HILL", {1320, 800}}};
-    if(city.custom) {
-      if(city.osm && k>.85f) for(auto &r:city.osm->names) name(FN_DIN,13,r.p,Ink::C(Ink::PAPER),r.text.c_str(),r.angle,.03f,2);
-      if(k>.85f) for(auto &r:rows(city.streets))
-        name(FN_DIN,13,{field(r,"x"),field(r,"z")},Ink::C(Ink::PAPER),label(r,"name").c_str(),
-             field(r,"width")<field(r,"depth") ? -PI/2 : 0,.03f,2);
-    } else {
-    for (auto &d : ds) name(FN_MARK, clampf(24 * sqrtf(k / .5f), 17, 38), d.p, Ink::C(0xffffff, .80f), d.n, 0, .06f, 5);
-    for (float z : {k < .55f ? 40.f : -330.f, 560.f})
-      if (k >= .55f || z < 100) name(FN_DIN, 27, {-900, z}, Ink::C(0x7fb4c9, .9f), "HUDSON RIVER", -PI / 2, .30f, 4);
-    name(FN_DIN, 24, {1960, 40}, Ink::C(0x7fb4c9, .9f), "EAST RIVER", -PI / 2, .30f, 2);
-    const float fs = clampf(10.5f * sqrtf(k / .45f), 9.6f, 15);
-    auto road = [&](vec2 at, const std::string &s_, float hw, float rot, float tr) {
-      bool in = 2 * hw * k > fs * .72f;
-      name(FN_DIN, fs, at, in ? Ink::C(0x1d1a20) : Ink::C(Ink::PAPER, .86f), s_, rot, tr, 1.5f, false, in ? 0 : 2);
-    };  // on the road itself where it is wide enough, outlined where it is not
-    int step = k > 1.1f ? 3 : k > .55f ? 6 : 9;
-    for (int i = 0; i < AV_N; i++)
-      for (int n_ = 59 - (i * 2) % step; n_ > ST_LO; n_ -= step)
-        if (!(i > A8 && i < A5 && n_ > 58)) road({avX(i), stZ(n_) + ST_P * .5f}, AV_NAME[i], avHW(i), -PI / 2, .04f);
-    for (int n_ = 56; n_ > 35; n_ -= step) {
-      vec2 at{bwayX(stZ(n_) + 38), stZ(n_) + 38}, q = eye.to(at);
-      if (room(q.x - 12, q.y - 34, 24, 68, false)) road(at, "BROADWAY", BWAY_HW, atan2f(BWAY_D.y, BWAY_D.x), .05f);
-    }
-    int each = k > .8f ? 2 : k > .42f ? 4 : 6;
-    bool all = k > .30f;
-    for (int n_ = ST_HI - 1; n_ > ST_LO; n_--) {
-      bool wide = stHW(n_) > 7;
-      if (!all && !wide && n_ % 5) continue;
-      for (int i = n_ % 2; i < AV_N - 1; i += each)
-        if (!(n_ >= 59 && i >= A8 && i < A5) && !(n_ == 47 && i == A10))
-          road({avX(i) + AV_P * .5f, stZ(n_)}, fmt(k > .5f ? "%s %d ST" : "%s%d", i < A5 ? "W" : "E", n_), stHW(n_), 0, .02f);
-    }
-    for (int i = 0; i < 3; i++)
-      for (float z : {-1010.f, -350.f, 300.f}) road({NJ_AV[i], z}, NJ_AV_NAME[i], NJ_HW, -PI / 2, .04f);
-    for (auto &r : gMap.road)
-      if (r.kind == RK_JERSEY && k > .55f && fabsf(r.p[0].z - r.p.back().z) < 1) road({(r.p[0].x + r.p.back().x) * .5f, r.p[0].z}, r.name, NJ_HW, 0, .02f);
-    for (float z : {-600.f, 430.f}) road({RIVER_RD, z}, "RIVER RD", NJ_HW, -PI / 2, .04f);
-    for (float z : {-300.f, 600.f}) road({EDR_X, z}, "EAST RIVER DR", EDR_HW, -PI / 2, .04f);
-    }
+    if(k>.85f) for(auto &r:city.osm->names) name(FN_DIN,13,r.p,Ink::C(Ink::PAPER),r.text.c_str(),r.angle,.03f,2);
     // what is where
     if (gDash.search) {
       vec2 q = eye.to({gDash.searchAt.x, gDash.searchAt.z});
@@ -46109,13 +46069,6 @@ struct Front {
       v.at={-40,8,-20};
       return v;
     }
-    if(city.custom) {
-      focus={city.west,0,city.bridge};
-      View v;
-      v.eye={city.west-8,43,city.bridge+72+8*sinf(t*.09f)};
-      v.at={city.west+40,8,city.bridge};
-      return v;
-    }
     const auto &L = legs();
     legT += dt;
     if (leg < 0 || legT >= L[leg].len) {
@@ -46210,14 +46163,8 @@ struct Front {
     if (!title)
       return {{"RESUME", 0}, {"MAP", 1},     {"CONTROLS", 2},
               {"STATS", 3},  {"OPTIONS", 4}, {!asked ? "QUIT" : saves.lost ? "QUIT AND LOSE IT?" : "SAVE AND QUIT?", 5}};
-#ifdef _WIN32
-    const char *other=city.custom?"GO TO MANHATTAN":"GO TO POWISLE",*osm=city.osm?"GO TO POWISLE":"GO TO POWISLE 1:1";
-    if (saves.held.begun()) return {{"CONTINUE", 6}, {asked ? "START OVER?" : "NEW GAME", 7}, {other,8}, {osm,9}, {"CONTROLS", 2}, {"OPTIONS", 4}, {"QUIT", 5}};
-    return {{"OPEN CASE", 0}, {other,8}, {osm,9}, {"CONTROLS", 2}, {"OPTIONS", 4}, {"QUIT", 5}};
-#else
     if (saves.held.begun()) return {{"CONTINUE",6},{asked?"START OVER?":"NEW GAME",7},{"CONTROLS",2},{"OPTIONS",4},{"QUIT",5}};
     return {{"OPEN CASE",0},{"CONTROLS",2},{"OPTIONS",4},{"QUIT",5}};
-#endif
   }
   // The small print under an entry of the column.
   std::string note(int id) const {
@@ -46311,16 +46258,6 @@ struct Front {
         in.down[K_OLLIE] = false;
         snd.play(SX_TAPE, .35f, 0, 1.5f);
         switch (it[sel].second) {
-#ifdef _WIN32
-          case 8:
-            nextCity=city.custom?"manhattan":"powisle";
-            quit=true;
-            break;
-          case 9:
-            nextCity=city.osm?"powisle":"powisle-osm";
-            quit=true;
-            break;
-#endif
           case 0:
             act = RESUME;
             break;
@@ -46476,7 +46413,7 @@ struct Front {
         logo(66, 152, z, t * .8f);
         Hud::Fx f = Hud::ol(2);
         f.track = .06f;
-        ink.text(FN_CAPS, 19, 70, 152 + z * .60f + 42, C(Ink::PAPER, smooth(.9f, 1.3f, t)), city.osm ? "POWISLE 1:1   /   (C) OPENSTREETMAP CONTRIBUTORS, GUGIK" : city.custom ? "WARSZAWA   /   POWISLE     +     PRAGA" : "MIDTOWN CASE FILES   /   THE MISSING NEGATIVES", -1, f);
+        ink.text(FN_CAPS, 19, 70, 152 + z * .60f + 42, C(Ink::PAPER, smooth(.9f, 1.3f, t)), "POWISLE 1:1   /   (C) OPENSTREETMAP CONTRIBUTORS, GUGIK", -1, f);
       } else
         logo(66, 104, z * .72f, 9);
       column(74, page == HOME ? 322 : 300, 1);
@@ -46491,7 +46428,7 @@ struct Front {
         summary(W_ - 340, 200, 296);
       else {
         Hud::Fx f = Hud::ol(2, 0x101010, 1);
-        ink.text(FN_TAPE, 19, W_ - 44, H - 36, C(0xf4f4ee, .8f * smooth(1, 1.5f, t)), city.custom?"WISLA   /   01":"OCT 12 2002", 1, f);
+        ink.text(FN_TAPE, 19, W_ - 44, H - 36, C(0xf4f4ee, .8f * smooth(1, 1.5f, t)), "WISLA   /   01", 1, f);
       }
       return;
     }
@@ -46929,7 +46866,7 @@ void Saves::apply(const SaveData &d) {
   hud.weapWas = d.weapon;
   hud.starsWas = 0;
   hud.seeded = false;
-  const vec3 p = city.custom ? city.start : SAFE.p + yawDir(SAFE.yaw) * 2.6f;
+  const vec3 p = city.start;
   W.stream(p, {0, 0, 0}, true);
   player.fadeT = 0;
   player.toFoot(Player::freeNear(onLand(p), p.y + .5f), 0);
@@ -46959,7 +46896,6 @@ struct Game {
     show(.55f);
     W.init(show);
     chart.init();
-    if(!city.custom) Kit().puddles();
     W.stream(city.start,{},true);
     player.toFoot(city.start,0);
     show(.75f);
@@ -46972,20 +46908,8 @@ struct Game {
     traffic.init();
     police.init();
     missions.init();
-    if(city.custom) {
-      W.fountainR=0;
-      if(city.osm) {
-        vec3 p=city.start;
-        cars.spawn(VK_BMX,onLand({p.x+2,p.y+1,p.z+1}),0,VM_PARKED,rgb(0xe1562a));
-      } else {
-      cars.spawn(VK_BMX,onLand({-28,1,7.8f}),0,VM_PARKED,rgb(0xe1562a));
-      cars.spawn(VK_SEDAN,onLand({-17,1,4.6f}),0,VM_PARKED,rgb(0x235368));
-      for(int i=0;i<int(city.traffic*24);i++) {
-        float x=i%2 ? 187.4f:17.5f,z=-137.f+float(i/2)*24;
-        cars.spawn(i%3?VK_SEDAN:VK_VAN,onLand({x,1,z}),PI/2,VM_PARKED);
-      }
-      }
-    }
+    W.fountainR=0;
+    cars.spawn(VK_BMX,onLand({city.start.x+2,city.start.y+1,city.start.z+1}),0,VM_PARKED,rgb(0xe1562a));
     show(.95f);
     snd.prepare();
     for (int i = 0; i < 4; i++) tick(false);
@@ -47130,11 +47054,10 @@ struct Game {
     }
     vec3 home = hero.p;
     if (mode == TITLE) hero.p = front.focus;  // on the title the city lives where the camera flies
-    if(!city.custom || city.osm) traffic.step(DT, hero.p);
-    if(!city.custom) lots.step(hero.p);
+    traffic.step(DT, hero.p);
     police.step(DT);
     cars.step(DT);
-    int h = city.custom && !city.osm ? -1 : life.step(DT, hero.p, hero.v, hero.mode == PM_BOARD && sk8.st == SK_BAIL);
+    int h = life.step(DT, hero.p, hero.v, hero.mode == PM_BOARD && sk8.st == SK_BAIL);
     if (h >= 0 && hero.mode == PM_BOARD) {
       sk8.bump(flat(life.npc[h].p - sk8.pos));
     }
@@ -47369,14 +47292,14 @@ struct Game {
     Kit::westLive(b, v.eye);
     W.drawDoors(b, v.eye);
     bool firstPerson = (player.act==Player::A_LADDER && player.escape.interior) || mcam.binoculars || (mcam.mode==0 && !player.lookBack &&
-        (s.mode==PM_FOOT || s.mode==PM_BIKE || s.mode==PM_CAR));
+        (s.mode==PM_FOOT || s.mode==PM_BIKE || s.mode==PM_CAR)) || (trains.ride.on && s.mode==PM_FOOT);
     if (!(mode==PLAY && firstPerson && !missions.talking())) player.draw(b,s,v);
     life.draw(b, s, v);
     police.draw(b, s, v);
     drawRiders(b, s, v);
     cars.draw(s, v);
-    if(!city.custom || city.osm) traffic.drawSignals(b, v.eye);
-    if(!city.custom) harbor.draw(b, v);
+    traffic.drawSignals(b, v.eye);
+    trains.draw(v);
     missions.draw(b, s, v);
     R.dyn.upload(m, true);
     fx.emitQuads(v);
@@ -47390,7 +47313,7 @@ struct Game {
         } else gDash.say("PHOTO FAILED","Check the save folder",0xff9375,2);
       } else gDash.say("NO EVIDENCE","Center the marked suspect from the rooftop",0xff9375,2);
     }
-    if(!editingCity) front.paint(mode == PLAY, mode == REPLAY, s, v, dt, fb, pw, ph);
+    if(!bareView) front.paint(mode == PLAY, mode == REPLAY, s, v, dt, fb, pw, ph);
   }
 };
 static Game game;
@@ -47963,6 +47886,13 @@ unsigned long Window::onTerminate(id, SEL, id) {
 }
 
 int main() {
+  try {
+    city.load("worlds");  // run it from the folder of the source
+    applyCityCases();
+  } catch (const std::exception &e) {
+    fprintf(stderr, "%s\n", e.what());
+    return 1;
+  }
   id pool = msg<id>(cls("NSAutoreleasePool"), "new");
   window.run();
   msg<void>(pool, "drain");

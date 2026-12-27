@@ -583,6 +583,7 @@ struct Kit {
     return t.back().y;
   }
 
+  inline static vec4 tRailName[3];  // boards with the names of the stations and of the stop in the tunnel
   inline static vec4 tPolish[8];  // road signs: crossing, one way, bicycle, bus, P, STOP, 30, 50
   inline static vec4 tPolice, tTaxi, tPlate, tMail, tNews[4], tPay, tOneWay, tMetro, tBus, tAds[8], tTags[8], tPosters[12], tMural, tGraf, tGhost[3], tBoard,
       tHot, tWork, tMenu, tCabDoor, tPoliceDoor, tVan, tTruck, tBlade[8], tPole[2], tBanner, tBanner2, tDock, tSteel, tFlag, tDJ, tShuttle, tChalk[2], tCrown,
@@ -737,13 +738,11 @@ struct Kit {
       tPolish[6]=A.add(160,110,[=](Paint &p) {p.all(white);p.text("30",F_HELV,104,80,55,ink,150);});
       tPolish[7]=A.add(160,110,[=](Paint &p) {p.all(white);p.text("50",F_HELV,104,80,55,ink,150);});
     }
+    if(::city.osm) {
+      const char *names[]={"WARSZAWA POWI\u015aLE","WARSZAWA STADION","METRO CENTRUM NAUKI KOPERNIK"};
+      for(int i=0;i<3;i++) tRailName[i]=A.add(1024,128,[=](Paint &p) {p.all(i<2?0x16306a:0xf4f2ea);p.text(names[i],F_HELV,i<2?84:58,512,64,i<2?0xffffff:0x1c1c1c,980);});
+    }
     tGhost[0] = A.add(1340, 560, [](Paint &p) {
-      if(::city.custom) {
-        p.all(0x263336);
-        p.text("ELEKTROWNIA",F_COND,149,670,391,0xeae3d8,1190);
-        p.text("POWI\u015aLE",F_HELV,194,670,169,0xfffcf4,1170);
-        return;
-      }
       p.all(0xd9c79a);
       p.fill(0x1f3c4c, 0, 400, 1340, 160);
       p.fill(0xa8402c, 0, 388, 1340, 14);
@@ -759,12 +758,6 @@ struct Kit {
       weather(p, 79, 94, 5, .30f);
     });
     tGhost[1] = A.add(1340, 560, [](Paint &p) {
-      if(::city.custom) {
-        p.all(0x263336);
-        p.text("CENTRUM NAUKI",F_COND,149,670,391,0xeae3d8,1190);
-        p.text("KOPERNIK",F_HELV,194,670,169,0xfffcf4,1170);
-        return;
-      }
       p.all(0x2f5a46);
       p.frame(0xe4d6a4, 22, 9);
       p.text("Knicker Seltzer", F_BRUSH, 210, 560, 400, 0xefe2b4, 960, 0, 0x12281e, 12);
@@ -6300,28 +6293,6 @@ struct Kit {
       }
     }
     expose(out);
-    if(::city.loaded && !::city.custom && b.id<900) {
-      for(int i=int(out.size())-1;i>=0;--i) {
-        auto &l=out[i];
-        if(l.tier.empty()) continue;
-        auto found=::city.index.find(fmt("lot-%d-%d",b.id,i));
-        if(found==::city.index.end()) continue;
-        const auto &entry=rows(::city.buildings)[found->second];
-        if(!entry.get("enabled").get<bool>()) { out.erase(out.begin()+i); continue; }
-        l.wall=unsigned(field(entry,"color",0,16777215));
-        float a=1e6f,c=a,d=-a,f=-a;
-        for(auto pt:l.p){a=std::min(a,pt.x);c=std::min(c,pt.y);d=std::max(d,pt.x);f=std::max(f,pt.y);}
-        vec2 mid{(a+d)/2,(c+f)/2};
-        vec2 at{field(entry,"x"),field(entry,"z")};
-        vec2 scale{field(entry,"width")/(d-a),field(entry,"depth")/(f-c)};
-        auto move=[&](Poly &poly) {
-          if(len(at-mid)<.0001f && len(scale-vec2{1,1})<.0001f) return;
-          for(auto &pt:poly) pt={at.x+(pt.x-mid.x)*scale.x,at.y+(pt.y-mid.y)*scale.y};
-        };
-        move(l.p);
-        for(auto &t:l.tier) move(t.p);
-      }
-    }
     return out;
   }
   static void expose(std::vector<Lot> &out) {  // walls that no neighbour covers look over a yard and get windows
@@ -22834,8 +22805,7 @@ struct Kit {
           if (!((r + c) & 1)) star(p, 0xf0ece2, (c + 1) * cw / 10, 500 - ch + (r + 1) * ch / 12, 6.4f, 5, .42f, 0);
     });
   }
-#include "../district.inc"
-#include "../osm.inc"
+#include "../worlds/osm.inc"
   void waterFar() {
     MB m = mb();
     m.st = S(0x2a4a50, M_RIVER, .05f, 0, .3f);
@@ -22981,7 +22951,7 @@ struct World {
   }
   // The highest surface at (x, z) that is not above yMax; the land itself when nothing stands there.
   Ground ground(float x, float z, float yMax) const {
-    Ground g{terrainY(x, z), terrainN(x, z), inPark(x, z) ? Kit::parkSurf(x, z) : terrainFlat(x, z) ? SF_ASPHALT : SF_DIRT, -1};
+    Ground g{landY(x, z, yMax), landN(x, z, yMax), inPark(x, z) ? Kit::parkSurf(x, z) : terrainFlat(x, z) ? SF_ASPHALT : SF_DIRT, -1};
     for (int i : cell[cz(z) * GX + cx(x)]) {
       const Solid &s = sol[i];
       float u, v;
@@ -23058,7 +23028,7 @@ struct World {
     if (d.y > -.02f && terrainFlat(o.x, o.z) && terrainFlat(o.x + d.x * t, o.z + d.z * t)) return t;
     for (float s = 0; s < t; s += std::max(.5f, t / 40)) {
       vec3 p = o + d * s;
-      if (p.y < terrainY(p.x, p.z)) return s;
+      if (p.y < landY(p.x, p.z, p.y)) return s;
     }
     return t;
   }
@@ -23140,7 +23110,6 @@ struct World {
       }
       return;
     }
-    if(::city.custom){addTile(TK_BLOCK,0,0,-270,350,-180,180);return;}
     for (auto &b : gMap.block)
       if (b.special != BK_PARK) addTile(TK_BLOCK, b.id, 0, avX(b.i), avX(b.i + 1), stZ(b.n + 1), stZ(b.n));
     for (int n = ST_LO; n < ST_HI; n++) {
@@ -23165,11 +23134,6 @@ struct World {
   static void buildNear(const Tile &t, Kit &k) {
     if(t.kind==TK_HOUSE) { Kit::OsmTile{k,*::city.osm,-9999,9999,-9999,9999,false}.whole(t.a); return; }
     if(::city.osm) { Kit::OsmTile{k,*::city.osm,t.x0,t.x1,t.z0,t.z1,false}.build(); k.edges(); k.settle(); return; }
-    if(::city.custom) { k.district(); k.edges(); k.settle(); return; }
-    if(::city.loaded) for(auto &o:rows(::city.objects)) {
-      float x=field(o,"x"),z=field(o,"z");
-      if(t.kind==TK_BLOCK && x>=t.x0 && x<t.x1 && z>=t.z0 && z<t.z1) k.streetObject(o);
-    }
     switch (t.kind) {
       case TK_BLOCK:
         k.blockNear(gMap.block[t.a]);
@@ -23207,7 +23171,6 @@ struct World {
       else Kit::OsmTile{k,*::city.osm,t.x0,t.x1,t.z0,t.z1,true}.build();
       return;
     }
-    if(::city.custom) return;
     switch (t.kind) {
       case TK_BLOCK:
         k.blockFar(gMap.block[t.a]);

@@ -245,7 +245,7 @@
             balcony(m,c-std::min(1.35f,pitch*.5f-.06f),c+std::min(1.35f,pitch*.5f-.06f),f*F+.06f,seed%3==0,S(0xb7b2a7,M_STONE,.85f),S(0x2b3033,M_METAL,.5f),fronts[seed/3%4]);
           }
         }
-        skin(s,y,f?f*F:b.y-3-y,(f+1)*F>top-y-.6f || f==p.n-1?top-y:(f+1)*F,hs);
+        skin(s,y,f?f*F:b.y-1.2f-y,(f+1)*F>top-y-.6f || f==p.n-1?top-y:(f+1)*F,hs);
         strip(m,s.L,f*F,(f+1)*F,hs,outer,inner,frame,0x6f8389);
         if(!office) for(auto &h:hs) if(!h.door) {                    // curtains
           static const unsigned cloth[]={0xe6dfcf,0xb9a78c,0x8f5b4c,0x6f8088,0xa8a878,0xd8c8a8};

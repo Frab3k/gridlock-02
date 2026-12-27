@@ -1,64 +1,47 @@
-# Urban_Explorer - Powisle and Manhattan
+# Urban_Explorer - Powisle 1:1
 
-Windows starts on the Vistula. Follow the marked entrance on Zajecza, climb the internal stairs at Elektrownia Powisle and observe the opposite sidewalk. Switch to Manhattan in the main menu. See [the editor guide](EDYTOR.md) for map data and editing controls.
+An open-world detective game set in Powisle, Warsaw, on a 1:1 map built from OpenStreetMap. See [the map guide](MAPA.md) in Polish.
 
-## Manhattan campaign
+Select **Open Case** or **Continue** and follow the gold marker. The first case is the rooftop surveillance on Elektrownia Powisle: press **E** at the ladder and hold **W** to reach the roof. Press **B** for binoculars and use the mouse wheel to zoom. Keep the marked suspect near the centre of the screen for five seconds in total and left-click to take the evidence photograph. In the other four cases, press **E** to examine evidence. **G** opens the notebook; choose a deduction with **W/S** and confirm with **Enter**. One case includes a jump on a BMX: hold **Space** and release, and land on both wheels. Closed cases persist between sessions, an unfinished one starts over.
 
-Manhattan, October 2002. A photographer's negatives have disappeared. Follow a cab receipt, trace a courier, reconcile two clocks and identify the author of a forged demolition order. The rooftop surveillance assignment opens a five-case campaign.
+The game grew out of the Urban_Explorer port of GRIDLOCK '02 from Bijan Bowen's Claude Opus 5.6 test. The former worlds, the first small Powisle and Manhattan, are gone from this branch and remain in the older ones. The engine still holds the building code of the old city, which nothing uses.
 
-Select **Open Case** or **Continue**. The first unfinished rooftop assignment starts automatically. Follow the gold marker on 46th Street, press **E** and hold **W** to reach the roof. Look down at the opposite sidewalk and press **B** for binoculars. Use the mouse wheel to zoom between 2x and 10x. Aim with the mouse and left-click to take a required evidence photograph. Press G then H to browse photos with A/D. After the case, G opens the album directly. Photos remain in the local profile across games. Keep the man marked in gold near the center of the screen for five seconds in total. The timer stops if you look away, lose sight of him or leave the roof. Open **G** to review your observations and identify the suspect.
+## The map
 
-In the following investigations, follow the gold marker. On foot, press **E** to examine evidence. **G** opens the notebook. After both entries are collected, choose a deduction with **W/S** and confirm with **Enter**. A wrong answer lets you compare the evidence again. Follow the next contact on the map after each case.
-
-The Silent Courier includes a reconstruction on an Urban 24. Use **F** to mount the bike, hold **Space** and release to jump. Land on both wheels, then dismount to inspect the tracks. The 24-inch wheels use a radius of 0.3048 metres. The bicycle retains manuals, grinds and aerial tricks.
-
-This branch builds on the Urban_Explorer port of GRIDLOCK '02 from Bijan Bowen’s Claude Opus 5.6 test. It keeps a separate save directory. Closed cases persist between sessions. An unfinished case starts over.
-
-## Powisle stairwells
-
-Use E at an entrance and hold W to climb the internal flights. At the roof exit, press E then S to descend. Short service ladders lead from flat roofs to raised service rooms. The local grid follows the river and bridge axes. The escarpment rises 20 metres to the west. The terrain parameters and stadium centre are in world.json.
-
-## Powisle 1:1 from OpenStreetMap
-
-Choose **GO TO POWISLE 1:1** in the main menu or start the game with `--powisle-osm`. The map covers 2.6 by 2.66 km, from Nowy Swiat to Aleja Zieleniecka and from north of Most Swietokrzyski to Trasa Lazienkowska, in metres and with north up. Streets, footprints, trees, lamps, benches, bicycle stands, bus stops and pedestrian crossings come from OpenStreetMap. The ground, including the escarpment, comes from GUGiK elevation data sampled every 8 metres. Building heights use the mapped height or number of floors; the rest are estimated. Facades, the bridge tower and the fire escape on the power station are invented. Roads in tunnels are left out, roofs are flat and passages through buildings are closed.
+The map covers 2.6 by 2.66 km, from Nowy Swiat to Aleja Zieleniecka and from north of Most Swietokrzyski to Trasa Lazienkowska, in metres and with north up. Streets, footprints, trees, lamps, benches, bicycle stands, bus stops and pedestrian crossings come from OpenStreetMap. The ground, including the escarpment, comes from GUGiK elevation data sampled every 8 metres. Building heights use the mapped height or number of floors; the rest are estimated. Facades, the bridge tower and the fire escape on the power station are invented. Roofs are flat and passages through buildings are closed.
 
 About 1800 buildings can be entered. Press **E** at a door to open or close it. The larger ones have a stairwell, and an entrance hall and corridor with doors to flats or offices on every floor; small ones have a single room. The layouts are generated by [tools/interiors.py](tools/interiors.py) from the footprints and are not the real floor plans. Elektrownia Powisle has shops on galleries, the steel frame under the coal hoppers and a food hall; the Copernicus Science Centre has exhibits, a gallery and a Foucault pendulum. Both follow published descriptions, not measured drawings. Street trees, courtyard lawns, hedges and flower beds are added where OpenStreetMap has none.
 
-Cars, buses, cyclists, pedestrians, dogs and pigeons use a street and pavement network that [tools/streets.py](tools/streets.py) derives from OpenStreetMap: lanes, one-way streets, traffic lights and crossings. Cars appear and leave at the edge of the map and at tunnel mouths. Lane counts, signal timing, most road signs, parked cars, flower beds and the kiosks are generated, not surveyed. More benches, bins, lamps, bicycle stands and trees are added where OpenStreetMap has few.
+Cars, buses, cyclists, pedestrians, dogs and pigeons use a street and pavement network that [tools/streets.py](tools/streets.py) derives from OpenStreetMap: lanes, one-way streets, traffic lights and crossings. Cars appear and leave at the edge of the map. Lane counts, signal timing, most road signs, parked cars, flower beds and the kiosks are generated, not surveyed. More benches, bins, lamps, bicycle stands and trees are added where OpenStreetMap has few.
 
-The files are in worlds/powisle-osm. `py tools/import_osm.py` rebuilds geo.json from cached downloads and `--refresh` fetches current OpenStreetMap data. It needs Python with numpy. The in-game editor is off for this map. Missions keep their own coordinates in missions.json, so check them after a refresh.
+The files are in worlds/powisle-osm. `py tools/import_osm.py` rebuilds geo.json from cached downloads and `--refresh` fetches current OpenStreetMap data. It needs Python with numpy. Missions keep their own coordinates in missions.json, so check them after a refresh.
 
 Map data (c) OpenStreetMap contributors, available under the [Open Database License](https://www.openstreetmap.org/copyright). geo.json is a derived database under the same licence. Elevation data: GUGiK (Head Office of Geodesy and Cartography, Poland).
 
-## Manhattan fire escapes
+## Railway and tunnel
 
-Approach the bottom of a fire escape on foot and press **E**. Hold **W** to climb or **S** to descend. Release the key to pause safely. Press **E** at a landing to walk around. Press **E** again at the landing to reattach. Hold **W** through the landings to step onto the roof. Return to the top of the ladder and use **E**, then **S**, to climb down. **Space** jumps away from the ladder and normal fall damage applies.
+The cross-city line runs on its embankment, viaducts and bridge from the tunnel portal at Powisle to beyond the Stadion station. [tools/grade.py](tools/grade.py) smooths the profile of the streets and the tracks, fits the land to them and keeps at least 5 m of room under the railway. Red suburban trains stop for 24 seconds at Warszawa Powisle and Warszawa Stadion; blue long-distance trains pass through. Walk in through the open doors and ride along. Trains knock down whoever stands on the tracks. The Wislostrada tunnel is open to cars and people, with a bus stop halfway in each direction and stairs to the street. Platform roofs, stairs, the timetable, the look of the trains and the cross-section of the tunnel are simplified, not surveyed.
 
-## World data and engine
+## Source files
 
-On Windows, the active files live under worlds next to the executable. The build copies only missing JSON files to preserve edits. The engine builds meshes from the data and procedural templates using the bundled picojson 1.3.0 reader. [Urban_Explorer.cpp](Urban_Explorer.cpp) includes the following source files at compile time. Rebuild after editing them.
+The engine builds all meshes from the data with the bundled picojson 1.3.0 reader. [Urban_Explorer.cpp](Urban_Explorer.cpp) includes the other files at compile time.
 
 | File | Contents |
 | --- | --- |
-| [map.inc](worlds/manhattan/map.inc) | Districts, dimensions in metres, road network, lanes, signals, blocks and population settings |
-| [world.inc](worlds/manhattan/world.inc) | Procedural meshes, signs, building and prop placement, collision shapes and tile streaming |
-| [missions.inc](worlds/manhattan/missions.inc) | Investigation stages, notebook input, contacts, bike challenge and side jobs |
-| [cases.inc](worlds/manhattan/cases.inc) | Case order, prerequisites, locations, evidence, possible answers, solutions and rewards |
+| [osm_data.hpp](osm_data.hpp) | Reader for geo.json: land, streets, buildings, tunnels, railway |
+| [worlds/osm.inc](worlds/osm.inc), [interiors.inc](worlds/interiors.inc), [rail.inc](worlds/rail.inc) | Meshes and collision shapes of the map, interiors, railway and tunnels |
+| [trains.inc](trains.inc), [climb.inc](climb.inc) | Trains and climbing |
+| [engine/](engine) | Road network, props, missions and cases |
+| [worlds/powisle-osm](worlds/powisle-osm) | geo.json, missions.json, population.json and world.json |
 
-In the map, x points east, z points south and y points up. 47th Street is at z = 0.
-The two population settings in population.json default to 0.5. Set either to 1.0 to restore the original targets.
-`TRAFFIC_SHARE` scales normal road traffic and parked civilian cars. `PEDESTRIAN_SHARE` scales both nearby and distant passers-by.
-Actual counts vary by location, time and events. Police and scripted mission spawns retain their own rules.
-
-Each entry in `DEF` has a matching entry at the same index in `files`. The stage logic is in `Missions::script`.
-Keep the order of `DEF` stable because mission prerequisites and saves use numeric IDs.
-Each JSON campaign has five slots. Slot 4 opens the rooftop investigation. The other slots follow in order. Special Manhattan landmarks, street topology and the scripts behind the cases remain in C++.
+In the map, x points east, z south and y up, in metres. population.json sets traffic and pedestrians from 0 to 1.
+Keep the order of the five cases in missions.json, because saves use their numbers. Slot 4 is the rooftop case.
 
 ## Run it on Windows x64
 
 Open `build\powisle\Urban_Explorer.exe` after building. Keep the DLLs in the same folder.
 The graphics driver must support OpenGL 4.1 core. Press **F11** for full screen.
-Powisle uses the powisle subfolder. Manhattan progress is saved in `%APPDATA%\Urban_Explorer Detective\save.txt`.
+Progress is saved in `%APPDATA%\Urban_Explorer Detective\powisle-osm`.
 
 ### Build from source
 
@@ -87,22 +70,10 @@ After the Windows build, run these commands from PowerShell with the same UCRT64
 ```powershell
 $compiler = "$env:LOCALAPPDATA\GridlockBuild\ucrt64\bin\g++.exe"
 & $compiler -std=c++17 -O0 '-Wa,-mbig-obj' test-cases.cpp -o build\powisle\test-cases.exe -lSDL3 -lglew32 -lopengl32 -lcairo '-Wl,--stack,33554432'
-$env:URBAN_TEST_CITY = 'powisle'
-.\build\powisle\test-cases.exe
-$env:URBAN_TEST_CITY = 'manhattan'
 .\build\powisle\test-cases.exe
 ```
 
-The test initializes the game in a hidden OpenGL window, checks fire escape traversal, zoom limits, photo capture, album reload, surveillance and steering, moves the player to each clue, simulates airborne and landing states and checks both rejected and accepted answers. It leaves player saves untouched.
-
-### Check all fire escapes on Windows
-
-Use the same compiler and libraries as the campaign test. The sweep streams every non-water tile, climbs and descends every generated escape, and checks body clearance, support at landings and reattachment on the roof. It exits with a nonzero status on failure.
-
-```powershell
-& $compiler -std=c++17 -Og '-Wa,-mbig-obj' test-escapes.cpp -o build\powisle\test-escapes.exe -lSDL3 -lglew32 -lopengl32 -lcairo '-Wl,--stack,33554432'
-.\build\powisle\test-escapes.exe
-```
+The test initializes the game in a hidden OpenGL window, checks fire escape traversal, zoom limits, photo capture, album reload, surveillance and steering, moves the player to each clue, simulates airborne and landing states and checks both rejected and accepted answers. It leaves player saves untouched. `URBAN_RAIL=0|1|2` checks streets, tunnels and trains, `URBAN_STREETS=0|1|2` traffic and people, `URBAN_HOUSES=n` doors and stairs, and `URBAN_CLIMB=n` climbing.
 
 ## Run it on macOS
 
@@ -117,7 +88,7 @@ clang++ -std=c++17 -O2 Urban_Explorer.cpp -o Urban_Explorer \
 ./Urban_Explorer
 ```
 
-The game uses macOS frameworks and needs no extra assets or libraries.
+The game uses macOS frameworks and reads the map from `worlds`, so start it in this folder. The macOS version has not been tried since the map became the only world.
 
 ## Climbing
 

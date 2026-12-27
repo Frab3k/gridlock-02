@@ -166,21 +166,22 @@ def shape(land, osm, line, width, cars, num, bounds):
         for a, b, i, j in zip(w['p'], w['p'][1:], w['i'], w['i'][1:]): paint(a, b, h[i], h[j], w['hw'], w['rank'], 5.8 if w['road'] else 2.5, 13 if w['road'] else 6)
     natural = land.dry.copy(); level_ = np.where(den > 0, num_/np.maximum(den, 1e-12), natural); land.dry = natural + (level_ - natural)*full
     tubes = []
-    def cover(p, top, hw):                                 # enough earth over a tunnel
-        for (x, z, y), (u, v, q) in zip(p, p[1:]):
-            for j in range(max(0, int((min(z, v)-hw-land.z0)//ST)), min(gz-1, int((max(z, v)+hw-land.z0)//ST)+1)+1):
-                for i in range(max(0, int((min(x, u)-hw-land.x0)//ST)), min(gx-1, int((max(x, u)+hw-land.x0)//ST)+1)+1):
+    def cover(p, top, hw, more=0):                         # enough earth over a tunnel, and a little in front of its ends: the land there is cut away
+        for n_, ((x, z, y), (u, v, q)) in enumerate(zip(p, p[1:])):
+            e0, e1 = more if n_ == 0 else 0, more if n_ == len(p) - 2 else 0
+            for j in range(max(0, int((min(z, v)-hw-more-land.z0)//ST)), min(gz-1, int((max(z, v)+hw+more-land.z0)//ST)+1)+1):
+                for i in range(max(0, int((min(x, u)-hw-more-land.x0)//ST)), min(gx-1, int((max(x, u)+hw+more-land.x0)//ST)+1)+1):
                     c = (land.x0 + i*ST, land.z0 + j*ST); d = unit((x, z), (u, v)); L = math.dist((x, z), (u, v)); s = (c[0]-x)*d[0] + (c[1]-z)*d[1]; o = abs((c[1]-z)*d[0] - (c[0]-x)*d[1])
-                    if -.01 <= s <= L + .01 and o < hw: land.dry[j, i] = max(land.dry[j, i], y + (q-y)*s/L + top)
+                    if -.01 - e0 <= s <= L + .01 + e1 and o < hw: land.dry[j, i] = max(land.dry[j, i], y + (q-y)*min(1, max(0, s/L)) + top)
     heights = {}
     for w in ways:
         if w['bridge'] or w['tube']:
             for n_, i in zip(w['n'], w['i']): heights[n_] = float(h[i])
         if w['tube']:
-            p = [(*q, float(h[i])) for q, i in zip(w['p'], w['i'])]; o = w['hw'] + 1.5; cover(p, CLEAR + 1.3, o + 4)
+            p = [(*q, float(h[i])) for q, i in zip(w['p'], w['i'])]; o = w['hw'] + 1.5; cover(p, CLEAR + 1.3, o + 4, 5.7)
             tubes.append(dict(k='road', clear=CLEAR, open=0, cap=[1, 1], p=[[x, y, z, -o, o, 0] for x, z, y in p]))
             for end in (0, -1):                            # the last metres in front of the portal, where the land is cut away
-                m = [(*w['p'][end], float(h[w['i'][end]]))]; left = 6.5; at, came = w['i'][end], w['id']
+                m = [(*w['p'][end], float(h[w['i'][end]]))]; left = 12; at, came = w['i'][end], w['id']
                 while left > .01:
                     v = next(v for v in ways if v['id'] != came and v['road'] and at in (v['i'][0], v['i'][-1])); q = list(zip(v['p'], v['i'])); q = q if q[0][1] == at else q[::-1]
                     for c, i in q[1:]:

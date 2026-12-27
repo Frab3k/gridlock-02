@@ -36,9 +36,9 @@ try {
         }
     }
     Copy-UrbanExplorerDependencies $exe
-    Copy-Item -LiteralPath EDYTOR.md -Destination $output.FullName
+    Copy-Item -LiteralPath MAPA.md -Destination $output.FullName
     Copy-Item -LiteralPath vendor/picojson.h -Destination (Join-Path $output.FullName "picojson-notice.txt")
-    foreach ($city in 'manhattan','powisle','powisle-osm') {
+    foreach ($city in 'powisle-osm') {
         $dest = New-Item -ItemType Directory -Force (Join-Path $output.FullName "worlds\$city")
         foreach ($json in Get-ChildItem "worlds\$city\*.json") {
             $to = Join-Path $dest.FullName $json.Name

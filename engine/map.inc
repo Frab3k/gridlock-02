@@ -20,8 +20,8 @@ static const char *AV_NAME[AV_N] = {"12 AV", "11 AV",      "10 AV",   "9 AV",   
 
 static inline float avX(int i) { return AV_X0 + AV_P * i; }                            // centre line of an avenue
 static inline float stZ(int n) { return (47 - n) * ST_P; }                             // centre line of a street
-static inline float avHW(int i) { if(city.loaded && !city.custom && i>=0 && i<14) return number(rows(city.streets.get("avenues"))[i]); return i == A12 ? 13.f : i == APARK ? 11.f : 8.f; }  // half width of the roadway, kerb to centre
-static inline float stHW(int n) { if(city.loaded && !city.custom && n>=33 && n<=60) return number(rows(city.streets.get("streets"))[n-33]); return n == 34 || n == 42 || n == 57 || n == 59 ? 9.f : 6.f; }
+static inline float avHW(int i) { return i == A12 ? 13.f : i == APARK ? 11.f : 8.f; }  // half width of the roadway, kerb to centre
+static inline float stHW(int n) { return n == 34 || n == 42 || n == 57 || n == 59 ? 9.f : 6.f; }
 static inline int avDir(int i) {
   return i == A12 || i == APARK ? 0 : i == A10 || i == A8 || i == A6 || i == AMAD || i == A3 || i == A1 ? 1 : -1;
 }                                                                                                        // 1 uptown (-z), -1 downtown (+z), 0 both
@@ -38,7 +38,7 @@ static const float PARK_X0 = 277, PARK_X1 = 779, PARK_Z0 = -1420, PARK_Z1 = -926
 static const vec2 POND{655, -1010};
 static const float POND_R = 46, POND_Y = -.35f;
 static inline bool inPark(float x, float z) { return x > PARK_X0 && x < PARK_X1 && z < PARK_Z1; }
-static inline bool inRiver(float x, float z) { if(city.osm) return city.osm->wet(x,z); if(city.custom) return x>city.west && x<city.east; return (x < SHORE_W && x > NJ_SHORE) || x > SHORE_E; }
+static inline bool inRiver(float x, float z) { if(city.osm) return city.osm->wet(x,z); return (x < SHORE_W && x > NJ_SHORE) || x > SHORE_E; }
 
 // The bridge: up the 57th Street corridor from 10th Avenue, over 11th and 12th, across the Hudson onto the cliff top.
 static const float BR_Z = -760, BR_HW = 10, BR_OUT = 12.8f, BR_X0 = -98, BR_X1 = -470, BR_X2 = NJ_TOP, BR_Y1 = 28, BR_YM = 43, BR_TOWER_E = -590,
@@ -405,15 +405,26 @@ static float parkHill(float x, float z) {
 // Height of the land itself (no kerbs, decks or buildings).
 static float terrainY(float x, float z) {
   if(city.osm) return city.osm->at(x,z);
-  if(city.custom) return inRiver(x,z)?RIVERBED:city.relief*sat((city.toe-x)/(city.toe-city.crest));
+ 
   if (x >= SHORE_W && x <= SHORE_E) return inPark(x, z) ? parkHill(x, z) : 0;
   return x > SHORE_E ? RIVERBED : njY(x, z);
 }
-static inline bool terrainFlat(float x, float z) { if(city.osm) return false; if(city.custom) return x<=city.crest || x>=city.toe; return x >= SHORE_W && x <= SHORE_E ? !inPark(x, z) : x < NjLand::CX0 && !inPit(x, z); }
+static inline bool terrainFlat(float x, float z) { if(city.osm) return false; return x >= SHORE_W && x <= SHORE_E ? !inPark(x, z) : x < NjLand::CX0 && !inPit(x, z); }
 static vec3 terrainN(float x, float z) {
   if (terrainFlat(x, z)) return {0, 1, 0};
   const float e = .4f;
   return norm(vec3{terrainY(x - e, z) - terrainY(x + e, z), 2 * e, terrainY(x, z - e) - terrainY(x, z + e)});
+}
+// The land as something at height y meets it: in a tunnel that is the floor of the tunnel.
+static inline float landY(float x, float z, float y) { return city.osm ? city.osm->land(x, z, y) : terrainY(x, z); }
+static vec3 landN(float x, float z, float y) {
+  if (!city.osm) return terrainN(x, z);
+  bool sunk;
+  city.osm->land(x, z, y, &sunk);
+  if (!sunk) return terrainN(x, z);
+  const float e = .3f, c = landY(x, z, y);
+  auto h = [&](float a, float b) { float q = landY(a, b, y); return fabsf(q - c) > .5f ? c : q; };   // not across a wall
+  return norm(vec3{h(x - e, z) - h(x + e, z), 2 * e, h(x, z - e) - h(x, z + e)});
 }
 static inline float waterY(float x, float z) {
   return inRiver(x, z) ? WATER_Y : len(vec2{x, z} - POND) < POND_R + 6 && inPark(x, z) ? POND_Y : -1e9f;
@@ -511,7 +522,7 @@ static int specialAt(int i, int n) {
 }
 static int districtAt(vec3 p) {
   if(city.osm) return inRiver(p.x,p.z)?DS_BRIDGE:city.osm->east(p.x,p.z)?DS_EAST:DS_HELLS;
-  if(city.custom) return p.x<=city.west?DS_HELLS:p.x>=city.east?DS_EAST:DS_BRIDGE;
+ 
   if (p.x < NJ_SHORE || onFill(p.x, p.z)) return DS_JERSEY;
   if (fabsf(p.z - BR_Z) < 16 && p.x < BR_X0 && p.y > 4) return DS_BRIDGE;
   if (p.x < SHORE_W || p.x > SHORE_E) return p.x < SHORE_W && p.y > -1 ? DS_PIERS : DS_RIVER;
@@ -924,7 +935,7 @@ struct RoadMap {
           for(size_t m=0;m<c.size();m++) {
             const vec3 d=norm(flat(c[std::min(m+1,c.size()-1)]-c[m?m-1:0]));
             vec3 q=c[m]+vec3{-d.z,0,d.x}*of[k];
-            if(!s.bridge) q.y=g.at(q.x,q.z)+.05f;
+            if(!s.bridge) q.y=g.land(q.x,q.z,q.y)+.05f;   // the roadway, also in the cutting before a tunnel
             l.p.push_back(q);
           }
           seal(l);
@@ -939,9 +950,9 @@ struct RoadMap {
     for(int i=straight;i<int(lane.size());i++) {                    // paths across a junction lie on the ground as well
       Lane &l=lane[i];
       bool up=false;
-      for(vec3 q:{l.p[0],l.p.back()}) up|=fabsf(q.y-g.at(q.x,q.z)-.05f)>.4f;
+      for(vec3 q:{l.p[0],l.p.back()}) up|=fabsf(q.y-g.land(q.x,q.z,q.y)-.05f)>.4f;
       if(up) continue;
-      for(auto &q:l.p) q.y=g.at(q.x,q.z)+.05f;
+      for(auto &q:l.p) q.y=g.land(q.x,q.z,q.y)+.05f;
       seal(l);
     }
     hash();
@@ -1133,15 +1144,6 @@ struct RoadMap {
           float s=len(q-d*sat(dot(q,d)/std::max(dot(d,d),.01f)))-r.width*.5f;
           if(s<best) {best=s;result=r.name.c_str();}
         }
-      return result;
-    }
-    if(city.custom) {
-      if(inRiver(p.x,p.z)) return "Most Swietokrzyski";
-      const char *result="Bulwary Wislane";float best=40;
-      for(auto &r:rows(city.streets)) {
-        float d=std::max(0.f,fabsf(p.x-field(r,"x"))-field(r,"width")/2)+std::max(0.f,fabsf(p.z-field(r,"z"))-field(r,"depth")/2);
-        if(d<best){best=d;result=label(r,"name").c_str();}
-      }
       return result;
     }
     int l = nearest(p, nullptr, {0, 0, 0}, false, 26);

@@ -27,7 +27,7 @@
   static bool gripAt(vec3 p, vec3 n) {  // room for fingers on top and for a body in front
     const vec3 q = p + n * (OFF + .02f);
     return !filled(p - n * .05f + vec3{0, .08f, 0}) && !filled(p + n * .07f - vec3{0, .05f, 0}) && !filled(q - vec3{0, .25f, 0}) && !filled(q - vec3{0, .95f, 0}) &&
-           terrainY(q.x, q.z) < p.y - .6f;
+           landY(q.x, q.z, p.y) < p.y - .6f;
   }
   // Calls fn(hold without a point) for every edge of a solid that may be held.
   template <class Fn>

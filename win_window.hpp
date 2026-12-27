@@ -20,7 +20,6 @@ static int keySource(SDL_Scancode code) {
     default: return -1;
   }
 }
-#include "city_editor.hpp"
 struct Desktop {
   SDL_Window *win = nullptr;
   SDL_GLContext ctx = nullptr;
@@ -67,27 +66,6 @@ struct Desktop {
     if (e.type==SDL_EVENT_QUIT || e.type==SDL_EVENT_WINDOW_CLOSE_REQUESTED) quit=true;
     if (e.type==SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED || e.type==SDL_EVENT_WINDOW_DISPLAY_CHANGED) place();
     if (!ready) return;
-    if(e.type==SDL_EVENT_KEY_DOWN && !e.key.repeat && game.mode==Game::PLAY) {
-      auto code=e.key.scancode;
-      if(code==SDL_SCANCODE_F2 || code==SDL_SCANCODE_F5 || editingCity) {
-        if(!editingCity && (hero.mode!=PM_FOOT || player.act==Player::A_LADDER || missions.notebook)) {
-          gDash.hint("Stand on foot and close the notebook first",2);
-          return;
-        }
-        held.none(game.in);
-        editor.key(code);
-        return;
-      }
-    }
-    if(editingCity) {
-      if(e.type==SDL_EVENT_MOUSE_WHEEL) editor.zoom(e.wheel.y);
-      if(e.type==SDL_EVENT_MOUSE_MOTION && grabbed) editor.pan(e.motion.xrel,e.motion.yrel);
-      if(e.type==SDL_EVENT_MOUSE_BUTTON_DOWN && e.button.button==SDL_BUTTON_LEFT) {
-        if(!grabbed) grab(true); else editor.key(SDL_SCANCODE_SPACE);
-      }
-      if(e.type==SDL_EVENT_WINDOW_FOCUS_LOST) grab(false);
-      return;
-    }
     auto &in=game.in;
     switch(e.type) {
       case SDL_EVENT_WINDOW_FOCUS_LOST:
@@ -139,7 +117,7 @@ struct Desktop {
     SDL_GL_SwapWindow(win);
   }
   void run() {
-    saves.open(Saves::folder()+(city.custom?"/"+city.dir.filename().string():std::string()));
+    saves.open(Saves::folder()+("/"+city.dir.filename().string()));
     game.init([this](float k){ loading(k); });
     game.warm(0,w,h,scale,[this](float k){ loading(.95f+.05f*k); });
     game.in=Input();
@@ -160,8 +138,7 @@ struct Desktop {
       if (R.dozing) SDL_Delay(40);
       double t=now();
       float dt=pace.step(t);
-      if(editingCity) editor.frame(w,h,scale*R.scale,dt);
-      else game.frame(dt,0,w,h,scale*R.scale);
+      game.frame(dt,0,w,h,scale*R.scale);
       pace.cost(std::max(float(now()-t)*1000,R.gpuMs));
       double delay=pace.wait(now());
       if (delay>0) SDL_DelayPrecise(Uint64(delay*1e9));
@@ -172,12 +149,9 @@ struct Desktop {
     saves.quit(); grab(false); snd.stop(); W.shut();
   }
 };
-int main(int argc, char **argv) {
-  std::string world=argc<2?"powisle":argv[1];
-  if(world.rfind("--",0)==0) world=world.substr(2);
-  if(world!="manhattan" && world!="powisle-osm") world="powisle";
+int main(int, char **) {
   try {
-    city.load(std::filesystem::u8path(SDL_GetBasePath())/"worlds",world);
+    city.load(std::filesystem::u8path(SDL_GetBasePath())/"worlds");
     applyCityCases();
   } catch(const std::exception &e) {
     fprintf(stderr,"%s\n",e.what());
@@ -190,18 +164,10 @@ int main(int argc, char **argv) {
     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR,"Urban_Explorer",SDL_GetError(),app.win);
     return 1;
   }
-  SDL_SetWindowTitle(app.win,("Urban_Explorer  /  "+label(city.info,"name")+"  /  F2 Editor   F5 Reload").c_str());
+  SDL_SetWindowTitle(app.win,("Urban_Explorer  /  "+label(city.info,"name")).c_str());
   app.run();
   SDL_GL_DestroyContext(app.ctx);
   SDL_DestroyWindow(app.win);
   SDL_Quit();
-  if(!nextCity.empty()) {
-    wchar_t exe[32768];
-    GetModuleFileNameW(nullptr,exe,32768);
-    std::wstring cmd=L"\""+std::wstring(exe)+L"\" --"+std::wstring(nextCity.begin(),nextCity.end());
-    STARTUPINFOW si{}; si.cb=sizeof(si); PROCESS_INFORMATION proc{};
-    if(!CreateProcessW(exe,cmd.data(),nullptr,nullptr,FALSE,0,nullptr,nullptr,&si,&proc)) return 1;
-    CloseHandle(proc.hThread); CloseHandle(proc.hProcess);
-  }
   return 0;
 }

@@ -9,8 +9,9 @@
       const float e=g.step*.75f;
       return norm(vec3{g.at(x-e,z)-g.at(x+e,z),2*e,g.at(x,z-e)-g.at(x,z+e)});
     }
-    void sheet(MB &m,const Poly &p,float lift) {
-      if(p.size()<3 || fabsf(polyArea(p))<1e-4f) return;
+#include "rail.inc"
+    void sheet(MB &m,const Poly &p,float lift) {outside(p,0,[&](const Poly &q) {lay(m,q,lift);});}
+    void lay(MB &m,const Poly &p,float lift) {
       const bool rev=polyArea(p)>0;
       uint32_t first=0;
       for(size_t i=0;i<p.size();i++) {
@@ -262,7 +263,7 @@
           else if(b.mat<2 && L>2.2f) {windows(m,l,L,0,L,b.low,H);k.trims(m,l,L,0,L,b.low,H-.3f,b.mat==1?rgb(0x565c60):rgb(b.wall)*.78f);}
           else {m.st=S(b.wall,M_PLAIN,.9f);flatWall(m,0,L,b.low,H);}
           m.st=S(rgb(b.wall)*.62f,M_STONE,.9f);
-          if(b.low<1) flatWall(m,0,L,-2,0);
+          if(b.low<1) flatWall(m,0,L,-1.2f,0);
           if(far || L<1) continue;
           k.ledge(m,-.07f,L+.07f,H-.29f,H+.05f,.24f,S(rgb(b.wall)*.62f,M_STONE,.9f),-.02f);
           if(b.low<1 && b.mat<2) m.box({L*.5f,.35f,.03f},{L*.5f,.35f,.04f});
@@ -293,6 +294,11 @@
 #include "interiors.inc"
     // A house with a floor plan has a tile of its own; its street tile keeps a solid block in its place until that is loaded.
     void whole(int i) {
+      const size_t from=k.sol.size();
+      inside(i);
+      clearTunnels(from);
+    }
+    void inside(int i) {
       const House &b=g.houses[i];
       const std::string &t=b.plan->kind;
       if(t=="mall") powerStation(b);
@@ -392,17 +398,28 @@
       auto wall=[&](vec2 a,vec2 b) {
         vec2 c=(a+b)*.5f;
         if(!mine(c.x,c.y)) return;
+        if(fabsf(c.y-g.z0)<.1f && c.x>g.n0 && c.x<g.n1) return;                  // the way to the station beyond the edge
+        bool line=false;
+        for(auto &t:g.tracks) if(c.y<g.z0+1 && t.p.p.size()) for(size_t i=0;i<t.p.p.size();i++) line|=len(vec2{t.p.p[i].p.x,t.p.p[i].p.z}-c)<5.5f;
         float L=len(b-a),yaw=atan2f(b.y-a.y,b.x-a.x),y=std::max(g.at(a.x,a.y),g.at(b.x,b.y));
         k.solid(SOL_BOX,{c.x,0,c.y},{L*.5f+.1f,0,.6f},yaw,-9,y+60,y+60,SF_BRICK);
-        if(y<-1.6f) return;
+        if(y<-1.6f || line) return;
         MB m=k.mb();m.X=mAt({c.x,y+.6f,c.y},yaw);m.st=S(0x4f6b3c,M_GRASS,.95f);
         m.box({0,0,0},{L*.5f,1.5f,.55f});
       };
       for(float x=g.x0;x<g.x1;x+=4) {wall({x,g.z0},{x+4,g.z0});wall({x,g.z1},{x+4,g.z1});}
+      if(g.n1>g.n0) {
+        for(float x=g.n0;x<g.n1;x+=4) wall({x,g.nz0},{x+4,g.nz0});
+        for(float z=g.nz0;z<g.z0;z+=4) {wall({g.n0,z},{g.n0,z+4});wall({g.n1,z},{g.n1,z+4});}
+      }
       for(float z=g.z0;z<g.z1;z+=4) {wall({g.x0,z},{g.x0,z+4});wall({g.x1,z},{g.x1,z+4});}
     }
     void build() {
+      findPits();
       ground();
+      tubes();
+      railway();
+      const size_t mineOnly=k.sol.size();
       crossings();
       for(auto &b:g.beds) if(mine(b.p.x,b.p.y)) bed(b);
       int seed=0;
@@ -502,6 +519,7 @@
           if(s%5<3) flowers(m,{x,y,z},.7f,.7f,0,12,r);
         }
       }
+      clearTunnels(mineOnly);
     }
   };
   // Water, and a plain backdrop past the edge of the elevation data.
@@ -512,6 +530,12 @@
     for(float x=-3000;x<3000;x+=200) for(float z=-3000;z<3000;z+=200)
       m.quad({x,WATER_Y,z+200},{x+200,WATER_Y,z+200},{x+200,WATER_Y,z},{x,WATER_Y,z});
     const float X0=g.tx,Z0=g.tz,X1=X0+(g.nx-1)*g.step,Z1=Z0+(g.nz-1)*g.step;
+    for(auto &t:g.tracks) {
+      const auto &q=t.p.p;const vec3 a=q.back().p,d=norm(a-q[q.size()-2].p),b=a+d*950.f,n=norm(vec3{-d.z,0,d.x})*2.2f,h{0,a.y-2,0};
+      m.st=S(0x6f675c,M_ROOF,.95f);m.quad(a+n,b+n,b-n,a-n);
+      m.st=S(0x9a9284,M_STONE,.9f);m.quad(a-n,b-n,b-n-h,a-n-h);m.quad(b+n,a+n,a+n-h,b+n-h);
+    }
+    m.st=S(0x6d7a55,M_GRASS,.95f);
     Rng r(1944);
     for(float x=-3000;x<3000;x+=100) for(float z=-3000;z<3000;z+=100) {
       vec2 c{x+50,z+50};

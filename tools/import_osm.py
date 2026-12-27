@@ -317,6 +317,8 @@ def main():
             s, tri = pieces(s)
             if not tri: count('broken outlines'); continue
             hgt, how = height(t, size); name = t.get('name', '')
+            hall = name == 'Dworzec PKP Powi\u015ble'      # stands on the roof of the railway tunnel; a little further back, to leave room for the stairs
+            if hall: s, tri = ([[(x - 7, z + 3.8) for x, z in q] for q in o] for o in (s, tri))
             if how == 'default':
                 got = [height(q, 100) for c, q in parts if inside(c, s)]
                 got = [h for h, w in got if w != 'default']
@@ -327,6 +329,8 @@ def main():
             if t.get('building') == 'stadium' and size > 20000: name, hgt = name or 'Stadion Narodowy', min(hgt, 42)      # mapped with its spire
             count('building height from ' + how)
             ground = [land.at(*v) for v in s[0]]; lo = min(ground); c = center(s[0])
+            if hall: lo = sorted(ground)[len(ground)//2]
+            if k == 'roof': lo = max(ground)               # a canopy must clear the highest ground below it
             if lo < -1.6: lo = min([g for g in ground if g > -1.6] or [2])
             r = rnd(e['id']); wall = colour(t.get('building:colour'))
             style, material = int(r * 997) % 4, 0
@@ -434,6 +438,10 @@ def main():
         kind = 'rail' if rail_way else 'steps' if hw == 'steps' else 'road' if hw.replace('_link', '') in CARS else 'cycle' if hw == 'cycleway' else 'walk'
         rank = streets.RANK.get((hw or '').replace('_link', ''))
         (bridges if bridge else roads).append(dict(id=e['id'], name=t.get('name', ''), k=kind, w=round(w, 2), p=full, n=e['nodes'], hw=hw or 'rail', t=t, rank=rank, bridge=bridge))
+    for u in tubes:                                    # stairs that now lead under ground
+        if u['k'] != 'stairs': continue
+        c = ((u['p'][0][0] + u['p'][1][0])/2, (u['p'][0][2] + u['p'][1][2])/2)
+        roads = [r for r in roads if r['k'] != 'steps' or math.dist(((r['p'][0][0] + r['p'][-1][0])/2, (r['p'][0][1] + r['p'][-1][1])/2), c) > 5]
     # heights of the bridges, with the stairs that lead up to them
     grounded = {}
     for r in roads:
@@ -472,7 +480,14 @@ def main():
     for w in tubes_:                                   # both tubes of the tunnel, and where the streets run into them
         for n in w['n']: heights[n] = sunk[n] + .05
     mouths = {w['n'][i] for w in tubes_ for i in (0, -1)}
-    def height_at(n, q, bridge): return heights[n] if n in heights and (bridge or n in mouths) else land.at(*q) + .05
+    def cutting(q):                                    # the roadway in front of a portal lies below the land of the height grid
+        for u in tubes:
+            if u['k'] != 'road' or not u['open']: continue
+            a, b = u['p']; L = math.dist((a[0], a[2]), (b[0], b[2])); d = streets.unit((a[0], a[2]), (b[0], b[2])); s = (q[0]-a[0])*d[0] + (q[1]-a[2])*d[1]
+            if -.5 < s < L + .5 and abs((q[1]-a[2])*d[0] - (q[0]-a[0])*d[1]) < b[4] + .5: return a[1] + (b[1]-a[1])*s/L + .05
+    def height_at(n, q, bridge):
+        c = None if n in heights else cutting(q)
+        return c if c is not None else heights[n] if n in heights and (bridge or n in mouths) else land.at(*q) + .05
 
     # traffic and pavements
     cross_ = [e for e in nodes_.values() if e['tags'].get('highway') == 'crossing']
