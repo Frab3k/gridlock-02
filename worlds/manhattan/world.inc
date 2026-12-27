@@ -11,7 +11,7 @@ struct Solid {
   SolidType t;
   float cx, cz, hx, hz, cs, sn, y0, ya, yb, R;
   int surf;
-  bool thin;
+  bool thin, trim = false;  // trim: a sill, cornice or balcony drawn on a wall
   int prop = -1, np = 0;
   vec2 pt[6];  // wedge/quarter rise along local +x from ya to yb. poly: convex outline pt[0..np) around (cx, cz), wound so the inside is on the left of each
                // edge in (x, z). prop: index into World::prop, or -1
@@ -402,7 +402,7 @@ struct Kit {
           if ((dx>-.35f && dx<w+.35f && z>-.35f && z<2.25f) || len(flat(base-e.landing(0)))<1.f) return false;
         }
         for (const auto &s:sol) {
-          if (s.yb<base.y+.35f || s.y0>base.y+r.base+r.floors*r.rise ||
+          if (s.trim || s.yb<base.y+.35f || s.y0>base.y+r.base+r.floors*r.rise ||
               fabsf(s.cx-base.x)>s.hx+s.hz+5 || fabsf(s.cz-base.z)>s.hx+s.hz+5) continue;
           float u,v;
           if (s.local(base.x,base.z,u,v,.34f)) return false;
@@ -418,6 +418,14 @@ struct Kit {
         float x=r.wall*.25f+((i%2) ? -1 : 1)*((i+1)/2)*.5f;
         if (x>=.1f && x+w<=r.wall-.1f && fits(x)) {
           escapeLite(m,x,w,r.base,r.floors,r.rise,r.seed);
+          for (auto &s:sol) if (s.trim) {                      // a sill of the next house in the way of the stairs is only to be seen
+            bool in=false;
+            for (float dx=.1f;dx<w && !in;dx+=.2f) for (float z=.33f;z<2 && !in;z+=.12f) {
+              vec3 q=xform(m.X,{x+dx,0,z});float u,v;
+              in=s.local(q.x,q.z,u,v,.02f);
+            }
+            if (in) s.y0=s.ya=s.yb=-100;
+          }
           break;
         }
       }
@@ -3532,12 +3540,15 @@ struct Kit {
     m.quad({x1, y, -dp}, {x1, y, 0}, {x1, y1, 0}, {x1, y1, -dp});
     m.quad({x, y1, -dp}, {x1, y1, -dp}, {x1, y1, 0}, {x, y1, 0});
     m.st = S(trim, M_STONE, .8f, 0, 1);
-    m.bbox({x - .08f, y - .1f, -dp}, {x1 + .08f, y, .09f}, 16);
+    m.bbox({x - .08f, y - .1f, -dp}, {x1 + .08f, y, .18f}, 16);
+    hold(m, x - .08f, x1 + .08f, y - .1f, y, .18f);
     if (kind == 0) {
-      m.bbox({x - .12f, y1, -.02f}, {x1 + .12f, y1 + .22f, .05f}, 16);
+      m.bbox({x - .12f, y1, -.02f}, {x1 + .12f, y1 + .22f, .10f}, 16);
+      hold(m, x - .12f, x1 + .12f, y1, y1 + .22f, .10f);
       if (hash & 1) m.bbox({x + w * .5f - .1f, y1 - .02f, 0}, {x + w * .5f + .1f, y1 + .28f, .09f}, 16);
     } else if (kind == 2) {
       m.bbox({x - .12f, y1, -.02f}, {x1 + .12f, y1 + .14f, .10f}, 16);
+      hold(m, x - .12f, x1 + .12f, y1, y1 + .14f, .10f);
       for (float s : {x - .12f, x1}) m.bbox({s, y, -.02f}, {s + .12f, y1, .05f}, 16);
     }
     Finish fr = S(kind == 3 ? 0x2c3230 : kind == 1 ? 0x3a4440 : 0xd8d2c4, M_PLAIN, .5f);
@@ -3637,7 +3648,8 @@ struct Kit {
       if (o.t == 3) m.st = S(0x9cb8b0, M_STONE, .25f, 0, 0);
       m.quad({o.x, y0, -dp}, {x, y0, -dp}, {x, y1, -dp}, {o.x, y1, -dp});
       m.st = S(trim, M_STONE, .8f, 0, 1);
-      m.bbox({o.x - .08f, y0 - .1f, -dp}, {x + .08f, y0, .08f}, 16);
+      m.bbox({o.x - .08f, y0 - .1f, -dp}, {x + .08f, y0, .16f}, 16);
+      hold(m, o.x - .08f, x + .08f, y0 - .1f, y0, .16f);
       m.bbox({o.x - .12f, y1, -.02f}, {x + .12f, y1 + .2f, .05f}, 16);
     }
     m.st = wall;
@@ -6551,6 +6563,44 @@ struct Kit {
     return S(rgb(l.wall) * shade, l.mat == M_CURTAIN || (l.style >= 1 && l.style <= 5) ? M_STONE : M_BRICK, .9f, 0, .5f);
   }
   // The upper floors: one quad whose shader draws the windows, scaled so that a whole number of bays fits.
+  // ---- things on a wall that hands and feet can use: whatever is drawn here is solid as well. Facade frame, z outwards ----
+  void hold(const MB &m, float x0, float x1, float y0, float y1, float z1, float z0 = 0) {
+    if (farView || x1 - x0 < .02f) return;
+    const vec3 c = xform(m.X, {(x0 + x1) * .5f, y1, (z0 + z1) * .5f}), r = xdir(m.X, {1, 0, 0});
+    const int i = solid(SOL_BOX, c, {(x1 - x0) * .5f, 0, (z1 - z0) * .5f}, atan2f(r.z, r.x), c.y - (y1 - y0), c.y, c.y, SF_CONCRETE, true);
+    if (i >= 0) sol[i].trim = true;
+  }
+  void ledge(MB &m, float x0, float x1, float y0, float y1, float z1, Finish f, float z0 = 0) {
+    m.st = f;
+    m.bbox({x0, y0, z0}, {x1, y1, z1}, 16);
+    hold(m, x0, x1, y0, y1, z1, z0);
+  }
+  // Sills, lintels and jambs in front of the windows that `windows` paints with the same arguments. High buildings get one course along every storey.
+  void trims(MB &m, const Lot &l, float W, float x0, float x1, float y0, float y1, vec3 tone) {
+    if (farView) return;
+    static const float WR[8][3] = {{.62f, .90f, 2.75f}, {.74f, .85f, 2.85f}, {1.34f, .95f, 2.45f}, {.72f, .72f, 2.92f},
+                                   {1.34f, .62f, 3.04f}, {1.46f, .98f, 3.18f}, {1.30f, .72f, 3.02f}, {.70f, .90f, 2.80f}};
+    const bool glass = l.mat == M_CURTAIN;
+    const float *q = WR[l.style & 7], off = 2 * l.F - l.G;
+    const Finish st = glass ? S(0x565c60, M_METAL, .4f, 0, .6f) : S(tone, M_STONE, .8f, 0, 1);
+    const float bay = 3.2f / (std::max(1.f, roundf(W / 3.2f)) * 3.2f / W);
+    for (int j = 0; j < 90; j++) {
+      const float a = 3.4f * j - off + (glass ? 0 : q[1]), b = 3.4f * j - off + (glass ? .2f : q[2]);
+      if (a > y1) break;
+      if (a < y0 + .1f || b > y1 - .05f) continue;
+      if (glass || l.H > 34) {
+        ledge(m, x0, x1, a - .14f, a, glass ? .13f : .20f, st);
+        continue;
+      }
+      for (int i = (int)floorf(x0 / bay); i * bay < x1; i++) {
+        const float c = (i + .5f) * bay, h = q[0] * bay / 3.2f, u0 = c - h, u1 = c + h;
+        if (u0 < x0 || u1 > x1) continue;
+        ledge(m, u0 - .10f, u1 + .10f, a - .13f, a, .20f, st);
+        ledge(m, u0 - .10f, u1 + .10f, b, b + .15f, .12f, st);
+        for (float e : {u0 - .09f, u1}) ledge(m, e, e + .09f, a, b, .07f, st);
+      }
+    }
+  }
   static void windows(MB &m, const Lot &l, float W, float x0, float x1, float y0, float y1, float z = 0) {
     float bay = l.mat == M_CURTAIN ? 1.6f : 3.2f, k = std::max(1.f, roundf(W / bay)) * bay / W, u = l.seed * 64.f, v = 2 * l.F - l.G;
     m.st = S(l.wall, l.mat, .9f, 0, l.style / 8.f);
@@ -6590,6 +6640,7 @@ struct Kit {
     for (float q : {x0, b}) m.bbox({q, 0, -.3f}, {q + .28f, sg, .08f}, 16 | 4 | 8);
     m.st = S(rgb(s.bg) * .82f, M_PLAIN, .55f);
     m.bbox({x0 + .05f, sg, -.3f}, {x0 + w - .05f, st, .15f}, 16);
+    hold(m, x0 + .05f, x0 + w - .05f, sg, st, .15f);
     m.st = pil;
     flatWall(m, x0, x0 + w, st, G);
     float c = x0 + w * .5f;
@@ -7335,6 +7386,7 @@ struct Kit {
         m.bbox({-.03f, -.25f, 0}, {w + .03f, .1f, .22f}, 16);
         m.bbox({-.08f, .1f, 0}, {w + .08f, .36f, .5f}, 16);
         m.bbox({-.1f, .36f, -.05f}, {w + .1f, .46f, .64f});
+        hold(m, -.1f, w + .1f, .1f, .46f, .64f);
         int nd = std::max(3, (int)(w / .8f));
         for (int k = 0; k <= nd; k++) {
           float x = lerp(.12f, w - .12f, (float)k / nd);
@@ -7343,6 +7395,7 @@ struct Kit {
       } else if (l.mat == M_FACADE && l.style != 4 && l.style != 2) {
         m.bbox({-.05f, -.3f, 0}, {w + .05f, .05f, .3f}, 16);
         m.bbox({-.1f, .05f, 0}, {w + .1f, .22f, .45f}, 16);
+        hold(m, -.1f, w + .1f, -.3f, .22f, .45f);
       }
     }
     // room for a stair head, tanks and machines
@@ -7503,8 +7556,7 @@ struct Kit {
             continue;
           }
           if (!farView) {
-            m.st = S(l.trim, M_STONE, .7f, 0, 1);
-            m.bbox({0, l.G - .08f, 0}, {w, l.G + .16f, .2f}, 16);
+            ledge(m, 0, w, l.G - .08f, l.G + .16f, .2f, S(l.trim, M_STONE, .7f, 0, 1));
           }
           float y0 = l.G;
           if (!farView && small && w > 3) {  // the floor above the shops is modelled
@@ -7517,7 +7569,11 @@ struct Kit {
             band(m, 0, w, y0, l.F, .85f, 1.85f, ops, l.trim, 0, rg, l.seed + (int)i);
             y0 += l.F;
           }
-          if (y0 < t.y1 - .1f) windows(m, l, small ? w * 3.2f / (w / std::max(1.f, roundf(w / 2.1f))) : w, 0, w, y0, t.y1);
+          if (y0 < t.y1 - .1f) {
+            const float across = small ? w * 3.2f / (w / std::max(1.f, roundf(w / 2.1f))) : w;
+            windows(m, l, across, 0, w, y0, t.y1);
+            trims(m, l, across, 0, w, y0, t.y1, rgb(l.trim));
+          }
           if (l.use == US_TENEMENT && l.floors >= 3 && w > 5 && (l.seed % 5)) {
             float ew = std::min(w * .55f, 4.2f);
             escapeLite(m, (w - ew) * .5f, ew, l.G, l.floors, l.F, l.seed);
@@ -7534,6 +7590,7 @@ struct Kit {
           continue;
         }
         windows(m, l, w, 0, w, t.y0, t.y1);
+        trims(m, l, w, 0, w, t.y0, t.y1, rgb(l.trim));
         if (!farView && f == FC_REAR && small && ground0) {
           if (l.seed & 1) rearEscapes.push_back({m.X,w,l.G,l.F,l.floors,l.seed+9});
           downpipe(m, .3f, 0, t.y1);
@@ -8629,8 +8686,8 @@ struct Kit {
     for (size_t k = 0; k < mods.size(); k++) module(m, l, mods[k], seed * 31 + (int)k, WALK_AV);
     windows(m, l, w * 1.5f, 0, w, l.G, H);
     if (farView) return;
-    m.st = S(trim, M_STONE, .7f, 0, 1);
-    m.bbox({0, l.G - .08f, 0}, {w, l.G + .16f, .2f}, 16);
+    trims(m, l, w * 1.5f, 0, w, l.G, H, rgb(trim));
+    ledge(m, 0, w, l.G - .08f, l.G + .16f, .2f, S(trim, M_STONE, .7f, 0, 1));
     if (w > 12) escapeLite(m, w * .5f - 2, 4, l.G, l.floors, l.F, seed);
   }
   void skateEdges(int n) {

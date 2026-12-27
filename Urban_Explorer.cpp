@@ -6681,6 +6681,8 @@ enum VehKind {
   VK_CHOPPER,
   VK_SCOOTER,
   VK_BMX,
+  VK_CITYBIKE,
+  VK_KICK,  // a hired city bicycle, and an electric kick scooter
   VK_N
 };
 enum VehClass { VC_CAR, VC_MOTO, VC_BICYCLE };
@@ -6802,7 +6804,11 @@ static const VehSpec VEH[VK_N] = {
     {"Ciao 125", VC_MOTO,          {.88f, .48f, .32f}, .58f, .23f, .12f, .62f, -.60f, 0, 185, 9, 29, 1.0f, .85f, .60f, .48f, 0,
      2,          {-.22f, .76f, 0}, {-.15f, 0, -.7f},   2400},
     {"Urban 24", VC_BICYCLE,  {.86f, .43f, .33f}, .55f, .3048f, .056f, .535f, -.50f, 0, 92, 1.1f, 13.5f, 1.05f, .85f, .75f, .85f, 0,
-     1,     {-.18f, .78f, 0}, {-.1f, 0, -.65f},   300}};
+     1,     {-.18f, .78f, 0}, {-.1f, 0, -.65f},   300},
+    {"Rower miejski", VC_BICYCLE, {.94f, .50f, .31f}, .60f, .33f, .05f, .60f, -.50f, 0, 98, .85f, 9.5f, 1.02f, .85f, .75f, .85f, 0,
+     1,     {-.24f, .96f, 0}, {-.1f, 0, -.65f},   900},
+    {"Hulajnoga", VC_BICYCLE, {.62f, .52f, .25f}, .58f, .125f, .05f, .52f, -.46f, 0, 96, .75f, 7.2f, 1.0f, .85f, .75f, .85f, 0,
+     1,     {-.10f, 1.02f, 0}, {-.1f, 0, -.60f},  1200}};
 
 // ---- the soft body: LX x LY x LZ nodes spread over the body box; d is how far each has moved, in the body frame ----
 struct Dent {
@@ -6846,7 +6852,7 @@ static vec3 latticeAt(const VehSpec &s, const vec3 *d, vec3 p) {  // displacemen
 // use this, so a bent axle looks and steers alike.
 static const float SUSP_REST = .42f;
 static float suspTravel(int kind) {
-  static const float t[VK_N] = {.25f, .23f, .20f, .13f, .20f, .29f, .27f, .20f, .27f, .29f, .30f, .13f, .13f, .11f, .06f};
+  static const float t[VK_N] = {.25f, .23f, .20f, .13f, .20f, .29f, .27f, .20f, .27f, .29f, .30f, .13f, .13f, .11f, .06f, .05f, .03f};
   return t[kind];
 }
 static vec3 wheelHub(int kind, int w, float susp, const vec3 *d) {
@@ -10662,6 +10668,11 @@ struct Garage {
       if(kind==VK_CAB) return rgb(r.i(2)?0xf0efe8:0x2a2c30);
       return rgb(c[r.i(24)]);
     }
+    if (kind == VK_CITYBIKE) return rgb(0xe4e7e9);
+    if (kind == VK_KICK) {
+      static const unsigned hire[] = {0x7ed321, 0x16c79a, 0xf26a1b, 0xf2d21a, 0x2b2d31};
+      return rgb(hire[r.i(5)]);
+    }
     static const unsigned c[] = {0x23402f, 0xa9aeb2, 0x1b2436, 0xd8d6cc, 0x15161a, 0x7a1f24, 0x3c5a7a, 0x8a7a5a, 0x4a2a4a, 0x2a5a6a},
                           hot[] = {0xd8201a, 0xf2b01a, 0x1a4fd8, 0x101214, 0xf0f0ec, 0xf0641a, 0x1a9a4a};
     if (kind == VK_CAB) return rgb(0xf2b21a);
@@ -11741,11 +11752,13 @@ struct BikeGeo {
   vec3 grip, foot, pivot, bb;
   float crankR, susF, susR;
 };
-static const BikeGeo BIKE[4] = {{{.410f, .880f, 0}, .420f, {.262f, .925f, .275f}, {-.300f, .400f, .185f}, {-.235f, .425f, 0}, {}, 0, .115f, .105f},
+static const BikeGeo BIKE[6] = {{{.410f, .880f, 0}, .420f, {.262f, .925f, .275f}, {-.300f, .400f, .185f}, {-.235f, .425f, 0}, {}, 0, .115f, .105f},
                                 {{.520f, .860f, 0}, .660f, {.140f, 1.060f, .335f}, {.420f, .330f, .235f}, {-.270f, .300f, 0}, {}, 0, .120f, .080f},
                                 {{.310f, .860f, 0}, .450f, {.215f, .985f, .285f}, {.160f, .262f, .135f}, {-.250f, .300f, 0}, {}, 0, .080f, .070f},
-                                {{.342f, .640f, 0}, .270f, {.300f, .955f, .315f}, {}, {-.095f, .285f, 0}, {-.095f, .285f, 0}, .172f, .050f, .046f}};
-static int bikeIdx(int kind) { return kind >= VK_SPORTBIKE && kind <= VK_BMX ? kind - VK_SPORTBIKE : 0; }
+                                {{.342f, .640f, 0}, .270f, {.300f, .955f, .315f}, {}, {-.095f, .285f, 0}, {-.095f, .285f, 0}, .172f, .050f, .046f},
+                                {{.385f, .800f, 0}, .330f, {.130f, 1.080f, .275f}, {}, {.010f, .300f, 0}, {.010f, .300f, 0}, .170f, .040f, .020f},
+                                {{.440f, .420f, 0}, .180f, {.290f, 1.080f, .215f}, {.020f, .175f, .050f}, {-.300f, .150f, 0}, {}, 0, .020f, .012f}};
+static int bikeIdx(int kind) { return kind >= VK_SPORTBIKE && kind <= VK_KICK ? kind - VK_SPORTBIKE : 0; }
 
 struct BikeFrame {  // a rigid placement; at() takes points of the straight, unladen bike
   vec3 p;
@@ -12206,10 +12219,10 @@ static void paintBikes() {
 }
 
 struct BikeArt {
-  GpuMesh part[4][BP_N][3];
-  int verts[4][3] = {};
+  GpuMesh part[6][BP_N][3];
+  int verts[6][3] = {};
   void init() {
-    for (int b = 0; b < 4; b++)
+    for (int b = 0; b < 6; b++)
       for (int q = 0; q < 3; q++) {
         Mesh m[BP_N];
         std::vector<BikeKit> k;
@@ -12220,8 +12233,12 @@ struct BikeArt {
           chopper(k.data());
         else if (b == 2)
           scooter(k.data());
-        else
+        else if (b == 3)
           bmx(k.data());
+        else if (b == 4)
+          cityBike(k.data());
+        else
+          kick(k.data());
         for (int i = 0; i < BP_N; i++)
           if (!m[i].i.empty()) {
             part[b][i][q].upload(m[i]);
@@ -13370,6 +13387,167 @@ struct BikeArt {
     }
   }
 
+  // The hired bicycle: step-through frame, mudguards, basket, upright bars, a wide saddle and the lock box over the back wheel.
+  static void cityBike(BikeKit *k) {
+    const VehSpec &s = VEH[VK_CITYBIKE];
+    const BikeGeo &g = BIKE[4];
+    const vec3 af{s.axF, s.wheelR, 0}, ar{s.axR, s.wheelR, 0}, ax{-sinf(g.rake), cosf(g.rake), 0}, bb = g.bb;
+    const unsigned grey = 0xd9dde0, blue = 0x1f4f9c, yellow = 0xf2c118;
+    auto guard = [&](BikeKit &t, vec3 c, float a0, float a1) {  // a mudguard over the wheel round c
+      t.st(blue, M_PLAIN, .35f);
+      const int n = t.n(14);
+      std::vector<vec3> p;
+      for (int i = 0; i <= n; i++) {
+        float a = lerp(a0, a1, float(i) / n);
+        p.push_back(c + vec3{cosf(a), sinf(a), 0} * (s.wheelR + .030f));
+      }
+      for (int i = 0; i < n; i++) {
+        vec3 e = p[i + 1] - p[i], z{0, 0, .034f};
+        t.m.quad(p[i] + z, p[i + 1] + z, p[i + 1] - z, p[i] - z);
+        t.m.quad(p[i] - z, p[i + 1] - z, p[i + 1] + z, p[i] + z);
+        (void)e;
+      }
+    };
+    for (int f = 0; f < 2; f++) {
+      BikeKit &w = k[f ? BP_WHEEL_F : BP_WHEEL_R];
+      vec3 c = f ? af : ar;
+      w.tyre(c, s.wheelR, .024f, .285f, true);
+      w.wire(c, .283f, .015f, 32, .030f, .030f);
+      if (!f) w.sprocket(c + vec3{0, 0, .040f}, .034f, 16, 0x8a8e92);
+    }
+    {
+      BikeKit &f = k[BP_BARS];
+      const vec3 cr = g.head - ax * .13f, st = g.head + ax * .20f;
+      f.st(grey, M_PLAIN, .3f);
+      for (float z : {-1.f, 1.f}) f.pipe({cr + vec3{0, 0, z * .010f}, cr + vec3{.020f, -.040f, z * .050f}, af + vec3{-.012f, .12f, z * .054f}, af + vec3{0, 0, z * .052f}}, .013f, .010f, f.n(8), 4);
+      f.steel();
+      f.bar(g.head + ax * .05f, st, .015f, 10);
+      const vec3 gr = g.grip;
+      f.pipe({{gr.x - .03f, gr.y, -.34f}, {gr.x + .02f, gr.y, -.22f}, st + vec3{.02f, .01f, -.05f}, st + vec3{.02f, .01f, .05f}, {gr.x + .02f, gr.y, .22f}, {gr.x - .03f, gr.y, .34f}}, .011f, .011f, f.n(8), 4);
+      f.rubber();
+      for (float z : {-1.f, 1.f}) f.bar({gr.x + .010f, gr.y, z * .23f}, {gr.x - .030f, gr.y, z * .34f}, .017f, 10);
+      guard(f, af, .55f, 2.7f);
+      // basket with an advertising plate
+      const vec3 o{.60f, .92f, 0};
+      f.st(0x2a2c30, M_METAL, .5f, .3f);
+      f.rbox(o - vec3{0, .13f, 0}, {.130f, .010f, .165f}, .004f);
+      for (float y : {-.06f, .02f, .10f}) {
+        for (float z : {-1.f, 1.f}) f.bar(o + vec3{-.14f, y, z * .175f}, o + vec3{.15f, y, z * .175f}, .005f, 5);
+        for (float x : {-.14f, .15f}) f.bar(o + vec3{x, y, -.175f}, o + vec3{x, y, .175f}, .005f, 5);
+      }
+      if (f.q)
+        for (int i = 0; i <= 5; i++) {
+          float t = i / 5.f;
+          for (float z : {-1.f, 1.f}) f.bar(o + vec3{lerp(-.13f, .13f, t), -.13f, z * .165f}, o + vec3{lerp(-.14f, .15f, t), .10f, z * .175f}, .004f, 4);
+          for (float x : {-1.f, 1.f}) f.bar(o + vec3{x * .13f, -.13f, lerp(-.165f, .165f, t)}, o + vec3{x * .145f, .10f, lerp(-.175f, .175f, t)}, .004f, 4);
+        }
+      f.bar(st, o + vec3{-.13f, -.08f, 0}, .010f, 6);
+      f.st(yellow, M_PLAIN, .4f);
+      f.rbox(o + vec3{.158f, -.01f, 0}, {.005f, .075f, .140f}, .003f);
+      f.st(0xffffff, M_PLAIN, .2f);
+      f.rbox(af + vec3{.02f, .42f, 0}, {.030f, .025f, .030f}, .010f);
+    }
+    BikeKit &b = k[BP_BODY];
+    const vec3 sc{-.180f, .620f, 0}, ht = g.head + ax * .04f, hb = g.head - ax * .10f;
+    b.paint();
+    b.bar(g.head - ax * .12f, g.head + ax * .06f, .024f, 14);
+    b.pipe({hb, {.200f, .430f, 0}, bb + vec3{.02f, .03f, 0}}, .026f, .026f, b.n(12), 6);   // the low, bent step-through tube
+    b.pipe({ht, {.130f, .560f, 0}, {-.120f, .460f, 0}}, .017f, .017f, b.n(10), 6);
+    b.pipe({sc + vec3{-.02f, .05f, 0}, bb}, .019f, .019f, b.n(10));
+    for (float z : {-1.f, 1.f}) {
+      b.pipe({sc + vec3{0, -.05f, z * .014f}, ar + vec3{.010f, .010f, z * .052f}}, .009f, .008f, b.n(6), 2);
+      b.pipe({bb + vec3{-.02f, 0, z * .024f}, ar + vec3{.010f, 0, z * .052f}}, .010f, .009f, b.n(6), 2);
+      b.dark();
+      b.pipe({ar + vec3{0, .02f, z * .060f}, {ar.x - .02f, .74f, z * .075f}}, .006f, .006f, 5, 1);
+      b.paint();
+    }
+    guard(b, ar, .35f, 2.95f);
+    b.st(grey, M_PLAIN, .35f);                                                              // skirt guards and the lock box
+    for (float z : {-1.f, 1.f}) b.rbox({ar.x - .02f, .60f, z * .066f}, {.190f, .105f, .004f}, .003f);
+    b.st(blue, M_PLAIN, .35f);
+    b.rbox({ar.x + .01f, .775f, 0}, {.150f, .040f, .070f}, .012f);
+    b.st(yellow, M_PLAIN, .4f);
+    for (float z : {-1.f, 1.f}) b.rbox({ar.x - .02f, .60f, z * .0715f}, {.120f, .040f, .002f}, .001f);
+    b.st(0xff2010, M_PLAIN, .3f);
+    b.rbox({ar.x - .155f, .775f, 0}, {.010f, .025f, .040f}, .004f);
+    b.chrome();
+    b.bar(sc + vec3{-.018f, .04f, 0}, {-.255f, .875f, 0}, .013f, 10);
+    b.st(0x1a1a1c, M_RUBBER, .6f);
+    b.hull({{-.385f, .915f, .085f, .020f}, {-.350f, .918f, .105f, .032f}, {-.270f, .910f, .085f, .030f}, {-.190f, .905f, .040f, .022f}, {-.120f, .905f, .016f, .012f}}, 18, .8f);
+    b.st(0x2a2c30, M_PLAIN, .4f);
+    b.rbox(lerp(bb, ar, .42f) + vec3{0, .01f, .046f}, {.250f, .050f, .010f}, .008f);         // chain case
+    {
+      BikeKit &c = k[BP_CRANK];
+      c.sprocket(bb + vec3{0, 0, .040f}, .070f, 32, 0x8a8e92);
+      c.st(0x55585c, M_METAL, .35f, .8f);
+      for (float z : {-1.f, 1.f}) c.pipe({bb + vec3{0, 0, z * .060f}, bb + vec3{z * g.crankR, 0, z * .074f}}, .012f, .010f, c.n(8), 1);
+      c.bar(bb - vec3{0, 0, .062f}, bb + vec3{0, 0, .062f}, .011f, 8);
+      BikeKit &p = k[BP_PEDAL];
+      p.rubber();
+      p.rbox({0, 0, 0}, {.045f, .012f, .048f}, .004f);
+      BikeKit &t = k[BP_STAND];
+      t.steel();
+      t.pipe({{-.10f, .285f, -.05f}, {-.12f, .14f, -.10f}, {-.13f, .012f, -.17f}}, .008f, .007f, t.n(6), 2);
+    }
+  }
+
+  // An electric kick scooter: a long deck with a battery in it, small solid wheels, a tall stem with a lamp and a display.
+  static void kick(BikeKit *k) {
+    const VehSpec &s = VEH[VK_KICK];
+    const BikeGeo &g = BIKE[5];
+    const vec3 af{s.axF, s.wheelR, 0}, ar{s.axR, s.wheelR, 0}, ax{-sinf(g.rake), cosf(g.rake), 0};
+    for (int f = 0; f < 2; f++) {
+      BikeKit &w = k[f ? BP_WHEEL_F : BP_WHEEL_R];
+      const vec3 c = f ? af : ar;
+      w.tyre(c, s.wheelR, .025f, .085f, true);
+      w.st(0x3a3d42, M_METAL, .4f, .5f);
+      w.m.cyl(c - vec3{0, 0, .022f}, c + vec3{0, 0, .022f}, .088f, .088f, w.n(18));
+      w.steel();
+      w.m.cyl(c - vec3{0, 0, .030f}, c + vec3{0, 0, .030f}, .030f, .030f, w.n(12));
+    }
+    {
+      BikeKit &f = k[BP_BARS];
+      const vec3 top = g.head + ax * .665f, gr = g.grip;
+      f.dark();
+      for (float z : {-1.f, 1.f}) f.pipe({g.head - ax * .02f + vec3{.012f, 0, z * .030f}, af + vec3{-.004f, .05f, z * .042f}, af + vec3{0, 0, z * .042f}}, .014f, .012f, f.n(8), 3);
+      f.rbox(g.head + vec3{.012f, -.02f, 0}, {.030f, .025f, .042f}, .008f);
+      f.paint();
+      f.bar(g.head, top, .027f, 14);
+      f.dark();
+      f.bar({gr.x, gr.y, -.27f}, {gr.x, gr.y, .27f}, .013f, 10);
+      f.rubber();
+      for (float z : {-1.f, 1.f}) f.bar({gr.x, gr.y, z * .165f}, {gr.x, gr.y, z * .275f}, .018f, 10);
+      f.plastic();
+      f.rbox(top + vec3{.0f, .02f, 0}, {.040f, .018f, .045f}, .008f, .3f);
+      f.st(0x9fe0c0, M_PLAIN, .2f);
+      f.rbox(top + vec3{-.004f, .037f, 0}, {.022f, .003f, .028f}, .002f, .3f);
+      f.st(0xffffff, M_PLAIN, .15f);
+      f.rbox(lerp(g.head, top, .80f) + vec3{.034f, 0, 0}, {.012f, .020f, .022f}, .006f);
+      f.st(0xf4f4f0, M_PLAIN, .4f);
+      f.rbox(lerp(g.head, top, .45f) + vec3{.028f, 0, 0}, {.003f, .090f, .018f}, .002f, g.rake);
+      f.plastic();
+      f.pipe({top + vec3{.03f, .01f, .05f}, top + vec3{.08f, -.12f, .04f}, g.head + vec3{.05f, .03f, .02f}}, .004f, .004f, 5, 4, false);
+    }
+    BikeKit &b = k[BP_BODY];
+    b.paint();
+    b.pipe({g.head - ax * .03f, {.360f, .230f, 0}, {.250f, .140f, 0}}, .034f, .034f, b.n(12), 5);
+    b.rbox({-.060f, .128f, 0}, {.340f, .030f, .078f}, .014f);
+    b.dark();
+    b.bar(g.head - ax * .05f, g.head + ax * .05f, .034f, 14);
+    b.rbox({-.060f, .096f, 0}, {.300f, .010f, .066f}, .006f);
+    b.rubber();
+    b.rbox({-.060f, .160f, 0}, {.320f, .004f, .070f}, .002f);
+    b.dark();
+    for (float z : {-1.f, 1.f}) b.bar({-.390f, .128f, z * .045f}, ar + vec3{0, 0, z * .045f}, .012f, 6);
+    b.plastic();                                                                            // rear mudguard with a red lamp
+    b.pipe({{-.400f, .215f, 0}, {-.460f, .262f, 0}, {-.545f, .250f, 0}, {-.600f, .190f, 0}}, .016f, .016f, b.n(8), 4);
+    b.st(0xff2010, M_PLAIN, .3f);
+    b.rbox({-.608f, .185f, 0}, {.006f, .014f, .022f}, .003f);
+    BikeKit &t = k[BP_STAND];
+    t.steel();
+    t.pipe({{-.14f, .120f, -.06f}, {-.15f, .060f, -.12f}, {-.16f, .008f, -.17f}}, .007f, .006f, t.n(6), 2);
+  }
+
   void draw(const VehS &o, const View &v, float dist) {
     int b = bikeIdx(o.kind), q = dist < 11 * std::min(1.f, 1.05f / v.fov) ? 2 : dist < 55 ? 1 : 0;
     BikeRig g(o);
@@ -13384,7 +13562,7 @@ struct BikeArt {
     put(BP_ARM, g.arm.mat());
     put(BP_WHEEL_F, g.wheelF.mat());
     put(BP_WHEEL_R, g.wheelR.mat());
-    if (b == 3) {
+    if (g.g->crankR > 0) {
       put(BP_CRANK, g.crank.mat());
       for (int s = 0; s < 2 && q; s++)
         put(BP_PEDAL, mTrans(g.crank.at(g.g->bb + vec3{s ? g.g->crankR : -g.g->crankR, 0, s ? .128f : -.128f})) * mQuat(g.body.q));
@@ -15884,7 +16062,7 @@ struct Ride {
       return a;
     };
     const RideIn t = in.key == key ? in : RideIn{key, in.kind};
-    const int kind = std::max(0, std::min((int)VK_N - 1, t.kind));
+    const int kind = std::max(0, std::min((int)VK_BMX, t.kind));  // all bicycles sound alike
     const MotorSpec &m = MOTOR[kind];
     const bool two = VEH[kind].cls != VC_CAR, heavy = kind == VK_TRUCK || kind == VK_BUS;
     e(gain, in.key == key ? t.gain : 0, 14);
@@ -16035,7 +16213,7 @@ struct Ride {
         beepP -= floorf(beepP);
         o[i] += tanhf(2.5f * osc(beepP)) * held;
       }
-    if (kind == VK_BMX && speed > .4f) {
+    if (kind == VK_BMX && t.kind != VK_KICK && speed > .4f) {
       float hz = t.pedal > .1f ? 5 + speed * 3.3f : speed * 17;
       tick += hz * dt;
       if (tick > 1) {
@@ -19397,7 +19575,7 @@ struct Ears {
   // A vehicle's state from two pictures of it. Cars on rails have no engine of their own, so they get a gearbox here.
   void drive(Track &t, const VehS &v, float dt) {
     const VehSpec &q = VEH[v.kind];
-    const MotorSpec &m = MOTOR[v.kind];
+    const MotorSpec &m = MOTOR[std::min(v.kind, (int16_t)VK_BMX)];
     if (t.gen != v.gen || !t.seen) {
       t = Track();
       t.gen = v.gen;
@@ -19992,7 +20170,9 @@ struct Hull {
                                       {.8f, .9f, .75f, .8f, .9f, 1, .8f},
                                       {.6f, .7f, .6f, .7f, .8f, 1, .8f},
                                       {.7f, .9f, .8f, .6f, .8f, 1, .8f},
-                                      {.6f, .8f, .8f, .7f, .8f, 1, .8f}};
+                                      {.6f, .8f, .8f, .7f, .8f, 1, .8f},
+                                      {.6f, .8f, .8f, .7f, .8f, 1, .8f},
+                                      {.6f, .6f, .6f, .6f, .7f, 1, .8f}};
     const VehSpec &s = VEH[kind];
     vec3 h = s.half;
     float sx = 2 * h.x / (LX - 1), sy = 2 * h.y / (LY - 1), sz = 2 * h.z / (LZ - 1);
@@ -21793,10 +21973,12 @@ struct BikeTune {
   float lean, leanK, steer, accel, turn, balance, spin, flip, wall, drop;
 };  // steepest lean, how fast it leans, steering lock, best acceleration, cornering bonus, wheelie angle, air spin and flip speed, wall and landing speeds that
     // throw the rider
-static const BikeTune BTUNE[4] = {{.98f, 7.5f, .50f, 8.8f, 1.45f, .74f, 2.4f, 5.4f, 9.0f, 14.5f},
+static const BikeTune BTUNE[6] = {{.98f, 7.5f, .50f, 8.8f, 1.45f, .74f, 2.4f, 5.4f, 9.0f, 14.5f},
                                   {.72f, 5.5f, .46f, 5.6f, 1.30f, .60f, 1.4f, 4.0f, 9.0f, 12.0f},
                                   {.78f, 8.0f, .62f, 3.8f, 1.35f, .66f, 1.9f, 4.8f, 8.0f, 11.5f},
-                                  {.60f, 10.0f, .72f, 3.6f, 1.25f, .62f, 7.4f, 8.4f, 6.8f, 13.0f}};
+                                  {.60f, 10.0f, .72f, 3.6f, 1.25f, .62f, 7.4f, 8.4f, 6.8f, 13.0f},
+                                  {.50f, 8.5f, .68f, 2.8f, 1.20f, .60f, 3.0f, 2.6f, 6.8f, 11.0f},
+                                  {.42f, 9.5f, .66f, 3.2f, 1.15f, .60f, 3.4f, 2.6f, 6.0f, 9.5f}};
 
 struct Bike {
   uint32_t gen = 0;
@@ -21902,7 +22084,7 @@ struct BikeSim {  // one tick of one bike
   float lost = 0;
   int over = -1;  // lost: speed that knocking things over cost this tick; over: the vehicle it hit hardest
   BikeSim(Vehicle &v, Bike &bb, float d)
-      : c(v), b(bb), s(v.s()), g(BIKE[bikeIdx(v.kind)]), t(BTUNE[bikeIdx(v.kind)]), k(bikeIdx(v.kind)), bmx(k == 3), me(v.driver == DR_PLAYER), dt(d) {}
+      : c(v), b(bb), s(v.s()), g(BIKE[bikeIdx(v.kind)]), t(BTUNE[bikeIdx(v.kind)]), k(bikeIdx(v.kind)), bmx(k >= 3), me(v.driver == DR_PLAYER), dt(d) {}
   bool hit(int key) const { return me && gBikeIn.id == c.id && gBikeIn.in.hit[key]; }
   bool down(int key) const { return me && gBikeIn.id == c.id && gBikeIn.in.down[key]; }
   vec3 F() const { return yawDir(b.yaw); }
@@ -23485,7 +23667,7 @@ static Posture mixPose(const Posture &a, const Posture &b, float t) {
 // Joints of someone riding o. effort 0..1 leans the rider into it: pedalling hard, tucking down.
 static Skel bikeSkel(const VehS &o, const Look &L, float effort) {
   const int k = bikeIdx(o.kind);
-  const bool bmx = k == 3;
+  const bool bmx = k >= 3, stand = k == 5;
   const BikeRig g(o);
   const float *e = o.ex, w = smooth(0, 1, e[BX_POSE]), crouch = e[BX_CROUCH], back = e[BX_BACK];
   const int z = o.pose;
@@ -23494,15 +23676,21 @@ static Skel bikeSkel(const VehS &o, const Look &L, float effort) {
   static const Posture SIT[] = {{{-.245f, .905f, 0}, .80f, {.95f, .30f, .42f}, -.05f},
                                 {{-.345f, .770f, 0}, .10f, {.35f, .90f, .42f}, 0},
                                 {{-.270f, .865f, 0}, .16f, {.80f, .60f, .20f}, 0},
-                                {{-.225f, .765f, 0}, .50f, {.95f, .35f, .30f}, 0}},
+                                {{-.225f, .765f, 0}, .50f, {.95f, .35f, .30f}, 0},
+                                {{-.255f, 1.020f, 0}, .14f, {.95f, .35f, .22f}, 0},
+                                {{-.085f, 1.090f, 0}, .06f, {1, .1f, .10f}, 0}},
                        UP[] = {{{-.200f, 1.060f, 0}, .82f, {.95f, .20f, .50f}, 0},
                                {{-.260f, .930f, 0}, .28f, {.6f, .70f, .50f}, 0},
                                {{-.180f, 1.020f, 0}, .40f, {.9f, .40f, .30f}, 0},
-                               {{-.170f, .985f, 0}, .66f, {.95f, .25f, .42f}, 0}},
+                               {{-.170f, .985f, 0}, .66f, {.95f, .25f, .42f}, 0},
+                               {{-.180f, 1.090f, 0}, .30f, {.95f, .30f, .24f}, 0},
+                               {{-.090f, 1.080f, 0}, .10f, {1, .1f, .12f}, 0}},
                        TUCK[] = {{{-.300f, .895f, 0}, 1.20f, {.95f, .20f, .30f}, .10f},
                                  {{-.340f, .770f, 0}, .34f, {.4f, .9f, .3f}, 0},
                                  {{-.300f, .865f, 0}, .52f, {.8f, .6f, .1f}, 0},
-                                 {{-.200f, .960f, 0}, .95f, {.95f, .25f, .30f}, 0}};
+                                 {{-.200f, .960f, 0}, .95f, {.95f, .25f, .30f}, 0},
+                                 {{-.240f, 1.030f, 0}, .34f, {.95f, .30f, .24f}, 0},
+                                 {{-.120f, 1.060f, 0}, .20f, {1, .1f, .12f}, 0}};
   Posture P = mixPose(SIT[k], UP[k], sat(e[BX_RISE]));
   P = mixPose(P, TUCK[k], std::max(e[BX_TUCK], bmx ? effort * .3f : effort * .6f));
   P.hip.y -= crouch * (bmx ? .17f : .06f);
@@ -23521,6 +23709,8 @@ static Skel bikeSkel(const VehS &o, const Look &L, float effort) {
   float roll = bmx ? -side * .18f : side * (k == 0 ? .28f : .08f);  // sports riders hang off the inside; on a BMX the bike leans under the body
   vec3 grip[2] = {g.grip(0), g.grip(1)}, foot[2] = {g.foot(0), g.foot(1)};
   bool onBar[2] = {true, true}, onPeg[2] = {true, true};
+  if (stand)  // one foot before the other along the deck
+    for (int q = 0; q < 2; q++) foot[q] = g.body.at({q ? -.170f : .130f, .168f, q ? .035f : -.035f});
   float toeUp = 0;
   vec3 look{1, -.10f + P.look - .10f * P.back, -o.steer * .5f + side * .35f};
   look.z = o.steer * .55f + side * .30f;
@@ -23622,8 +23812,8 @@ static Skel bikeSkel(const VehS &o, const Look &L, float effort) {
     kneeL = lerp(kneeL, {.9f, .2f, -.35f}, t);
     if (k == 0) P.hip.x += .02f * t;
     if (bmx) {
-      P.hip = lerp(P.hip, {-.12f, .82f, -.05f}, t);
-      P.back = lerp(P.back, .30f, t);
+      P.hip = lerp(P.hip, k == 3 ? vec3{-.12f, .82f, -.05f} : stand ? vec3{-.05f, .93f, -.09f} : vec3{-.16f, .90f, -.06f}, t);
+      P.back = lerp(P.back, k == 3 ? .30f : .12f, t);
     }
   }
   vec3 up = R0.dir({0, 1, 0}), fw = R0.dir({1, 0, 0}), rt = R0.dir({0, 0, 1});
@@ -23644,7 +23834,7 @@ static Skel bikeSkel(const VehS &o, const Look &L, float effort) {
     float s = q ? 1.f : -1.f;
     const BikeFrame &ff = onPeg[q] ? g.body : R0;
     vec3 fu = ff.dir({0, 1, 0}), fx_ = ff.dir({1, 0, 0}), fz = ff.dir({0, 0, 1});
-    float ta = onPeg[q] ? (k == 0 ? -.40f : k == 1 ? .55f : bmx ? -.10f - .20f * sinf(e[BX_CRANK] + (q ? 0 : PI)) * (1 - sat(e[BX_RISE])) : 0) : toeUp;
+    float ta = onPeg[q] ? (stand ? 0 : k == 0 ? -.40f : k == 1 ? .55f : bmx ? -.10f - .20f * sinf(e[BX_CRANK] + (q ? 0 : PI)) * (1 - sat(e[BX_RISE])) : 0) : toeUp;
     if (!q && e[BX_KICK] < -.5f) ta = 0;
     vec3 d = fx_ * cosf(ta) + fu * sinf(ta), u = fu * cosf(ta) - fx_ * sinf(ta);
     d = norm(d + fz * (s * .14f));
@@ -23738,8 +23928,8 @@ static Skel riderSkel(const VehS &o, const Look &L, float effort) { return VEH[o
   BikeFrame R{o.p, o.q};
   BodyIn b;
   int k = bikeIdx(o.kind);
-  static const vec3 HIP[] = {{-.62f, 1.03f, 0}, {-.66f, .83f, 0}, {-.60f, .87f, 0}, {-.62f, .70f, 0}},
-                    PEG[] = {{-.52f, .56f, .20f}, {-.36f, .36f, .24f}, {-.16f, .28f, .20f}, {-.46f, .28f, .17f}};
+  static const vec3 HIP[] = {{-.62f, 1.03f, 0}, {-.66f, .83f, 0}, {-.60f, .87f, 0}, {-.62f, .70f, 0}, {-.58f, .92f, 0}, {-.34f, 1.05f, 0}},
+                    PEG[] = {{-.52f, .56f, .20f}, {-.36f, .36f, .24f}, {-.16f, .28f, .20f}, {-.46f, .28f, .17f}, {-.46f, .33f, .17f}, {-.34f, .17f, .05f}};
   vec3 h = HIP[k], fw = R.dir({1, 0, 0}), up = R.dir({0, 1, 0}), rt = R.dir({0, 0, 1});
   b.pelvis = R.at(h);
   b.spine = norm(up + fw * (k == 0 ? .45f : .18f));
@@ -23848,7 +24038,7 @@ static void drawRiders(MB &b, const Snap &s, const View &v) {
     vec3 d = o.p - v.eye;
     float L = len(d);
     if (L > 110 * std::min(2.f, 1.05f / v.fov) || (L > 5 && dot(d, f) < -2)) continue;
-    bool lid = o.kind != VK_BMX;
+    bool lid = VEH[o.kind].cls == VC_MOTO;
     Look l = driverLook(o);
     Skel k = riderSkel(o, l, lid ? 0 : .5f);
     if (lid) {
@@ -30828,7 +31018,7 @@ struct Skater {
     float rate = lerp(3.0f, 1.65f, sat(s / 9)) * (manual ? .6f : brake ? 1.35f : 1.f);
     if (!held) yaw += steer * rate * DT;
     F = fwd();
-    bool wantPush = in.down[K_UP] && !charging && !manual && !held;
+    bool wantPush = ahead && !charging && !manual && !held;
     if (wantPush && s < PUSH_MAX && n.y > .8f) {
       if (pushT < 0 || pushT > .78f) pushT = pushT < 0 ? .10f : 0;
       float w = pushT > .18f && pushT < .48f ? 1.f : 0;
@@ -31151,9 +31341,19 @@ struct Skater {
     } else if (charging)
       popOut(lerp(3.6f, 5.0f, crouch));
   }
+  float lookYaw = 0;
+  bool ahead = false;  // lookYaw: which way the camera looks; ahead: he wants to get going
   void step(const Input &in) {
     tick++;
     float want = (in.down[K_RIGHT] ? 1.f : 0) - (in.down[K_LEFT] ? 1.f : 0);
+    ahead = in.down[K_UP];
+    if (st == SK_GROUND && !manual && !in.down[K_DOWN]) {  // rolling, the keys ask for a direction as the camera sees it, as they do on foot
+      const vec3 c = yawDir(lookYaw), w = c * (in.down[K_UP] ? 1.f : 0) + vec3{-c.z, 0, c.x} * want;
+      if (len(w) > .1f) {
+        want = clampf(wrapPi(atan2f(w.z, w.x) - yaw) * 2.4f, -1, 1);
+        ahead = true;
+      }
+    }
     steer = damp(steer, want, 13, DT);
     landT += DT;
     bannerT += DT;
@@ -31266,7 +31466,7 @@ static Look crewOf(const Vehicle &c) {
 }  // the person seen at the controls, for when he is pulled out
 struct Player {
   // ---- state ----
-  enum Act { A_MOVE, A_AIR, A_LAND, A_ROLL, A_CLIMB, A_VAULT, A_FENCE, A_HIT, A_LADDER };
+  enum Act { A_MOVE, A_AIR, A_LAND, A_ROLL, A_CLIMB, A_VAULT, A_FENCE, A_HIT, A_LADDER, A_HANG, A_PERCH, A_LEAP };
   enum Stage { S_WALK, S_SMASH, S_OPEN, S_PULL, S_IN, S_OUT };
   struct Ledge {
     vec3 edge, n, land;
@@ -31560,6 +31760,7 @@ struct Player {
       climb0 = c.local(climb0);
     }
     float v = len(flat(hero.v));
+    perching = false;
     vy = 0;
     ground = false;
     plat = -1;
@@ -31620,6 +31821,10 @@ struct Player {
       ground = false;
       vy = 0;
       airTop = hero.p.y;
+      if (perching && was == A_CLIMB) {
+        perch();
+        return;
+      }
       float g = floorAt(hero.p, hero.p.y + .3f);
       if (g > hero.p.y - .12f) {
         hero.p.y = g;
@@ -31886,11 +32091,17 @@ struct Player {
     return l > 1 ? w / l : w;
   }
 #include "fire_escape.inc"
+#include "climb.inc"
   void onFoot(const Input &in, float dt) {
     if (act == A_LADDER) {
       climbEscape(in,dt);
       return;
     }
+    if (onWall()) {
+      onTheWall(in, dt);
+      return;
+    }
+    noGrab -= dt;
     if (in.hit[K_ACT] && grabEscape(true)) return;
     if (in.hit[K_ACT] && W.useDoor(hero.p, hero.look, true)) {snd.play(SX_DOOR, .45f);return;}
     if ((scanIn -= dt) <= 0) {
@@ -31946,6 +32157,7 @@ struct Player {
       Ledge l;
       vec3 d = wl > .1f ? norm(w) : yawDir(hero.yaw);
       float sp = len(hv);
+      if (leapFromFloor(w, wl)) return;
       if (findLedge(d, .75f + sp * .16f, 2.35f, l)) {
         startClimb(l);
         return;
@@ -31967,6 +32179,12 @@ struct Player {
         vec3 d = wl > .1f ? norm(w) : yawDir(hero.yaw);
         if (dot(d, yawDir(hero.yaw)) > .5f && findLedge(d, .62f, 1.95f, l) && l.h > .55f) {
           startClimb(l);
+          return;
+        }
+        Hold h;
+        if (noGrab <= 0 && catchHold(d, h)) {  // out of the jump on to the nearest edge in front of him
+          shift(hangAt(h));
+          hang(h);
           return;
         }
       }
@@ -32897,6 +33115,34 @@ struct Player {
   }
 
   // ---- at the wheel ----
+  // W A S D mean the same as on foot: a direction as the camera sees it. This finds the pedals and the steering that take the vehicle there. With S it backs
+  // up when the way lies behind it, with the other keys it turns round. CTRL gives everything the engine has.
+  void course(const Input &in, float heading, float v, float dt, bool two, VehCtl &k) const {
+    const vec3 w = wish(in);
+    const float rate = clampf(wrapPi(heading - hero.yaw) / dt, -3, 3);
+    k.thr = k.brk = k.steer = 0;
+    if (len(w) < .1f) {
+      if (fabsf(v) > .5f) k.brk = .28f;
+      return;
+    }
+    const float err = wrapPi(atan2f(w.z, w.x) - heading), off = fabsf(err), full = in.down[K_SPRINT] ? 1.f : .78f;
+    if (in.down[K_DOWN] && !in.down[K_UP] && off > (v < -.5f ? 1.3f : 1.9f)) {
+      if (v > 1.2f) {
+        k.brk = 1;
+        return;
+      }
+      k.thr = two ? -.6f : -full;
+      k.steer = clampf(rate * .2f - wrapPi(err + PI) * 1.8f, -1, 1);
+      return;
+    }
+    k.steer = clampf(err * (two ? 2.2f : 2.6f) - rate * .22f, -1, 1);
+    if (v < -1.5f)
+      k.brk = 1, k.steer = 0;
+    else if (off > .7f && v > 10)
+      k.brk = .45f;
+    else
+      k.thr = full * lerp(1.f, .45f, sat((off - .4f) / 1.2f) * sat(v / 7));
+  }
   void driving(const Input &in, float dt) {
     Vehicle &c = cars.v[hero.veh];
     if (!c.on) {
@@ -32941,6 +33187,9 @@ struct Player {
       c.v = c.w = {0, 0, 0};
     }
     if (two) k=bikeCtl(in,c);
+    // In the air, on one wheel, on a rail and in a burnout the keys stay with the bike; otherwise they ask for a direction, as on foot.
+    const bool stunt = air || (two && (gBikes[c.id].gen != c.gen || gBikes[c.id].mode != BM_ROLL || gBikes[c.id].man)) || (in.down[K_UP] && in.down[K_DOWN]);
+    if (!stunt && wire <= 0 && !hero.dead) course(in, two ? bikeHeading(c) : c.yaw(), v, dt, two, k);
     // Soften the initial steering impulse, but release quickly for counter-steering.
     if (!two || !air) {
       auto ramp=[dt](float prev,float target,float rate) {
@@ -33282,7 +33531,8 @@ struct Player {
                 rt*side-F*.4f-U*.4f,1);
       return pose;
     }
-    const float grip = hero.weapon ? 1.f : 0;
+    if (act == A_HANG || act == A_LEAP) return wallPose(b);
+    const float grip = hero.weapon && act != A_PERCH ? 1.f : 0;
     if (act == A_CLIMB || act == A_VAULT || act == A_FENCE) {
       float sc;
       const float u = climbT(sc);
@@ -33438,7 +33688,7 @@ struct Player {
   }
   void pose(float dt) {
     const bool busy =
-        hero.mode != PM_FOOT || act == A_CLIMB || act == A_FENCE || act == A_ROLL || act == A_HIT || hero.weapon == WP_SMG || hero.busted || aimW > .2f;
+        hero.mode != PM_FOOT || onWall() || act == A_CLIMB || act == A_FENCE || act == A_ROLL || act == A_HIT || hero.weapon == WP_SMG || hero.busted || aimW > .2f;
     stowT = busy && !(hero.mode == PM_ENTER && stage == S_WALK) ? .8f : stowT - dt;
     stow = damp(stow, stowT > 0 ? 1 : 0, 11, dt);
     if (hero.mode == PM_RAGDOLL) {
@@ -33626,7 +33876,7 @@ struct Player {
     s.heading = hero.yaw;
     s.flags = hero.mode == PM_FOOT && ground ? SNF_GROUND : 0;
     if (hero.mode == PM_RAGDOLL && rag.upT < 0) s.flags |= SNF_BAIL;
-    s.item = hero.mode == PM_FOOT && act != A_LADDER && act != A_CLIMB && act != A_VAULT && act != A_FENCE ? hero.weapon | (flashT > 0 ? 16 : 0) : 0;
+    s.item = hero.mode == PM_FOOT && act != A_LADDER && !onWall() && act != A_CLIMB && act != A_VAULT && act != A_FENCE ? hero.weapon | (flashT > 0 ? 16 : 0) : 0;
     s.aim = hero.mode == PM_FOOT && gunOut() ? aimDir * aimW : vec3{0, 0, 0};
     s.boardP = hero.p;
     if (hero.mode == PM_CAR && hero.veh >= 0) s.sk = seated(cars.v[hero.veh], look);
@@ -37382,6 +37632,13 @@ struct ChaseCam {
   int mode = 0;
   bool init = false;
   float titleT = 0, blend = 0, boom = 9, lift = 0, dodge = 0, dodgeTo = 0, hid = 0, clear = 0;
+  float freeT = 0;
+  void look(float mx) {
+    if (mx == 0) return;
+    yaw = wrapPi(yaw + mx * .0032f);
+    yawV = 0;
+    freeT = 1.6f;
+  }
   void snapTo(const Snap &s) {
     yaw = s.heading;
     init = false;
@@ -37446,8 +37703,9 @@ struct ChaseCam {
       boom = 9;
     }
     // heading: a damped spring towards the direction of travel, held still over the lip of a quarter pipe
+    freeT -= dt;
     float want = sp > 1.2f && !bail ? atan2f(s.vel.z, s.vel.x) : s.heading,
-          w = bail || k.vert   ? 0
+          w = bail || k.vert || freeT > 0 ? 0
               : k.st == SK_AIR ? 3.f
                                : lerp(4.4f, 6.4f, sat(sp / 6)),
           dd = wrapPi(want - yaw);
@@ -37586,7 +37844,7 @@ struct ModeCam {
   int mode = 0, was = -1;  // mode: C key, 0 normal 1 far 2 close. lift: looking down on him when his back is to a wall. climb: looking over the car behind his.
                            // dodge: a step sideways when something slim hides him. over: seconds since it all ended
   bool binoculars=false;
-  float zoom=3, targetZoom=3, driverYaw=0, driverPitch=.055f;
+  float zoom=3, targetZoom=3;
   bool canObserve() const {
     return hero.mode==PM_FOOT && player.ground && player.act==Player::A_MOVE && !hero.dead && !hero.busted;
   }
@@ -37603,11 +37861,6 @@ struct ModeCam {
       pendingX-=mx; pendingY-=my;
     } else pendingX=pendingY=0;
     if (mx == 0 && my == 0) return;
-    if (hero.riding() && mode==0) {
-      driverYaw=wrapPi(driverYaw+mx*.0032f);
-      driverPitch=clampf(driverPitch+my*.0028f,-1.25f,1.25f);
-      return;
-    }
     float k = binoculars ? 1.f/zoom : player.aimW > .5f ? .6f : 1;
     yaw = wrapPi(yaw + mx * .0032f * k);
     pitch = clampf(pitch + my * .0028f * k, hero.mode==PM_FOOT ? -1.5f : -.95f, hero.mode==PM_FOOT ? 1.5f : 1.25f);
@@ -37702,23 +37955,14 @@ struct ModeCam {
       const bool tumble = up < .55f || spin > 3.2f;
       revT = fw < -2.2f && !tumble ? revT + dt : fw > .5f || sp < .3f ? 0 : revT;
       back = damp(back, revT > .8f ? 1 : 0, 5, dt);
-      if (freeT < 0 && sp > (tumble ? 4.f : 1.2f) && !ended) {
-        float a = revT > .8f ? s.heading + PI
-                             : lerpAng(s.heading, atan2f(s.vel.z, s.vel.x),
-                                       tumble   ? 1.f
-                                       : sp > 4 ? .5f
-                                                : 0.f),
-              d = wrapPi(a - yaw), q = 3.0f * dt;
-        yaw = wrapPi(yaw + clampf(d * (1 - expf(-(tumble ? 1.8f : 2.2f + sp * .10f) * dt)), -q, q));
-        pitch = damp(pitch, bike ? .15f : .13f + big * .012f, 2, dt);
-      }
+      // Under way only the mouse turns the camera, as on foot: the keys steer by it.
       D = (bike ? 3.3f : 3.0f + big * 1.25f) * (mode == 1 ? 1.65f : 1);
       if (big > 3.5f) D += (big - 3.5f) * .6f;
       wantFov = 1.02f + .30f * smooth(8, 48, sp);
       D *= 1 - .10f * smooth(8, 48, sp);
       if (bike) wantRoll = vs->lean * .38f;
       vy = yaw;
-      if (player.lookBack) vy = s.heading + (revT > .8f ? 0 : PI);
+      if (player.lookBack) vy = yaw + PI;
       hood = mode == 0 && !ended;
     } else {
       seat = back = revT = 0;
@@ -37777,7 +38021,6 @@ struct ModeCam {
     side = damp(side, wantSide, 6, dt);
     roll = damp(roll, wantRoll, 5, dt);
     vec3 at;
-    if (!hood) { driverYaw=0; driverPitch=.055f; }
     if (hood) {  // Keep the eye clear of the solid vehicle shells.
       const VehSpec &q = VEH[vs->kind];
       float x = bike ? .30f : q.half.x * .30f, y = bike ? q.seat.y + .78f : bodyTop(vs->kind, x) + .24f;
@@ -37788,9 +38031,7 @@ struct ModeCam {
       float sg = player.lookBack ? -1.f : 1.f;
       if (sg < 0 && !bike) x = -q.half.x * .82f, y = std::max(y, bodyTop(vs->kind, x) + .3f);
       eye = vs->p + qrot(vs->q, {x, y, 0});
-      // Mouse look is relative to the vehicle, independent of steering and reverse.
-      yaw=wrapPi(s.heading+driverYaw);
-      pitch=driverPitch;
+      // The mouse aims the view in the world, not in the vehicle: that is the way W goes.
       float bearing=yaw+(sg<0 ? PI : 0);
       at=eye+yawDir(bearing)*cosf(pitch)+vec3{0,-sinf(pitch),0};
       v.up={0,1,0};
@@ -38140,7 +38381,7 @@ struct Moments {
   static std::string money(long v) { return "$" + commas(v); }
   static std::string a_(int kind) {
     static const char *n[VK_N] = {"A CAB", "A SEDAN", "A COMPACT", "A SPORTS CAR", "A MUSCLE CAR", "AN SUV",    "A LIMO",   "A POLICE CAR",
-                                  "A VAN", "A TRUCK", "A BUS",     "A MOTORCYCLE", "A CHOPPER",    "A SCOOTER", "A BICYCLE"};
+                                  "A VAN", "A TRUCK", "A BUS",     "A MOTORCYCLE", "A CHOPPER",    "A SCOOTER", "A BICYCLE", "A CITY BIKE", "AN E-SCOOTER"};
     return n[kind];
   }
   void close() {
@@ -38840,14 +39081,25 @@ inline void Traffic::init() {
       o.locked=q.chance(.4f);
       spot.push_back(o);
     }
-    for(auto &k:g->racks) if(q.chance(.5f)) {
+    auto leave=[&](int kind,vec2 p,float yaw) {
       Spot o;
-      const vec3 f=yawDir(k.yaw);
-      o.p=vec3{k.p.x,0,k.p.y}+f*(k.kind*.95f+.5f);
-      o.p.y=g->at(o.p.x,o.p.z)+.02f;
-      o.yaw=k.yaw+PI/2+q.r(-.12f,.12f);
-      o.kind=int8_t(q.chance(.85f)?VK_BMX:VK_SCOOTER);
+      o.p={p.x,g->at(p.x,p.y)+.02f,p.y};
+      o.yaw=yaw;
+      o.kind=int8_t(kind);
       spot.push_back(o);
+    };
+    for(auto &k:g->racks) {                                          // every rack of two and more is a hire station
+      const vec3 f=yawDir(k.yaw);
+      const bool hire=k.kind>1;
+      for(int i=0;i<=k.kind;i++) if(q.chance(hire?.8f:.45f)) {
+        const float a=(i-k.kind*.5f)*2.3f+(k.kind==1?0:.0f);
+        leave(hire?VK_CITYBIKE:q.chance(.5f)?VK_CITYBIKE:q.chance(.6f)?VK_BMX:VK_SCOOTER,{k.p.x+f.x*a,k.p.y+f.z*a},k.yaw+PI/2+q.r(-.10f,.10f));
+      }
+    }
+    for(size_t i=0;i<g->benches.size();i+=6) {                       // electric scooters are left all over the pavements
+      auto &k=g->benches[i];
+      const vec3 f=yawDir(k.yaw);
+      for(int j=0,n=1+q.i(3);j<n;j++) leave(VK_KICK,{k.p.x+f.x*(1.5f+j*.55f),k.p.y+f.z*(1.5f+j*.55f)},k.yaw+PI/2+q.r(-.25f,.25f));
     }
     for(auto &k:g->stops) {
       float s=0;
@@ -38993,9 +39245,9 @@ inline int Traffic::kindFor(int id) {
   const float h = gEnv.hour;
   const bool night = h > 22 || h < 5.5f, work = h > 7 && h < 18, fast = l.spd > 16;
   //                          cab  sedan comp sport musc suv  limo police van truck bus sbike chop scoot bmx
-  static const float city[] = {45, 17, 5, .7f, 1.8f, 7, 1.6f, 1.7f, 6.5f, 3.4f, 0, 1.4f, 1.0f, 1.4f, 2.6f},
-                     hell[] = {33, 22, 9, .5f, 4, 9, .8f, 1.7f, 9, 5, 0, 1.4f, 2.0f, 1.0f, 1.6f},
-                     nj[] = {3, 36, 17, 1.2f, 6, 18, .8f, 1.6f, 9, 6, 0, 1.4f, 2.2f, .6f, 0};
+  static const float city[VK_N] = {45, 17, 5, .7f, 1.8f, 7, 1.6f, 1.7f, 6.5f, 3.4f, 0, 1.4f, 1.0f, 1.4f, 2.6f},
+                     hell[VK_N] = {33, 22, 9, .5f, 4, 9, .8f, 1.7f, 9, 5, 0, 1.4f, 2.0f, 1.0f, 1.6f},
+                     nj[VK_N] = {3, 36, 17, 1.2f, 6, 18, .8f, 1.6f, 9, 6, 0, 1.4f, 2.2f, .6f, 0};
   const float *t = q.kind == RK_JERSEY ? nj : ds == DS_HELLS || ds == DS_PIERS || ds == DS_BRIDGE || ds == DS_TURTLE ? hell : city;
   float w[VK_N], sum = 0;
   for (int k = 0; k < VK_N; k++) w[k] = t[k];
@@ -39019,7 +39271,7 @@ inline int Traffic::kindFor(int id) {
     static const float pl[VK_N]={5.5f,26,25,1.6f,1.2f,18,.35f,1.6f,8,3.2f,0,1.3f,.7f,2.4f,0};
     for(int k=0;k<VK_N;k++) w[k]=pl[k];
     if(l.right<0 && l.spd>10) w[VK_BUS]=night?2.f:7.f;
-    if(l.spd<13 && !night) w[VK_BMX]=6;
+    if(l.spd<13 && !night) w[VK_BMX]=1.6f,w[VK_CITYBIKE]=6,w[VK_KICK]=5;
     if(l.spd<10) w[VK_TRUCK]=1.2f;
     if(!work) w[VK_VAN]*=.5f,w[VK_TRUCK]*=.5f;
   }
@@ -39100,7 +39352,7 @@ inline bool Traffic::put(int id, float s, bool open) {
   a.off = r.r(.75f, 1.9f);
   a.vacant = kind == VK_CAB && r.chance(gEnv.hour > 16 && gEnv.hour < 19 ? .15f : .45f);
   if (kind == VK_BUS || kind == VK_TRUCK) a.A = 1.15f, a.pace *= .84f, a.s0 += .5f;
-  if (kind == VK_BMX) a.pace = r.r(6.5f, 8.2f) / l.spd, a.A = 1.4f, a.head = .5f, a.s0 = 1;
+  if (sp.cls == VC_BICYCLE) a.pace = (kind == VK_BMX ? r.r(6.5f, 8.2f) : kind == VK_KICK ? r.r(4.8f, 6.4f) : r.r(4.4f, 6.2f)) / l.spd, a.A = 1.4f, a.head = .5f, a.s0 = 1;
   if (kind == VK_SCOOTER) a.pace = std::min(a.pace, 11 / l.spd);
   if (kind == VK_SPORTBIKE || kind == VK_CHOPPER) a.A = 3.6f, a.head = .7f, a.pace += .15f;
   if (sp.cls != VC_CAR) a.s0 = 1.2f;
@@ -39569,7 +39821,7 @@ inline void Traffic::parked(vec3 c) {
 // ---- how they drive ----------------------------------------------------------
 // think() looks at the road ahead and asks for an acceleration, move() carries it out, ponder() takes the slower decisions: lanes, stops, horns.
 
-static const float HANDS[VK_N] = {1, 1, 1.12f, 1, 1, 1, .8f, 1, .95f, .82f, .72f, 1.25f, 1.15f, 1.15f, 1.15f};  // how briskly each kind takes a bend
+static const float HANDS[VK_N] = {1, 1, 1.12f, 1, 1, 1, .8f, 1, .95f, .82f, .72f, 1.25f, 1.15f, 1.15f, 1.15f, 1.15f, 1.15f};  // how briskly each kind takes a bend
 
 inline int Traffic::pick(const Agent &a, int id) {  // the way across the next junction
   const auto &nx = gMap.lane[id].next;
@@ -40173,9 +40425,9 @@ inline void Traffic::blow(Agent &a, float loud) {
   a.honk = r.r(.35f, .75f);
   if (clock_ < gTime - .001f || (gTime - hornAt < .16f && gTime >= hornAt)) return;
   hornAt = gTime;
-  static const float P[VK_N] = {1, .94f, 1.22f, 1.05f, .86f, .9f, .92f, 1, .97f, .72f, .66f, 1.3f, 1.05f, 1.55f, 1};
-  noiseAt(a.kind == VK_BMX ? SX_BELL : SX_HORN, a.p + vec3{0, 1, 0}, loud, P[a.kind] * lerp(.96f, 1.04f, (a.gen & 31) / 31.f));
-  if (a.kind != VK_BMX) gEvents.push(EV_HORN, a.p, 1, a.car, a.drv);
+  static const float P[VK_N] = {1, .94f, 1.22f, 1.05f, .86f, .9f, .92f, 1, .97f, .72f, .66f, 1.3f, 1.05f, 1.55f, 1, 1.12f, 1.3f};
+  noiseAt(VEH[a.kind].cls == VC_BICYCLE ? SX_BELL : SX_HORN, a.p + vec3{0, 1, 0}, loud, P[a.kind] * lerp(.96f, 1.04f, (a.gen & 31) / 31.f));
+  if (VEH[a.kind].cls != VC_BICYCLE) gEvents.push(EV_HORN, a.p, 1, a.car, a.drv);
 }
 // Moves over to lane `to` when that is worth `gain` m/s2 and nobody is in the way.
 inline bool Traffic::change(int i, int to, float gain) {
@@ -40290,7 +40542,7 @@ inline void Traffic::ponder(int i, float dt) {
     float g = stuck || a.wait > 4 ? .12f : a.kind == VK_BUS ? 3.f : lerp(1.5f, .5f, a.rude);
     int x = r.chance(.5f) ? l.left : l.right, y = x == l.left ? l.right : l.left;
     if (a.kind == VK_BUS && l.right >= 0) x = l.right, y = -1, g = -.6f;
-    if (!car && a.kind == VK_BMX) g = 9;
+    if (!car && VEH[a.kind].cls == VC_BICYCLE) g = 9;
     if ((x < 0 || !change(i, x, g)) && (y < 0 || !change(i, y, g)) && a.wait > 3 && stuck && car && a.v < 1) {
       a.asked = a.asked > 14 ? -8 : a.asked + dt;
       const int to = x >= 0 ? x : y;
@@ -40747,7 +40999,7 @@ inline void Traffic::drawSignals(MB &b, vec3 eye) {
   for (auto &o : extra)
     if (o.kind >= VK_SPORTBIKE && o.driver >= 0)
       if (float L = len(o.p - eye); L < 150) {
-        bool lid = o.kind != VK_BMX;
+        bool lid = VEH[o.kind].cls == VC_MOTO;
         Look l = driverLook(o);
         Skel k = riderSkel(o, l, lid ? 0 : .5f);
         if (lid) l.hatT = 0, l.hairT = 3;
@@ -42795,7 +43047,7 @@ static const KeySheet &keySheet(int g) {
        IC_WALK,
        {{"W A S D", "Move"}, {"CTRL", "Sprint"}, {"SPACE", "Jump"}, {"F", "Take a ride"}, {"G", "Notebook"}, {"B", "Binoculars"}, {"M", "Map"}},
        {{"MOVE",
-         {{"W A S D", "Walk"}, {"CTRL", "Sprint"}, {"SPACE", "Jump, climb, vault"}, {"SHIFT", "Crouch, sneak"}, {"MOUSE", "Look around"}, {"V", "Look back"}}},
+         {{"W A S D", "Walk"}, {"CTRL", "Sprint"}, {"SPACE", "Jump, climb, catch a ledge"}, {"SHIFT", "Crouch, sneak"}, {"MOUSE", "Look around"}, {"V", "Look back"}}},
         {"RIDES, SHOPS", {{"F", "Get in, steal it"}, {"G", "Open case notebook"}, {"B", "Binoculars / wheel zoom"}, {"E", "Inspect, talk, buy"}}},
         {"FIGHT",
          {{"J", "Punch, swing, fire"},
@@ -42806,11 +43058,11 @@ static const KeySheet &keySheet(int g) {
         GAME}},
       {"URBAN 24",
        IC_BMX,
-       {{"W", "Pedal"}, {"A D", "Steer"}, {"SPACE", "Hop"}, {"J K L", "Tricks"}, {"SHIFT", "Manual"}, {"F", "Get off"}, {"M", "Map"}},
+       {{"W A S D", "Ride"}, {"MOUSE", "Look"}, {"CTRL", "Faster"}, {"SPACE", "Hop"}, {"J K L", "Tricks"}, {"SHIFT", "Manual"}, {"F", "Get off"}, {"M", "Map"}},
        {{"RIDE",
-         {{"W", "Pedal"},
-          {"S", "Brake"},
-          {"A D", "Steer, spin in the air"},
+         {{"W A S D", "Ride where you look, as on foot"},
+          {"CTRL", "Faster"},
+          {"A D", "Spin in the air"},
           {"SPACE", "Hold, let go: bunny hop"},
           {"SHIFT", "Manual, W S balance"},
           {"SPACE", "Hold at a wall: wall ride"},
@@ -42830,13 +43082,12 @@ static const KeySheet &keySheet(int g) {
         GAME}},
       {"MOTORCYCLE",
        IC_MOTO,
-       {{"W", "Gas"}, {"S", "Brake"}, {"A D", "Lean"}, {"SPACE", "Slide"}, {"SHIFT", "Wheelie"}, {"F", "Get off"}, {"B", "Radio"}, {"M", "Map"}},
+       {{"W A S D", "Ride"}, {"MOUSE", "Look"}, {"CTRL", "Faster"}, {"SPACE", "Slide"}, {"SHIFT", "Wheelie"}, {"F", "Get off"}, {"B", "Radio"}, {"M", "Map"}},
        {{"RIDE",
-         {{"W", "Gas"},
-          {"S", "Brake, reverse"},
-          {"A D", "Lean into the bend"},
+         {{"W A S D", "Ride where you look, as on foot"},
+          {"CTRL", "Full throttle"},
           {"SPACE", "Rear brake: slide"},
-          {"W SPACE", "Standing: burnout"},
+          {"W S", "Standing: burnout"},
           {"SHIFT", "Wheelie, W S balance"},
           {"S SHIFT", "Stoppie"}}},
         {"IN THE AIR",
@@ -42854,8 +43105,8 @@ static const KeySheet &keySheet(int g) {
         DIAL}},
       {"CAR",
        IC_CAR,
-       {{"W", "Gas"}, {"S", "Brake"}, {"A D", "Steer"}, {"SPACE", "Handbrake"}, {"F", "Get out"}, {"B", "Radio"}, {"M", "Map"}, {"H", "Horn"}},
-       {{"DRIVE", {{"W", "Gas"}, {"S", "Brake, reverse"}, {"A D", "Steer"}, {"SPACE", "Handbrake"}, {"V", "Look back"}, {"MOUSE", "Look around"}}},
+       {{"W A S D", "Drive"}, {"MOUSE", "Look"}, {"CTRL", "Faster"}, {"SPACE", "Handbrake"}, {"F", "Get out"}, {"B", "Radio"}, {"M", "Map"}, {"H", "Horn"}},
+       {{"DRIVE", {{"W A S D", "Drive where you look"}, {"CTRL", "Full throttle"}, {"SPACE", "Handbrake"}, {"V", "Look back"}, {"MOUSE", "Look around"}}},
         {"CAR", {{"F", "Get out, bail at speed"}, {"H", "Horn, siren in a patrol car"}, {"R", "Back on the wheels"}, {"C", "Driver, far, chase view"}}},
         DIAL}},
       {"IN THE WATER",
@@ -43915,7 +44166,7 @@ struct Hud {
     }
     if (hero.riding()) book[L_CAR].done = true;
     if (hero.aim > .6f && gun()) book[L_GUN].done = true;
-    if (foot && (player.act == Player::A_CLIMB || player.act == Player::A_FENCE || player.act == Player::A_VAULT)) book[L_WALL].done = true;
+    if (foot && (player.act == Player::A_CLIMB || player.act == Player::A_FENCE || player.act == Player::A_VAULT || player.onWall())) book[L_WALL].done = true;
     if (k.manual) book[L_MANUAL].done = true;
     if (foot && book[L_SWIM].told) book[L_SWIM].done = true;
     const bool on[L_N] = {s.mode == PM_SWIM && modeT > 2.5f,
@@ -45771,7 +46022,7 @@ struct Tally {  // since the game was started
     secs += dt;
     hitT += dt;
     float d = len(flat(hero.p - last));
-    if (seeded && d < 3) way[hero.mode == PM_CAR ? 2 : hero.mode == PM_BIKE ? (hero.veh >= 0 && cars.v[hero.veh].kind == VK_BMX ? 1 : 3) : 0] += d;
+    if (seeded && d < 3) way[hero.mode == PM_CAR ? 2 : hero.mode == PM_BIKE ? (hero.veh >= 0 && cars.v[hero.veh].s().cls == VC_BICYCLE ? 1 : 3) : 0] += d;
     last = hero.p;
     seeded = true;
     if (hero.cash > cashWas) earned += hero.cash - cashWas;
@@ -46862,6 +47113,7 @@ struct Game {
     gEnv.hour = fmodf(gEnv.hour + gEnv.rate * DT / 60, 24.f);
     gEvents.flip();
     gDash.blips.clear();
+    sk8.lookYaw = cam.yaw;
     hero.look = norm(hero.mode == PM_BOARD ? yawDir(cam.yaw) : yawDir(mcam.yaw) + vec3{0, -sinf(mcam.pitch), 0});
     stuntStep(DT);
     player.step(k, DT);
@@ -47054,6 +47306,7 @@ struct Game {
       if (mode == PLAY) {
         float g = Front::gainOf(front.gain);
         mcam.look(in.mx * g, in.my * (front.invert ? -g : g),dt);
+        if (hero.mode == PM_BOARD) cam.look(in.mx * g);
       }
       if (mode != PAUSE && !was) acc += dt;
       int n = 0;

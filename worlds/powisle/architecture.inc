@@ -68,15 +68,19 @@
         face.st=S(color,mat,.55f);
         face.box({a,y,off},{width*.5f,height*.5f,deep*.5f});
       };
+      auto part=[&](float a,float y,float off,float width,float height,float deep,unsigned color,Mat mat) {  // the same, but solid
+        panel(a,y,off,width,height,deep,color,mat);
+        hold(face,a-width*.5f,a+width*.5f,y-height*.5f,y+height*.5f,off+deep*.5f,off-deep*.5f);
+      };
       int bays=std::max(2,int(length/(plant?3.75f:science?4.8f:3.2f)));
       float pitch=length/bays;
-      panel(0,H-.1f,.07f,length+.24f,.28f,.3f,science?0x5d4939:0xe1d6bc,M_STONE);
+      part(0,H-.1f,.07f,length+.24f,.28f,.3f,science?0x5d4939:0xe1d6bc,M_STONE);
       if(plant || science) {
         for(int i=0;i<=bays;i++) {
           float a=-length/2+i*pitch;
           if(!wall && fabsf(a-axis)<1.15f) continue;
           panel(a,H/2,.095f,.32f,H,.28f,plant?0x883f2b:0x56372e,skin);
-          panel(a,H-.5f,.2f,.51f,.28f,.34f,0xbda381,M_STONE);
+          part(a,H-.5f,.2f,.51f,.28f,.34f,0xbda381,M_STONE);
         }
       }
       for(int i=0;i<bays;i++) {
@@ -86,21 +90,21 @@
           float low=plant?1.35f:.38f, high=H-(plant?1.65f:2.2f);
           panel(a,(low+high)/2,.048f,pitch-.38f,high-low,.065f,0x27404c,M_WINDOW);
           for(int k=-1;k<=1;k++) panel(a+k*pitch*.225f,(low+high)/2,.108f,.055f,high-low,.055f,0x22292c,M_METAL);
-          for(float h=low;h<=high;h+=1.24f) panel(a,h,.11f,pitch-.32f,.068f,.055f,0x212b31,M_METAL);
+          for(float h=low;h<=high;h+=1.24f) part(a,h,.07f,pitch-.32f,.068f,.135f,0x212b31,M_METAL);
           if(science) panel(a,H-1.08f,.16f,pitch-.055f,1.95f,.38f,i%2?0xa05d40:0x794435,M_METAL);
           continue;
         }
         for(int f=0;f<floors;f++) {
           float h=(f+.54f)*rise;
-          panel(a,h,.048f,1.66f,1.98f,.1f,frame,M_STONE);
+          part(a,h,.048f,1.66f,1.98f,.1f,frame,M_STONE);
           panel(a,h,.11f,1.47f,1.78f,.05f,0x415766,M_WINDOW);
           panel(a,h,.15f,.065f,1.85f,.04f,frame,M_METAL);
           panel(a,h+.34f,.15f,1.5f,.07f,.04f,frame,M_METAL);
-          panel(a,h-.97f,.15f,1.89f,.1f,.27f,0xd9d3c4,M_STONE);
+          part(a,h-.97f,.15f,1.89f,.1f,.27f,0xd9d3c4,M_STONE);
           if(f && i%3==seed%3 && wall<2) {
-            panel(a,h-1.6f,.52f,2.47f,.15f,1.06f,0xcac4b3,M_STONE);
-            panel(a,h-1.04f,1,2.46f,.92f,.075f,f%2?0xb4b5a9:0x99a6a4,M_METAL);
-            for(float dx:{-1.19f,1.19f}) panel(a+dx,h-1,.55f,.06f,1,.92f,0x555d5d,M_METAL);
+            part(a,h-1.6f,.60f,2.47f,.15f,1.20f,0xcac4b3,M_STONE);
+            part(a,h-1.04f,1,2.30f,.98f,.075f,f%2?0xb4b5a9:0x99a6a4,M_METAL);
+            for(float dx:{-1.12f,1.12f}) part(a+dx,h-1.03f,.52f,.06f,1,.92f,0x555d5d,M_METAL);
           }
         }
       }

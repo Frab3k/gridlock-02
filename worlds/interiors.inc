@@ -2,7 +2,7 @@
   using House=OsmWorld::House;
   using Plan=OsmWorld::Plan;
   struct Hole { float u0,u1,v0,v1; bool door; };
-  static constexpr float WALL=.3f, SLAB=.26f;
+  static constexpr float WALL=.3f, SLAB=.26f, NICHE=.13f;                // NICHE: from the face of the wall to the glass
   static vec3 on(vec2 p,float y) {return {p.x,y,p.y};}
   void face(MB &m,const Poly &p,float y,bool up) {
     const bool rev=(polyArea(p)>0)==up;
@@ -71,6 +71,14 @@
       m.quad({h.u0,h.v0,0},{h.u1,h.v0,0},{h.u1,h.v0,d},{h.u0,h.v0,d});
       m.quad({h.u0,h.v1,d},{h.u1,h.v1,d},{h.u1,h.v1,0},{h.u0,h.v1,0});
       if(h.door) continue;
+      if(!far) {                                                    // sill, lintel and jambs; the sill is as deep as a foot is long
+        const Finish trim=S(outer.col*.80f+vec3{.06f,.055f,.05f},M_STONE,.85f);
+        const bool head=h.v1<v1-.02f && h.v1-h.v0>.6f;
+        if(h.v0>v0+.12f) k.ledge(m,h.u0-.10f,h.u1+.10f,h.v0-.11f,h.v0,.19f,trim,-NICHE);
+        if(head) k.ledge(m,h.u0-.10f,h.u1+.10f,h.v1,h.v1+.15f,.11f,trim);
+        m.st=trim;for(float e:{h.u0-.09f,h.u1}) m.bbox({e,h.v0,0},{e+.09f,h.v1,.05f},16);
+        m.st=frame;
+      }
       if(far) {m.st=S(glass,M_WINDOW,.2f);m.quad({h.u0,h.v0,d},{h.u1,h.v0,d},{h.u1,h.v1,d},{h.u0,h.v1,d});}
       else {MB g2(&k.glass);g2.X=m.X;g2.st=S(glass,M_PANE,.06f);g2.quad({h.u0,h.v0,-.13f},{h.u1,h.v0,-.13f},{h.u1,h.v1,-.13f},{h.u0,h.v1,-.13f});}
       m.st=frame;
@@ -98,7 +106,63 @@
     }
     return v;
   }
-  void hull(const Side &s,const Plan &p,float top,std::vector<Hole> &doors,float doorTop) {      // collision of one outer wall, open at its doors
+  // Collision of the outer NICHE of a wall: solid between the windows, so that every reveal is a real recess one can stand in.
+  void skin(const Side &s,float y,float v0,float v1,std::vector<Hole> hs) {
+    if(far) return;
+    const float yaw=atan2f(s.r.z,s.r.x);
+    std::sort(hs.begin(),hs.end(),[](const Hole &a,const Hole &b){return a.u0<b.u0;});
+    auto put=[&](float a,float b,float c,float d) {
+      if(b-a>.02f && d-c>.02f) k.solid(SOL_BOX,s.o+s.r*((a+b)*.5f)-s.n*(NICHE*.5f),{(b-a)*.5f,0,NICHE*.5f},yaw,y+c,y+d,y+d,SF_BRICK);
+    };
+    float lo=v1,hi=v0,at=0;
+    for(auto &h:hs) if(!h.door) lo=std::min(lo,h.v0),hi=std::max(hi,h.v1);
+    if(lo>=hi) lo=hi=v1;
+    auto band=[&](float c,float d) {                                  // a course along the wall, broken by the doors
+      float u=0;
+      for(auto &h:hs) if(h.door && h.v0<d && h.v1>c) {put(u,h.u0,c,d);put(h.u0,h.u1,std::max(c,h.v1),d);u=h.u1;}
+      put(u,s.L,c,d);
+    };
+    band(v0,lo);band(hi,v1);
+    for(auto &h:hs) {
+      put(at,h.u0,lo,hi);
+      if(!h.door) {put(h.u0,h.u1,lo,h.v0);put(h.u0,h.u1,h.v1,hi);}
+      else put(h.u0,h.u1,std::max(lo,h.v1),hi);
+      at=h.u1;
+    }
+    put(at,s.L,lo,hi);
+  }
+  // Is there room for a balcony, or does another house stand there?
+  bool openAir(vec2 q) const {
+    for(auto &b:g.houses) {
+      if(q.x<b.lo.x || q.x>b.hi.x || q.y<b.lo.y || q.y>b.hi.y) continue;
+      bool in=false;
+      for(auto &r:b.rings) for(size_t i=0,j=r.size()-1;i<r.size();j=i++)
+        if((r[i].y>q.y)!=(r[j].y>q.y) && q.x<(r[j].x-r[i].x)*(q.y-r[i].y)/(r[j].y-r[i].y)+r[i].x) in=!in;
+      if(in) return false;
+    }
+    return true;
+  }
+  static constexpr float BALCONY=1.15f;
+  void balcony(MB &m,float x0,float x1,float y,bool solidFront,Finish slab,Finish iron,unsigned front) {
+    const float D=BALCONY,H=1.06f,e=D-.15f;                          // the railing stands back, so that fingers and toes find the edge of the slab
+    m.st=slab;m.bbox({x0,y-.16f,0},{x1,y,D},16);
+    if(far) {m.st=solidFront?S(front,M_PLAIN,.7f):iron;m.quad({x0+.1f,y,e},{x1-.1f,y,e},{x1-.1f,y+(solidFront?H:.12f),e},{x0+.1f,y+(solidFront?H:.12f),e});return;}
+    k.hold(m,x0,x1,y-.16f,y,D);
+    m.st=iron;
+    m.bbox({x0+.10f,y+H-.05f,e-.03f},{x1-.10f,y+H,e+.03f});
+    for(float x:{x0+.10f,x1-.16f}) m.bbox({x,y+H-.05f,0},{x+.06f,y+H,e},16);
+    if(solidFront) {
+      m.st=S(front,M_PLAIN,.7f);m.bbox({x0+.12f,y+.08f,e-.015f},{x1-.12f,y+H-.08f,e+.015f});
+      for(float x:{x0+.115f,x1-.145f}) m.bbox({x,y+.08f,.02f},{x+.03f,y+H-.08f,e});
+    } else {
+      const int n=std::max(4,int((x1-x0)/.14f));
+      for(int i=0;i<=n;i++) {float x=lerp(x0+.12f,x1-.12f,float(i)/n);m.bbox({x-.009f,y,e-.009f},{x+.009f,y+H-.05f,e+.009f},12);}
+      for(float x:{x0+.13f,x1-.13f}) for(int i=1;i<7;i++) m.bbox({x-.009f,y,e*i/7-.009f},{x+.009f,y+H-.05f,e*i/7+.009f},12);
+    }
+    k.hold(m,x0+.10f,x1-.10f,y,y+H,e+.03f,e-.03f);
+    for(float x:{x0+.10f,x1-.16f}) k.hold(m,x,x+.06f,y,y+H,e-.03f);
+  }
+  void hull(const Side &s,const Plan &p,float top,std::vector<Hole> &doors,float doorTop,float skinned=0) {  // collision of one outer wall, open at its doors
     std::vector<vec2> gap;
     for(auto &e:p.entries) {
       vec3 q=on(e.at,0)-s.o;
@@ -108,7 +172,7 @@
     if(far) return;
     float at=0,yaw=atan2f(s.r.z,s.r.x);
     auto put=[&](float a,float b,float y0) {
-      if(b-a>.02f) k.solid(SOL_BOX,s.o+s.r*((a+b)*.5f)-s.n*(WALL*.5f),{(b-a)*.5f,0,WALL*.5f},yaw,y0,top,top,SF_BRICK);
+      if(b-a>.02f) k.solid(SOL_BOX,s.o+s.r*((a+b)*.5f)-s.n*((WALL+skinned)*.5f),{(b-a)*.5f,0,(WALL-skinned)*.5f},yaw,y0,top,top,SF_BRICK);
     };
     std::sort(gap.begin(),gap.end(),[](vec2 a,vec2 b){return a.x<b.x;});
     for(vec2 h:gap) {put(at,h.x,p.y-3);put(h.x,h.y,p.y+doorTop);at=h.y;}
@@ -130,6 +194,7 @@
     }
     MB m=k.mb();m.X=mAt(on(e.at,p.y+h+.18f)+n*.55f,atan2f(r.z,r.x));m.st=S(0x3c4042,M_METAL,.5f);
     m.box({0,0,0},{e.w*.5f+.4f,.06f,.6f});
+    if(!far) k.hold(m,-e.w*.5f-.4f,e.w*.5f+.4f,-.06f,.06f,.6f,-.6f);
   }
   void nameboard(const Plan &p,vec4 art) {                           // the name over every entrance
     for(auto &e:p.entries) {
@@ -152,12 +217,21 @@
     Finish outer=wallOf(l),inner=S(0xdcd6c8,M_PLAIN,.9f),frame=S(curtain||office?0x2b2f31:0xe9e4d8,M_PLAIN,.5f),white=S(0xe4e0d6,M_PLAIN,.9f);
     for(auto &s:sidesOf(b)) {
       std::vector<Hole> doors;
-      hull(s,p,top,doors,2.35f);
+      hull(s,p,top,doors,2.35f,NICHE);
       MB m=k.facade({s.o.x,y,s.o.z},s.r,s.n);
       m.st=S(rgb(b.wall)*.62f,M_STONE,.9f);
       flatWall(m,0,s.L,b.y-2-y,0);
       const int bays=s.L<1.7f?0:std::max(1,int(roundf(s.L/3.2f)));
       const float pitch=bays?s.L/bays:0,w=bays?(curtain?pitch-.24f:std::min(1.5f,pitch-.6f)):0;
+      // Homes have balconies: whole columns of them, where nothing stands in front.
+      std::vector<bool> column(bays,false);
+      if(!office && !curtain && s.outer && p.n>1 && s.L>5 && w>.9f) for(int i=0;i<bays;i++) {
+        const float c=(i+.5f)*pitch;
+        if((i*2+seed+int(s.L))%5>1 || c<1.4f || c>s.L-1.4f) continue;
+        bool room=true;
+        for(float a:{-1.3f,0.f,1.3f}) for(float d:{.4f,1.2f,2.3f}) {vec3 q=s.o+s.r*(c+a)+s.n*d;room&=openAir({q.x,q.z});}
+        column[i]=room;
+      }
       for(int f=0;f<p.n;f++) {
         std::vector<Hole> hs;
         if(!f) hs=doors;
@@ -165,8 +239,13 @@
           float c=(i+.5f)*pitch;
           bool clash=false;
           if(!f) for(auto &d:doors) clash|=c+w*.5f>d.u0-.25f && c-w*.5f<d.u1+.25f;
-          if(!clash) hs.push_back({c-w*.5f,c+w*.5f,f*F+(curtain?.35f:.9f),f*F+std::min(F-.42f,2.5f),false});
+          if(!clash) hs.push_back({c-w*.5f,c+w*.5f,f*F+(curtain?.35f:f && column[i]?.10f:.9f),f*F+std::min(F-.42f,2.5f),false});
+          if(f && column[i]) {
+            static const unsigned fronts[]={0xc9b58a,0x8fa3a0,0xb9b4a8,0xa8674e};
+            balcony(m,c-std::min(1.35f,pitch*.5f-.06f),c+std::min(1.35f,pitch*.5f-.06f),f*F+.06f,seed%3==0,S(0xb7b2a7,M_STONE,.85f),S(0x2b3033,M_METAL,.5f),fronts[seed/3%4]);
+          }
         }
+        skin(s,y,f?f*F:b.y-3-y,(f+1)*F>top-y-.6f || f==p.n-1?top-y:(f+1)*F,hs);
         strip(m,s.L,f*F,(f+1)*F,hs,outer,inner,frame,0x6f8389);
         if(!office) for(auto &h:hs) if(!h.door) {                    // curtains
           static const unsigned cloth[]={0xe6dfcf,0xb9a78c,0x8f5b4c,0x6f8088,0xa8a878,0xd8c8a8};
@@ -179,8 +258,8 @@
         }
       }
       if(s.L>1) {
-        m.st=S(rgb(b.wall)*.7f,M_STONE,.9f);
-        m.box({s.L*.5f,p.n*F-.12f,.07f},{s.L*.5f+.07f,.17f,.09f});
+        k.ledge(m,-.07f,s.L+.07f,p.n*F-.29f,p.n*F+.05f,.26f,S(rgb(b.wall)*.7f,M_STONE,.9f),-.02f);
+        if(p.n>2 && !curtain) k.ledge(m,0,s.L,F-.16f,F+.02f,.12f,S(rgb(b.wall)*.7f,M_STONE,.9f));
       }
     }
     MB m=k.mb();
@@ -461,10 +540,10 @@
       for(int i=0;i<=bays;i++) {                                    // brick piers and corbelled cornice
         float x=std::min(s.L-.3f,std::max(.3f,i*pitch));
         bool clash=!bays;for(auto &d:doors) clash|=x+.4f>d.u0 && x-.4f<d.u1;
-        m.st=brick;if(!clash) m.box({x,7.1f,.1f},{.3f,7.1f,.12f},16);
+        m.st=brick;if(!clash) {m.box({x,7.1f,.1f},{.3f,7.1f,.12f},16);k.hold(m,x-.3f,x+.3f,0,14.2f,.22f);}
       }
       if(s.L>1) {
-        m.st=trim;m.box({s.L*.5f,14.3f,.14f},{s.L*.5f+.1f,.16f,.2f});m.box({s.L*.5f,9.85f,.06f},{s.L*.5f,.12f,.08f});
+        k.ledge(m,-.1f,s.L+.1f,14.14f,14.46f,.34f,trim);k.ledge(m,0,s.L,9.73f,9.97f,.20f,trim);
         m.st=brick;for(float x=.3f;x<s.L;x+=.6f) m.box({x,13.95f,.1f},{.14f,.18f,.12f},16);
       }
       if(s.L==longest) {

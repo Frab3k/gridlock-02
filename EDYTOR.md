@@ -42,3 +42,9 @@ Współrzędne są w metrach. X rośnie na wschód, Z na południe. W tropie zaw
 Manhattan zawiera katalog 5468 budynków zwykłych kwartałów. Zmiany nakładają się na plan proceduralny. Obiekty specjalne, siatka dróg, mosty i część dekoracji pozostają w silniku. Nowe obiekty na Manhattanie należy stawiać w obrębie kwartałów. W edytorze można przesuwać budynki Manhattanu lokalnie, w granicach 15 metrów na zmianę. Zmiany ulic i scenariuszy wykonuje się w JSON. Narzędzie export-manhattan.cpp odtwarza bazowy katalog i pierwotne sprawy w build/export.
 
 Powiśle ma własną uproszczoną mapę, most i osobne śledztwa. Zabudowa mieszkalna ma powtarzalne fasady wzorowane na warszawskich blokach. Elektrownia i Kopernik mają własne bryły. Ruch na bulwarach obejmuje pieszych i dostępne pojazdy. Automatyczny ruch drogowy po warszawskiej sieci ulic nie jest jeszcze obsługiwany. Gra obsługuje dwa przygotowane miasta. Dodanie trzeciego profilu, dodatkowych etapów misji lub nowego rodzaju obiektu wymaga zmiany silnika.
+
+## Wspinaczka i pojazdy
+
+Parapety, glify, nadproża, gzymsy, balkony i balustrady są fizyczne. **W** i **Spacja** przy ścianie to skok z chwytem najbliższej krawędzi. Na ścianie **W** podciąga, **A/D** przesuwa wzdłuż krawędzi, **S** opuszcza, **Spacja** z kierunkiem przeskakuje na kolejny chwyt, a **Shift** puszcza. Z balkonu wystarczy spojrzeć na sąsiedni balkon i nacisnąć **Spację**.
+
+Wszystkie pojazdy prowadzi się jak pieszego: WASD względem kamery, mysz obraca widok, **Ctrl** przyspiesza. Rowery miejskie stoją przy stojakach, a hulajnogi przy ławkach; **F** wsiada i zsiada.

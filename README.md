@@ -119,22 +119,35 @@ clang++ -std=c++17 -O2 Urban_Explorer.cpp -o Urban_Explorer \
 
 The game uses macOS frameworks and needs no extra assets or libraries.
 
+## Climbing
+
+Sills, window reveals, lintels, cornices, balconies and railings are solid. Jump at a wall with **W** and **Space** and the hero catches the nearest edge.
+
+| Key | On the wall |
+| --- | --- |
+| W | Pull up, or go on to the next hold above |
+| A / D | Move along the edge and on to the next one |
+| S | Hang from the edge he stands on, or go down to the hold below |
+| Space + direction | Leap to a hold up to about 5 m away; without a direction the leap goes up or where you look |
+| Shift | Let go |
+
+From a balcony or a roof, look at the next balcony (beside, above or below) and press **Space**.
+
 ## Controls
 
 | Key | Action |
 | --- | --- |
-| WASD or arrow keys | Move or steer |
+| WASD or arrow keys | Move, on foot and in every vehicle alike: the direction is relative to the camera |
 | Mouse | Look around on foot or in a vehicle |
 | B | Toggle binoculars on foot or change the radio station while driving |
 | Mouse wheel | Adjust binocular magnification |
 | Y | Music control |
-| W / S in vehicles | Accelerate, brake and reverse |
-| A / D in vehicles | Steer with progressive input |
+| Ctrl in vehicles | Go faster |
 | V | Look back |
 | F | Get in or out of a vehicle |
 | G | Open or close the notebook |
 | W / S, Enter | Choose and submit a deduction |
-| Space | Jump, charge a bunny hop or use the handbrake |
+| Space | Jump, catch a ledge, leap to the next hold, charge a bunny hop or use the handbrake |
 | Ctrl + W | Sprint forward |
 | Shift | Sneak near ledges, manual or wheelie |
 | C | Cycle first person, far and chase or shoulder views |

@@ -319,6 +319,119 @@ int main() {
       return stuck>0;
     }
     if(std::getenv("URBAN_VIEWS_ONLY")) return 0;
+    if(auto part=std::getenv("URBAN_CLIMB")) {
+      // Driving: the keys mean the same as on foot, whichever way the vehicle points.
+      int bad=0,shots=0;
+      auto shot=[&](const char *name,vec3 eye,vec3 at) {
+        auto preview=std::getenv("URBAN_PREVIEW");if(!preview) return;
+        View v;v.eye=eye;v.at=v.keep=at;
+        gEnv.hour=11;game.mode=Game::PLAY;mcam.mode=1;player.pose(DT);{Snap c;c.hour=11;player.write(c);cars.write(c);game.shown=c;}
+        for(int i=0;i<3;i++) game.draw(v,DT,0,960,540,1);
+        std::vector<unsigned char> px(960*540*4),flip(px.size());
+        glReadPixels(0,0,960,540,GL_RGBA,GL_UNSIGNED_BYTE,px.data());
+        for(int y=0;y<540;y++) memcpy(&flip[960*4*y],&px[960*4*(539-y)],960*4);
+        auto surface=SDL_CreateSurfaceFrom(960,540,SDL_PIXELFORMAT_RGBA32,flip.data(),960*4);
+        SDL_SaveBMP(surface,(std::string(preview)+name+".bmp").c_str());SDL_DestroySurface(surface);
+      };
+      {
+        vec3 o{g.spawn.x,0,g.spawn.y};float s=0;W.stream({o.x,g.at(o.x,o.z),o.z},{},true);
+        const int l=gMap.nearest({o.x,g.at(o.x,o.z),o.z},&s,{0,0,0},false,200);
+        vec3 d;o=gMap.at(l,s,&d);W.stream(o,{},true);
+        for(int kind:{int(VK_SEDAN),int(VK_CITYBIKE),int(VK_KICK),int(VK_BMX),int(VK_SPORTBIKE)}) {
+          hero.mode=PM_FOOT;hero.veh=-1;player.toFoot(o+vec3{0,.2f,0},0);
+          const int id=cars.spawn(kind,o,atan2f(d.z,d.x),VM_PARKED);
+          assert(id>=0);
+          player.enter(id);
+          auto &c=cars.v[id];
+          Input in{};in.down[K_UP]=true;
+          const float want=atan2f(d.z,d.x)+1.1f;                       // the camera looks to the right of the bonnet
+          hero.look=yawDir(want);
+          float top=0;
+          for(int i=0;i<int(4/DT);i++) {player.step(in,DT);cars.step(DT);top=std::max(top,len(flat(c.v)));}
+          const float off=fabsf(wrapPi(atan2f(c.fwd().z,c.fwd().x)-want));
+          fprintf(stderr,"Drive %s: %.2f rad from the camera after 4 s, top %.1f m/s\n",VEH[kind].name,off,top);
+          bad+=off>.45f || top<1.5f;
+          
+          shot((std::string("ride")+std::to_string(kind)).c_str(),c.p+c.right()*3.2f+c.fwd()*1.6f+vec3{0,1.5f,0},c.p+vec3{0,.7f,0});
+          cars.remove(id);hero.veh=-1;hero.mode=PM_FOOT;
+        }
+      }
+      // Balconies: columns of slabs, found among the solids themselves.
+      struct Slab{vec3 c,n;float hx,y;};
+      int columns=0,up=0,side=0,sideTried=0,caught=0,climbed=0,rails=0;
+      auto hold=[&](std::initializer_list<int> keys,float t){Input in{};for(int k:keys) in.down[k]=true;for(int i=0;i<int(t/DT);i++) {in.hit[K_OLLIE]=i==0 && in.down[K_OLLIE];player.step(in,DT);}};
+      auto settle=[&](float t){Input in{};for(int i=0;i<int(t/DT);i++) player.step(in,DT);};
+      int seen=0;const int from=atoi(part);
+      for(auto &b:g.houses) {
+        if(!b.plan || b.h<9 || (++seen+from)%23 || columns>=30) continue;
+        vec3 mid{(b.lo.x+b.hi.x)*.5f,b.y,(b.lo.y+b.hi.y)*.5f};
+        W.stream(mid,{},true);
+        std::vector<Slab> sl;
+        W.near(mid.x,mid.z,len(b.hi-b.lo)*.5f+2,[&](int,const Solid &q){
+          if(q.t==SOL_BOX && fabsf(q.hz-.575f)<.004f && q.thin && fabsf(q.yb-q.y0-.16f)<.01f) {
+            Slab a;a.c={q.cx,q.yb,q.cz};a.n={-q.sn,0,q.cs};a.hx=q.hx;a.y=q.yb;
+            bool twice=false;for(auto &o:sl) twice|=len(o.c-a.c)<.1f;
+            if(!twice) sl.push_back(a);
+          }
+          return false;});
+        if(sl.empty()) continue;
+        std::sort(sl.begin(),sl.end(),[](auto &a,auto &b){return a.y<b.y;});
+        // 1. up from one balcony to the next
+        const Slab *a=nullptr,*hi=nullptr;
+        for(auto &q:sl) for(auto &r:sl) if(!a && r.y>q.y+2 && r.y<q.y+3.9f && len(flat(r.c-q.c))<.1f) a=&q,hi=&r;
+        if(a) {
+          columns++;
+          hero.mode=PM_FOOT;hero.veh=-1;player.toFoot(a->c+vec3{0,.02f,0},0);settle(.3f);
+          const float y0=hero.p.y;
+          hero.look=norm(a->n+vec3{0,1.6f,0});
+          hold({K_OLLIE},.05f);
+          const bool flew=player.act==Player::A_LEAP;
+          settle(.22f);
+          if(shots<2) shot(shots?"leap1":"leap0",a->c+a->n*6.f+vec3{a->n.z*4,1.5f,-a->n.x*4},a->c+vec3{0,2,0});
+          settle(1.f);
+          if(shots<2) shot(shots?"hang1":"hang0",a->c+a->n*4.f+vec3{a->n.z*4,2.5f,-a->n.x*4},a->c+vec3{0,2.2f,0});
+          shots++;
+          const bool hung=player.act==Player::A_HANG;
+          hero.look=norm(a->n*-1.f);
+          hold({K_UP},1.8f);settle(1);
+          const bool on=hero.p.y>hi->y-.1f && hero.p.y<hi->y+1.2f;
+          up+=on;
+          if(!on) fprintf(stderr,"  up %s: from %.2f leap %d hang %d, ends at %.2f, slab %.2f, act %d\n",b.id.c_str(),y0,flew,hung,hero.p.y,hi->y,int(player.act));
+        }
+        // 2. sideways to another balcony on the same floor
+        for(auto &q:sl) {
+          const Slab *r=nullptr;
+          for(auto &o:sl) {const float d=len(o.c-q.c)-o.hx-q.hx;if(&o!=&q && fabsf(o.y-q.y)<.1f && d>.3f && d<4.2f && dot(o.n,q.n)>.9f) r=&o;}
+          if(!r) continue;
+          sideTried++;
+          const vec3 to=norm(flat(r->c-q.c));
+          hero.mode=PM_FOOT;hero.veh=-1;player.toFoot(q.c+to*(q.hx-.55f)+vec3{0,.02f,0},0);settle(.3f);
+          hero.look=norm(to);
+          hold({K_OLLIE},.05f);const bool flew=player.act==Player::A_LEAP;settle(1.3f);
+          const bool there=hero.p.y>r->y-2.2f && len(flat(hero.p-r->c))<r->hx+1.2f;
+          side+=there;
+          if(!there) fprintf(stderr,"  side %s: gap %.1f, leap %d, act %d at %.1f %.1f %.1f, slab %.1f %.1f %.1f\n",b.id.c_str(),len(r->c-q.c)-r->hx-q.hx,flew,int(player.act),hero.p.x,hero.p.y,hero.p.z,r->c.x,r->y,r->c.z);
+          break;
+        }
+        // 3. out of a jump off the street, and up the wall with nothing but W and Space
+        for(auto &q:sl) {
+          const vec3 at=q.c+q.n*.95f;
+          const float gy=W.ground(at.x,at.z,q.y-.5f).y;
+          if(q.y-gy>5) continue;
+          caught++;
+          hero.mode=PM_FOOT;hero.veh=-1;player.toFoot({at.x,gy+.02f,at.z},atan2f(-q.n.z,-q.n.x));settle(.2f);
+          hero.look=norm(q.n*-1.f+vec3{0,.3f,0});
+          const float y0=hero.p.y;float best=y0;
+          for(int i=0;i<16;i++) {hold({K_UP,K_OLLIE},.9f);if(player.act==Player::A_HANG || player.act==Player::A_PERCH || player.ground) best=std::max(best,hero.p.y);}
+          if(caught==1) shot("facade",q.c+q.n*13.f+vec3{q.n.z*7,1,-q.n.x*7},q.c+vec3{0,2,0});
+          climbed+=best>y0+2.2f;rails+=best>b.y+b.h-1.5f;
+          if(best<=y0+2.2f) fprintf(stderr,"  wall %s: from %.1f to %.1f, first slab %.1f\n",b.id.c_str(),y0,best,q.y);
+          break;
+        }
+      }
+      fprintf(stderr,"Balconies: up %d of %d, sideways %d of %d; from the street %d of %d, %d reached the roof\n",up,columns,side,sideTried,climbed,caught,rails);
+      return bad || columns<5 || up<columns*.9f || side<sideTried*.8f || climbed<caught*.8f;
+    }
     auto &deck=*std::find_if(g.decks.begin(),g.decks.end(),[](auto &d){return d.name.find("Most \u015awi")==0;});
     auto walk=[&](vec3 a,vec3 b,int limit) {
       W.stream(a,{},true);player.toFoot(onLand(a+vec3{0,.5f,0}),0);
@@ -526,11 +639,13 @@ int main() {
         Input steer{};
         steer.down[K_RIGHT]=true;
         cars.v[id].contact[0]=true;
+        hero.look=norm(flat(cars.v[id].fwd()));
         player.driving(steer,DT);
         assert(cars.v[id].in.steer>0 && cars.v[id].in.steer<1);
         mcam.mode=0;
+        const float was=mcam.yaw;
         mcam.look(80,0,.03f);
-        assert(mcam.driverYaw>0);
+        assert(wrapPi(mcam.yaw-was)>0);
         auto &b=gBikes[id];
         b.mode=BM_AIR;
         b.airT=.23f;

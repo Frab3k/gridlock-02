@@ -259,17 +259,17 @@
             }
             if(far) {m.st=S(0x5c6468,M_PLAIN,.5f);flatWall(m,0,L,0,3.5f);}
           }
-          else if(b.mat<2 && L>2.2f) windows(m,l,L,0,L,b.low,H);
+          else if(b.mat<2 && L>2.2f) {windows(m,l,L,0,L,b.low,H);k.trims(m,l,L,0,L,b.low,H-.3f,b.mat==1?rgb(0x565c60):rgb(b.wall)*.78f);}
           else {m.st=S(b.wall,M_PLAIN,.9f);flatWall(m,0,L,b.low,H);}
           m.st=S(rgb(b.wall)*.62f,M_STONE,.9f);
           if(b.low<1) flatWall(m,0,L,-2,0);
           if(far || L<1) continue;
-          m.box({L*.5f,H-.12f,.07f},{L*.5f+.07f,.17f,.09f});
+          k.ledge(m,-.07f,L+.07f,H-.29f,H+.05f,.24f,S(rgb(b.wall)*.62f,M_STONE,.9f),-.02f);
           if(b.low<1 && b.mat<2) m.box({L*.5f,.35f,.03f},{L*.5f,.35f,.04f});
           if(!r && i==longest && b.mat<2 && L>5) {
             float y=std::max(0.f,g.at((a.x+c.x)/2+out.x,(a.y+c.y)/2+out.z)-base);
             m.st=S(0x3a2c22,M_WOOD,.6f);m.box({L*.5f,y+1.25f,.05f},{.8f,1.25f,.07f});
-            m.st=S(0xcfc6b2,M_STONE,.8f);m.box({L*.5f,y+2.62f,.12f},{1.05f,.1f,.22f});
+            m.st=S(0xcfc6b2,M_STONE,.8f);m.box({L*.5f,y+2.62f,.12f},{1.05f,.1f,.22f});k.hold(m,L*.5f-1.05f,L*.5f+1.05f,y+2.52f,y+2.72f,.34f);
             int sign=b.name=="Elektrownia Powi\u015ble"?0:b.name=="Centrum Nauki Kopernik"?1:-1;
             if(sign>=0) decal(m,{L*.5f-std::min(5.f,L*.45f),H-5.2f,.13f},{std::min(10.f,L*.9f),0,0},{0,std::min(10.f,L*.9f)*.418f,0},tGhost[sign],.12f);
           }
