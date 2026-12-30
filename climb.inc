@@ -14,18 +14,12 @@
   float wallT = 0, noGrab = 0, beat = 0;
   vec3 leap0, leap1;
   float leapH = 0;
-  bool onWall() const { return act == A_HANG || act == A_PERCH || act == A_LEAP; }
+  bool onWall() const { return act == A_HANG || act == A_PERCH || act == A_LEAP || act == A_BRACE || act == A_ROPE; }
 
-  static bool filled(vec3 q) {
-    bool in = false;
-    W.near(q.x, q.z, 0, [&](int, const Solid &s) {
-      float u, v;
-      return in = s.y0 < q.y && s.local(q.x, q.z, u, v) && s.top(u) > q.y && !W.cone(s);
-    });
-    return in;
-  }
   static bool gripAt(vec3 p, vec3 n) {  // room for fingers on top and for a body in front
     const vec3 q = p + n * (OFF + .02f);
+    for (float s = .12f; s < OFF; s += .05f)  // nothing between the edge and him: a cupboard behind a wall is no hold
+      if (filled(p + n * s + vec3{0, .08f, 0}) || filled(p + n * s - vec3{0, .05f, 0}) || filled(p + n * s - vec3{0, .6f, 0})) return false;
     return !filled(p - n * .05f + vec3{0, .08f, 0}) && !filled(p + n * .07f - vec3{0, .05f, 0}) && !filled(q - vec3{0, .25f, 0}) && !filled(q - vec3{0, .95f, 0}) &&
            landY(q.x, q.z, p.y) < p.y - .6f;
   }
@@ -67,7 +61,7 @@
           q.p = along(q, spot(q, hero.p));
           const vec3 r = flat(hero.p - q.p);
           const float l = len(r), sc = l + .35f * fabsf(h - 2.05f);
-          if (dot(r, q.n) > -.02f && l < 1.0f && sc < bs && gripAt(q.p, q.n)) bs = sc, best = q;
+          if (dot(r, q.n) > -.02f && l < 1.0f && sc < bs && gripAt(q.p, q.n) && clearWay(hero.p, hangAt(q), 0)) bs = sc, best = q;
         });
       return false;
     });
@@ -94,7 +88,7 @@
     if (!wall && !drop) {
       l.land = h.p - h.n * .42f;
       l.land.y = floorAt(l.land, h.p.y + .15f);
-      if (roomAt(l.land)) return UP_ROOM;
+      if (roomAt(l.land) && passable(h.p + h.n * .06f, l.land, h.p.y)) return UP_ROOM;
     }
     // a railing, on the edge itself or behind a strip of floor
     const vec3 r = h.p - h.n * (s + (wall ? .01f : 0));
@@ -105,7 +99,7 @@
         if (o != 0 && (at < .2f || at > h.L - .2f)) continue;
         vec3 q = r - h.n * t + h.e * o;
         q.y = floorAt(q, rail + .05f);
-        if (q.y > rail - 1.6f && roomAt(q)) {
+        if (q.y > rail - 1.6f && roomAt(q) && passable(h.p + h.n * .06f, q, rail)) {
           l.land = q;
           l.over = true;
           l.edge = {r.x, rail, r.z};
@@ -162,10 +156,12 @@
     go(A_AIR, 0, .14f);
   }
   bool clearWay(vec3 a, vec3 b, float H) const {  // may a body fly from a to b?
-    for (float u : {.22f, .4f, .55f, .7f, .84f}) {
+    const int n = std::max(2, int(ceilf(len(b - a) / .07f)));  // closer together than any wall is thick
+    for (int i = 1; i < n; i++) {
+      const float u = float(i) / n;
       vec3 q = lerp(a, b, u);
       q.y += H * 4 * u * (1 - u);
-      if (filled(q + vec3{0, .65f, 0}) || filled(q + vec3{0, 1.45f, 0})) return false;
+      if (filled(q + vec3{0, .65f, 0}) || filled(q + vec3{0, 1.05f, 0}) || filled(q + vec3{0, 1.45f, 0})) return false;
     }
     return true;
   }
@@ -176,6 +172,7 @@
     const vec3 eye = hero.p + vec3{0, hung ? REACH : 1.5f, 0};
     const float lift = hung ? 2.45f : 3.62f;  // how high above his hands, or feet, he can reach
     aim = norm(aim);
+    farthest *= .5f + .5f * gEnv.hold();
     struct Try {
       float s;
       Hold h;
@@ -218,7 +215,8 @@
         int k = 0;
         while (k < 3 && !clearWay(hero.p, to, H)) k++, H += .4f;
         if (k == 3) continue;
-      }
+      } else if (!clearWay(hero.p, to, H))
+        continue;
       Ledge l;
       const Above up = farthest < LEAP ? UP_ROOM : above(c.h, l);  // on a long leap a balcony or a roof is worth more than a bare sill next to it
       if (have && up != UP_ROOM && up != UP_OVER) continue;
@@ -270,7 +268,32 @@
     vec3 aim = f + vec3{0, wl > .1f && dot(f, norm(flat(hero.look))) < .8f ? .12f : hero.look.y + .10f, 0};
     return leap(aim, 1.1f, LEAP, .80f, true);
   }
+  // Wet or icy stone: now and then a hand slides off, and he needs a moment to find the hold again.
+  float slipT = 0;
+  bool slipping(const Input &in, float dt) {
+    if (slipT > 0) {
+      slipT -= dt;
+      hero.v = {0, 0, 0};
+      return !in.hit[K_MANUAL];
+    }
+    const float ice = 1 - gEnv.hold();
+    if (ice < .1f || len(wish(in)) < .1f || !r.chance(ice * .40f * dt)) return false;
+    slipT = r.r(.45f, .8f);
+    snd.play(SX_CATCH, .5f, 0, .6f);
+    gDash.hint(gEnv.white > .4f ? "The wall is icy!" : "The wall is wet and slippery!", 1.5f);
+    return true;
+  }
   void onTheWall(const Input &in, float dt) {
+    if (act == A_BRACE) {
+      bracing(in, dt);
+      return;
+    }
+    if (act == A_ROPE) {
+      roping(in, dt);
+      return;
+    }
+    if (act != A_LEAP && ropeNear(in)) return;
+    if (act != A_LEAP && slipping(in, dt)) return;
     noGrab -= dt;
     actT += dt;
     wallT += dt;
@@ -301,7 +324,7 @@
     const vec3 w = wish(in), n = hd.n, t{n.z, 0, -n.x};  // t: to his right when he faces the wall
     const float a = dot(w, t), b = -dot(w, n), wl = len(w);
     const bool space = in.hit[K_OLLIE], hung = act == A_HANG;
-    if (in.hit[K_MANUAL] || in.hit[K_X]) {
+    if (in.hit[K_MANUAL]) {
       letGo(n * .4f, 0);
       return;
     }
@@ -327,7 +350,7 @@
       }
     }
     if (fabsf(a) > .35f && fabsf(a) >= fabsf(b)) {  // hand over hand, or step by step
-      const float side = sgn(a), v = hung ? 1.25f : 1.05f, dir = dot(hd.e, t) * side;
+      const float side = sgn(a), v = (hung ? 1.25f : 1.05f) * body.walls(), dir = dot(hd.e, t) * side;
       Hold q = hd;
       const float at0 = spot(hd, hd.p), at1 = at0 + sgn(dir) * v * dt;
       q.p = along(q, at1);

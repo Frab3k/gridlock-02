@@ -15,7 +15,46 @@ struct OsmWorld {
     std::vector<Rail> rails;
     std::vector<Room> rooms;
     std::vector<Flight> flights;
+    int shop=-1,shopName=0;                                        // a shop on the ground floor: its kind and which of the names
+    bool lift=false; vec2 lo{},ld{},lr{};                          // lift beside the stairs: corner of its shaft at the corridor, the way in and the way across
+    std::vector<Ring> pavedUp;                                     // paved, less the shaft, for the storeys above the ground
   };
+  // ---- lifts: houses with more than three floors above the ground have one in the hall, against the wall of the stairwell ----
+  static constexpr int LIFT_FROM=5;                                // storeys, the ground floor included
+  static constexpr float LIFT_W=1.46f,LIFT_D=1.65f,LIFT_SILL=.13f; // outside of the shaft; the storey floors reach LIFT_SILL into its doorway
+  // Convex pieces minus the rectangle a+u*[0,w]+v*[0,h].
+  static std::vector<Ring> without(const std::vector<Ring> &ps,vec2 a,vec2 u,float w,vec2 v,float h) {
+    auto clip=[](const Ring &p,vec2 o,vec2 n) {                    // what lies beyond the line through o
+      Ring r;
+      for(size_t i=0;i<p.size();i++) {
+        const vec2 s=p[i],t=p[(i+1)%p.size()];const float ds=dot(s-o,n),dt=dot(t-o,n);
+        if(ds>=0) r.push_back(s);
+        if((ds>0)!=(dt>0) && fabsf(ds-dt)>1e-7f) r.push_back(s+(t-s)*(ds/(ds-dt)));
+      }
+      return r;
+    };
+    auto area=[](const Ring &p) {float s=0;for(size_t i=0;i<p.size();i++) {const vec2 a=p[i],b=p[(i+1)%p.size()];s+=a.x*b.y-b.x*a.y;}return fabsf(s)*.5f;};
+    const std::pair<vec2,vec2> side[]={{a,u*-1.f},{a+u*w,u},{a,v*-1.f},{a+v*h,v}};
+    std::vector<Ring> out;
+    for(Ring p:ps) for(auto &s:side) {
+      Ring r=clip(p,s.first,s.second);
+      while(r.size()>6) {out.push_back(Ring(r.begin(),r.begin()+6));Ring q{r[0]};q.insert(q.end(),r.begin()+5,r.end());r=q;}
+      if(r.size()>2 && area(r)>.002f) out.push_back(r);
+      p=clip(p,s.first,s.second*-1.f);
+      if(p.size()<3) break;
+    }
+    return out;
+  }
+  static void addLift(Plan &p) {
+    p.pavedUp=p.paved;
+    if(p.kind!="house" || !p.stairs || p.n<LIFT_FROM || p.entries.empty()) return;
+    const vec2 e=p.entries[0].at-p.s0;const float r=dot(e,p.sr),d=dot(e,p.sd);
+    if(d<4 || (r>0 && r<2.8f)) return;                             // the entrance hall lies on one side of the stairs, 2.8 m wide like them
+    p.lift=true;p.ld=p.sd;p.lr=r<0?p.sr*-1.f:p.sr;p.lo=r<0?p.s0:p.s0+p.sr*2.8f;
+    const vec2 a=p.lo+p.lr*.06f+p.ld*LIFT_SILL;
+    p.slab=without(p.slab,a,p.lr,LIFT_W-.10f,p.ld,LIFT_D-.05f-LIFT_SILL);
+    p.pavedUp=without(p.paved,a,p.lr,LIFT_W-.10f,p.ld,LIFT_D-.05f-LIFT_SILL);
+  }
   struct House { std::string id,name; float y,low,h,x,z; unsigned wall; int style,mat; std::vector<Ring> rings,tri; vec2 lo,hi; std::shared_ptr<const Plan> plan; };
   struct Area { std::string kind; std::vector<Ring> tri; };
   struct Road { std::string name,kind; float width; Ring p; };
@@ -33,6 +72,14 @@ struct OsmWorld {
   std::vector<Name> names;
   struct Tree { vec2 p; float h; bool pit; };                      // pit: in the pavement, with a small bed of its own
   struct Thing { vec2 p; float yaw; int kind; };
+  std::string streetAt(vec2 p) const {                               // the name of the nearest street
+    float best=60;std::string o;
+    for(auto &r:roads) if(!r.name.empty() && r.kind=="road") for(size_t i=0;i+1<r.p.size();i++) {
+      const vec2 a=r.p[i],d=r.p[i+1]-a,q=p-a;const float s=len(q-d*sat(dot(q,d)/std::max(dot(d,d),.01f)));
+      if(s<best) best=s,o=r.name;
+    }
+    return o;
+  }
   struct Bed { vec2 p; float a,b,angle; bool tree; };               // an oval with a stone rim
   struct Zebra { vec2 p; float angle,width; };                      // angle: of the road
   struct Node { vec2 p; float r; bool lit,exit; };
@@ -167,7 +214,91 @@ struct OsmWorld {
     for(auto &q:list("rails",5)) p->rails.push_back({{q[0],q[1]},{q[2],q[3]},int(q[4])});
     for(auto &q:list("rooms",6)) p->rooms.push_back({{q[0],q[1]},{q[2],q[3]},q[4],q[5]});
     for(auto &q:list("flights",9)) p->flights.push_back({{q[0],q[1]},{q[2],q[3]},{q[4],q[5]},q[6],int(q[7]),q[8]});
+    addLift(*p);
     return p;
+  }
+  bool within(const House &b,vec2 q,float margin=0) const {         // inside its outline, at least margin from every wall
+    bool in=false;
+    for(auto &r:b.rings) for(size_t i=0,j=r.size()-1;i<r.size();j=i++) {
+      if((r[i].y>q.y)!=(r[j].y>q.y) && q.x<(r[j].x-r[i].x)*(q.y-r[i].y)/(r[j].y-r[i].y)+r[i].x) in=!in;
+      if(margin>0) {const vec2 e=r[j]-r[i];const float L=dot(e,e),t=L>0?std::max(0.f,std::min(1.f,dot(q-r[i],e)/L)):0;const vec2 d=q-(r[i]+e*t);if(dot(d,d)<margin*margin) return false;}
+    }
+    return in;
+  }
+  int stadium=-1;
+  // The national stadium holds a shopping centre: two entrances on opposite sides at the height of the promenade, and level ground between them.
+  void openStadium() {
+    for(size_t i=0;i<houses.size();i++) if(houses[i].name=="Stadion Narodowy") stadium=int(i);
+    if(stadium<0) return;
+    House &b=houses[stadium];
+    vec2 c{0,0};for(vec2 q:b.rings[0]) c=c+q;c=c*(1.f/b.rings[0].size());
+    auto p=std::make_shared<Plan>();p->kind="arena";p->use="mall";p->n=1;p->f=9;
+    for(float a:{1.05f,1.05f+3.14159265f}) {
+      const vec2 d{cosf(a),sinf(a)};Entry e{};float best=-1;
+      auto &r=b.rings[0];
+      for(size_t i=0;i<r.size();i++) {
+        const vec2 q=r[(i+1)%r.size()]-r[i],m=(r[i]+r[(i+1)%r.size()])*.5f;const float L=sqrtf(dot(q,q));if(L<9.5f) continue;
+        vec2 n{q.y/L,-q.x/L};if(dot(n,m-c)<0) n=n*-1.f;
+        const vec2 o=m-c;const float k=dot(o,d)/sqrtf(dot(o,o))+.5f*dot(n,d);
+        if(k>best) {best=k;e.at=m;e.n=n;e.w=8;}
+      }
+      if(best<0) return;
+      p->entries.push_back(e);
+    }
+    float y=-1e9f;for(auto &e:p->entries) for(float t:{.5f,1.5f,2.5f}) for(float s:{-4.f,0.f,4.f}) y=std::max(y,at(e.at.x+e.n.x*t-e.n.y*s,e.at.y+e.n.y*t+e.n.x*s));
+    p->y=y+.06f;
+    for(int j=0;j<nz;j++) for(int i=0;i<nx;i++) {
+      const vec2 q{tx+i*step,tz+j*step};
+      if(q.x>b.lo.x && q.x<b.hi.x && q.y>b.lo.y && q.y<b.hi.y && within(b,q,1.f)) h[j*nx+i]=std::min(h[j*nx+i],p->y-1.f);
+    }
+    for(auto &e:p->entries) {const float o=1.6f;e.drop=p->y-at(e.at.x+e.n.x*(o+1),e.at.y+e.n.y*(o+1));e.drop=std::max(e.drop,p->y-at(e.at.x+e.n.x*(o+e.drop*2.6f+.6f),e.at.y+e.n.y*(o+e.drop*2.6f+.6f)));}
+    b.plan=p;
+    auto gone=[&](vec2 q) {                                        // what the map has there: the stands, and things in front of the doors
+      for(auto &e:p->entries) {const vec2 d=q-e.at;const float a=dot(d,e.n),o=d.x*e.n.y-d.y*e.n.x;if(a>-2 && a<34 && fabsf(o)<6+a*.22f) return true;}
+      return within(b,q);
+    };
+    auto clear=[&](auto &v) {v.erase(std::remove_if(v.begin(),v.end(),[&](auto &t) {return gone(t.p);}),v.end());};
+    clear(trees);clear(bushes);clear(benches);clear(racks);clear(stops);clear(kiosks);clear(signs);clear(beds);
+    for(auto *v:{&lamps,&bins}) v->erase(std::remove_if(v->begin(),v->end(),gone),v->end());
+  }
+  struct Unit { vec2 front,dir; int type,name; };                   // a shop of the centre: middle of its open side and the way out
+  static constexpr float MALL_AISLE=6.5f,MALL_HALL=28,MALL_UNIT=16,MALL_FIRST=11;
+  static std::vector<Unit> mallUnits(const Plan &p) {
+    std::vector<Unit> v;
+    const vec2 A=p.entries[0].at,B=p.entries[1].at,w=B-A;const float L=sqrtf(dot(w,w));const vec2 u=w*(1/L),q{-u.y,u.x},m=(A+B)*.5f;
+    auto put=[&](float a,float c,vec2 dir) {
+      static const int order[]={7,1,0,3,2,8,4,5,1,6,9,3,2};
+      const int n=int(v.size());
+      const bool corner=c<0 && fabsf(fabsf(a)-MALL_HALL-MALL_UNIT*.5f)<.1f;        // food and drink right beside the pitch, in both arcades
+      v.push_back({m+u*a+q*c,dir,corner?0:order[n%13]==0?7:order[n%13],(n/13*2+n)%4});
+    };
+    const int per=int((L*.5f-MALL_FIRST-MALL_HALL)/MALL_UNIT);
+    for(float s:{-1.f,1.f}) for(int i=0;i<per;i++) for(float c:{-1.f,1.f}) put(s*(MALL_HALL+MALL_UNIT*.5f+i*MALL_UNIT),c*(MALL_AISLE+.12f),q*-c);
+    for(float s:{-1.f,1.f}) for(int i=-1;i<=1;i++) put(i*MALL_UNIT,s*(MALL_HALL+.12f),q*-s);
+    return v;
+  }
+  void mallWalks() {                                                 // people stroll through the shopping centre from one entrance to the other
+    if(stadium<0 || !houses[stadium].plan) return;
+    const Plan &p=*houses[stadium].plan;
+    const vec2 A=p.entries[0].at,B=p.entries[1].at,w=B-A;const float L=sqrtf(dot(w,w));const vec2 u=w*(1/L),v{-u.y,u.x},m=(A+B)*.5f;
+    auto node=[&](vec2 q,float y) {walkNode.push_back({q.x,y,q.y});return int(walkNode.size())-1;};
+    auto link=[&](int a,int b,float r) {walks.push_back({a,b,4,-1,0,-r,r});};
+    const int old=int(walkNode.size());int gate[2];
+    for(int i=0;i<2;i++) {
+      auto &e=p.entries[i];const vec2 o=e.at+e.n*(1.6f+e.drop*2.6f+3.5f);const float y=at(o.x,o.y);
+      const int out=node(o,y);int best=-1;float bd=90*90;
+      for(int k=0;k<old;k++) {const vec2 d{walkNode[k].x-o.x,walkNode[k].z-o.y};if(dot(d,d)<bd && dot(d,e.n)>0 && !within(houses[stadium],{walkNode[k].x,walkNode[k].z})) bd=dot(d,d),best=k;}
+      if(best>=0) link(out,best,1.2f);
+      gate[i]=node(e.at-e.n*2.f,p.y);link(out,gate[i],2.6f);
+    }
+    int end[2];
+    for(int i=0;i<2;i++) {
+      const float s=i?1.f:-1.f;int a=gate[i];
+      const float from=dot(vec2{walkNode[a].x,walkNode[a].z}-m,u)*s;const int n=std::max(1,int((from-26)/26));
+      for(int k=1;k<=n;k++) {const int b=node(m+u*(s*(from+(26-from)*k/n)),p.y);link(a,b,5.2f);a=b;}
+      end[i]=a;
+    }
+    for(float c:{-1.f,1.f}) {const int a=node(m+u*-21.f+v*(c*18),p.y),b=node(m+u*21.f+v*(c*18),p.y);link(end[0],a,1.5f);link(a,b,3.5f);link(b,end[1],1.5f);}
   }
   explicit OsmWorld(const Json &g) {
     auto &t=g.get("terrain");
@@ -190,6 +321,10 @@ struct OsmWorld {
       for(vec2 p:q.rings[0]) {
         q.lo={std::min(q.lo.x,p.x),std::min(q.lo.y,p.y)};
         q.hi={std::max(q.hi.x,p.x),std::max(q.hi.y,p.y)};
+      }
+      if(q.plan && !q.plan->entries.empty()) {                      // parts of one relation share an id, and a part may have been given the plan of the other
+        const vec2 e=q.plan->entries[0].at;
+        if(e.x<q.lo.x-1 || e.x>q.hi.x+1 || e.y<q.lo.y-1 || e.y>q.hi.y+1) q.plan.reset();
       }
       houses.push_back(std::move(q));
     }
@@ -231,6 +366,15 @@ struct OsmWorld {
       checkCity(s.p.size()>1 && !s.fwd.empty(),"street");
       streets.push_back(std::move(s));
     }
+    openStadium();
+    int nth=0;
+    for(auto &q:houses) {                                           // about every other small house without a name of its own is a shop
+      nth++;
+      if(!q.plan || q.plan->kind!="small" || q.plan->rooms.empty() || q.plan->entries.empty() || !q.name.empty()) continue;
+      const Room &r=q.plan->rooms[0];const unsigned u=unsigned(nth)*2654435761u>>9;
+      if(r.hw<2.3f || r.hd<2.5f || q.plan->f<2.75f || dot(r.n,q.plan->entries[0].n)<.8f || u%5>2) continue;
+      auto p=std::make_shared<Plan>(*q.plan);p->shop=int(u/5%10);p->shopName=int(u/50%4);if(p->shop==8 && p->shopName%2) p->shop=10;q.plan=p;   // half of the toy shops are gyms: SH_GYM
+    }
     auto &w=g.get("walkers");
     walkNode=solid(w.get("p"));
     for(auto &v:rows(w.get("l"))) {
@@ -239,6 +383,7 @@ struct OsmWorld {
       checkCity(k.a>=0 && k.b>=0 && k.a<int(walkNode.size()) && k.b<int(walkNode.size()) && k.node<nj,"pavement");
       walks.push_back(k);
     }
+    mallWalks();
     auto strip=[](const Json &v,Strip &s) {
       auto &a=rows(v);checkCity(a.size()%6==0 && a.size()>=12,"strip");
       for(size_t i=0;i<a.size();i+=6) s.p.push_back({{number(a[i]),number(a[i+1]),number(a[i+2])},number(a[i+3]),number(a[i+4]),number(a[i+5])>0,{},{}});

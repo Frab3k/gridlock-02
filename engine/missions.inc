@@ -1160,10 +1160,10 @@ void Missions::script(float) {
     if (st==0) {
       man.put(C_LOTT,file.clues[1].p,PI/2);
       next();
-      say(C_MINA,"Press B for binoculars. Use the wheel to zoom. Left-click to photograph him and watch for five seconds.");
+      say(C_MINA,"Press N for binoculars. Use the wheel to zoom. Left-click to photograph him and watch for five seconds.");
     }
     if (man.there()) man.walk(file.clues[1].p+vec3{man.p.x>=file.clues[1].p.x ? -3.f : 3.f,0,0},1.15f);
-    goal(watchPoint(),mcam.binoculars ? (photographed ? "Keep the suspect centered for 5 seconds." : "LMB: photograph the suspect. Track him for 5 seconds.") : "B: binoculars. Look down across the street.",1,false);
+    goal(watchPoint(),mcam.binoculars ? (photographed ? "Keep the suspect centered for 5 seconds." : "LMB: photograph the suspect. Track him for 5 seconds.") : "N: binoculars. Look down across the street.",1,false);
     return;
   }
   if (file.bikeTest && st == 1 && !landed) {
@@ -1899,7 +1899,7 @@ void Missions::step(float dt) {
       begin(failed, true, true);
     }
   }
-  police.cap = cur < 0 ? 5.f : 0.f;
+  police.cap = cur < 0 || (city.osm && cur != VIGIL) ? 5.f : 0.f;  // in Warsaw the police does not sleep during a mission
   police.grip = 1;
   traffic.ease = cur == STREET ? .2f : cur == TAXI || cur == VIGIL ? .45f : 1.f;
   fresh = enter;

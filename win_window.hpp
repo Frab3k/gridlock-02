@@ -79,6 +79,7 @@ struct Desktop {
           SDL_SetWindowFullscreen(win,!(SDL_GetWindowFlags(win)&SDL_WINDOW_FULLSCREEN));
         held.set(SRC_SHIFT,e.key.mod & SDL_KMOD_SHIFT,in);
         held.set(SRC_CTRL,e.key.mod & SDL_KMOD_CTRL,in);
+        held.set(SRC_ALT,e.key.mod & SDL_KMOD_LALT,in);
         held.set(keySource(e.key.scancode),e.key.down,in);
         break;
       }
@@ -112,6 +113,8 @@ struct Desktop {
   void loading(float k) {
     pump();
     if (quit) { saves.quit(); W.shut(); std::exit(0); }
+    static int told=-1;
+    if (int(k*20)!=told) { told=int(k*20); fprintf(stderr,"loading %d%%\n",told*5); }
     glBindFramebuffer(GL_FRAMEBUFFER,0);
     front.loading(k,0,w,h);
     SDL_GL_SwapWindow(win);
@@ -122,6 +125,7 @@ struct Desktop {
     game.warm(0,w,h,scale,[this](float k){ loading(.95f+.05f*k); });
     game.in=Input();
     ready=true;
+    fprintf(stderr,"sound\n");
     snd.start();
     fprintf(stderr,"Ready\n");
     while (!quit && !front.quit) {
@@ -146,10 +150,48 @@ struct Desktop {
       SDL_GL_SwapWindow(win);
       pace.shown(t,now());
     }
+    fprintf(stderr,"closed: window %d, menu %d\n",int(quit),int(front.quit));
     saves.quit(); grab(false); snd.stop(); W.shut();
   }
 };
+// What the game says goes into log.txt beside it, and so does the place where it falls over.
+static LONG WINAPI fallen(EXCEPTION_POINTERS *e) {
+  const auto base=(uintptr_t)GetModuleHandleW(nullptr);
+  fprintf(stderr,"CRASH %08lx at %llx (module %llx)\n",(unsigned long)e->ExceptionRecord->ExceptionCode,(unsigned long long)((uintptr_t)e->ExceptionRecord->ExceptionAddress-base),(unsigned long long)base);
+  wchar_t name[MAX_PATH]=L"?";
+  HMODULE m=nullptr;
+  if (GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,(LPCWSTR)e->ExceptionRecord->ExceptionAddress,&m)) GetModuleFileNameW(m,name,MAX_PATH);
+  fprintf(stderr,"in %ls +%llx\n",name,(unsigned long long)((uintptr_t)e->ExceptionRecord->ExceptionAddress-(uintptr_t)m));
+  if (e->ExceptionRecord->ExceptionCode!=EXCEPTION_STACK_OVERFLOW) {
+    CONTEXT c=*e->ContextRecord;
+    for (int i=0;i<40 && c.Rip;i++) {
+      fprintf(stderr," %llx",(unsigned long long)(c.Rip-base));
+      DWORD64 b=0;
+      auto f=RtlLookupFunctionEntry(c.Rip,&b,nullptr);
+      if (!f) { c.Rip=*(DWORD64*)c.Rsp; c.Rsp+=8; continue; }
+      void *h=nullptr; DWORD64 fr=0;
+      RtlVirtualUnwind(UNW_FLAG_NHANDLER,b,c.Rip,f,&c,&h,&fr,nullptr);
+    }
+    fprintf(stderr,"\n");
+  }
+  fflush(stderr);
+  return EXCEPTION_EXECUTE_HANDLER;
+}
+static void openLog() {
+  if (const char *base=SDL_GetBasePath()) _wfreopen((std::filesystem::u8path(base)/"log.txt").c_str(),L"w",stderr);
+  setvbuf(stderr,nullptr,_IONBF,0);
+  SetUnhandledExceptionFilter(fallen);
+  std::set_terminate([] {
+    try { if (auto p=std::current_exception()) std::rethrow_exception(p); fprintf(stderr,"terminate\n"); }
+    catch (const std::exception &e) { fprintf(stderr,"terminate: %s\n",e.what()); }
+    catch (...) { fprintf(stderr,"terminate: unknown\n"); }
+    RaiseException(0xE0000001,0,0,nullptr);
+  });
+  std::atexit([] { fprintf(stderr,"exit\n"); });
+  fprintf(stderr,"start\n");
+}
 int main(int, char **) {
+  openLog();
   try {
     city.load(std::filesystem::u8path(SDL_GetBasePath())/"worlds");
     applyCityCases();

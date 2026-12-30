@@ -217,7 +217,9 @@ enum PropKind {
   PR_CART,
   PR_PLANTER,
   PR_TOLLARM,
-  PR_COUNT
+  PR_SAPLING,  // four kinds of young tree
+  PR_ROADSIGN = PR_SAPLING + 4,  // twelve kinds of Polish road sign
+  PR_COUNT = PR_ROADSIGN + 12
 };
 struct Prop {
   int kind;
@@ -242,7 +244,9 @@ static const PropDef PROPS[PR_COUNT] = {{"LAMP POST", 90, .12f, 7.2f, true}, {"S
                                         {"SIGN POST", 16, .06f, 2.6f, true}, {"SIGNAL", 120, .14f, 5, true},     {"SIGNAL", 70, .1f, 3.6f, true},
                                         {"NEWS BOX", 28, .28f, 1.1f, true},  {"NEWS BOX", 28, .28f, 1.1f, true}, {"NEWS BOX", 28, .28f, 1.1f, true},
                                         {"SCAFFOLD", 160, 1.6f, 3.5f, true}, {"NEWSSTAND", 0, 2, 2.6f, true},    {"FOOD CART", 260, 1.2f, 2.3f, true},
-                                        {"PLANTER", 90, .5f, 1.1f, true},    {"TOLL ARM", 9, 1.6f, 1.2f, true}};
+                                        {"PLANTER", 90, .5f, 1.1f, true},    {"TOLL ARM", 9, 1.6f, 1.2f, true},
+                                        {"YOUNG TREE", 11, .10f, 3.6f, true},{"YOUNG TREE", 11, .10f, 3.6f, true},{"YOUNG TREE", 11, .10f, 3.6f, true},{"YOUNG TREE", 11, .10f, 3.6f, true},
+                                        {"ROAD SIGN", 9, .06f, 2.7f, true},{"ROAD SIGN", 9, .06f, 2.7f, true},{"ROAD SIGN", 9, .06f, 2.7f, true},{"ROAD SIGN", 9, .06f, 2.7f, true},{"ROAD SIGN", 9, .06f, 2.7f, true},{"ROAD SIGN", 9, .06f, 2.7f, true},{"ROAD SIGN", 9, .06f, 2.7f, true},{"ROAD SIGN", 9, .06f, 2.7f, true},{"ROAD SIGN", 9, .06f, 2.7f, true},{"ROAD SIGN", 9, .06f, 2.7f, true},{"ROAD SIGN", 9, .06f, 2.7f, true},{"ROAD SIGN", 9, .06f, 2.7f, true}};
 
 // World-space frame for a run of balconies. Level 0 is the street.
 struct FireEscape {
@@ -281,9 +285,35 @@ struct DoorLeaf {
   bool shut = true;
 };
 struct HouseBlock { int house, first, n; float y0, y1; };
+// The lift of a house. q runs across the shaft from the wall of the stairs, t into it from the corridor.
+struct LiftCab {
+  static constexpr float Q0 = .31f, Q1 = 1.21f, H = 2.1f, LIP = .02f, SPEED = 2.2f, ACC = 1.3f;  // Q0..Q1: the doorway, H high. LIP: the cab floor over the storey's
+  vec3 o, r, d;
+  float F = 3, y = 0, v = 0, open = 0, dwell = 0, wait = 0;
+  int n = 0, at = 0, to = 0, pick = 0, floor = -1, roof = -1, door = -1;  // pick: chosen in the cab, set off for after `wait` seconds
+  float level(int f) const { return o.y + f * F + LIP; }
+  bool rests() const { return at == to; }
+  vec2 in(vec3 p) const { return {dot(p - o, r), dot(p - o, d)}; }
+  bool aboard(vec3 p) const {
+    const vec2 q = in(p);
+    return q.x > .06f && q.x < 1.42f && q.y > .13f && q.y < 1.6f && p.y > y - .4f && p.y < y + 2;
+  }
+  bool doorway(vec3 p) const {
+    const vec2 q = in(p);
+    return q.x > .05f && q.x < 1.45f && q.y > -.32f && q.y < .44f && fabsf(p.y - y) < 1.2f;
+  }
+  int storey() const { return std::max(0, std::min(n - 1, int(roundf((y - o.y) / F)))); }
+};
+struct Shaft {  // between two pillars of a front: p in the middle, on the wall; n out of it; from y0 up to the roof at y1
+  vec3 p, n;
+  float y0 = 0, y1 = 0;
+};
 struct Kit {
   Mesh mesh, glass;
+  std::vector<Shaft> shafts;
   std::vector<DoorLeaf> doors;
+  std::vector<LiftCab> lifts;
+  std::vector<ShopPlace> stores;
   std::vector<HouseBlock> blocks;
   std::vector<vec3> bulbs;  // indoor lamps
   vec3 pendulum{0, 0, 0};
@@ -583,9 +613,11 @@ struct Kit {
     return t.back().y;
   }
 
+  inline static vec4 tBusStop, tTimes;                       // bus stops: the sign, the timetable, and a board for every street that has one
+  inline static std::map<std::string, vec4> tStopName;
   inline static vec4 tRailName[3];  // boards with the names of the stations and of the stop in the tunnel
   inline static vec4 tPolish[8];  // road signs: crossing, one way, bicycle, bus, P, STOP, 30, 50
-  inline static vec4 tPolice, tTaxi, tPlate, tMail, tNews[4], tPay, tOneWay, tMetro, tBus, tAds[8], tTags[8], tPosters[12], tMural, tGraf, tGhost[3], tBoard,
+  inline static vec4 tPolice, tTaxi, tPlate, tMail, tNews[4], tPay, tOneWay, tMetro, tBus, tBus2, tAds[8], tTags[8], tPosters[12], tMural, tGraf, tGhost[3], tBoard,
       tHot, tWork, tMenu, tCabDoor, tPoliceDoor, tVan, tTruck, tBlade[8], tPole[2], tBanner, tBanner2, tDock, tSteel, tFlag, tDJ, tShuttle, tChalk[2], tCrown,
       tFresh, tMeter, tCD, tHydro;
   static vec3 mix3(unsigned a, unsigned b, float t) { return lerp(rgb(a), rgb(b), t); }
@@ -739,9 +771,43 @@ struct Kit {
       tPolish[7]=A.add(160,110,[=](Paint &p) {p.all(white);p.text("50",F_HELV,104,80,55,ink,150);});
     }
     if(::city.osm) {
+      tBusStop=A.add(256,360,[](Paint &p) {
+        p.all(0xf2c318);p.fill(0xb3161c,0,0,256,96);p.frame(0x1c1c1e,3,5);
+        p.fill(0x1c1c1e,46,164,164,132);p.fill(0xf2c318,58,212,64,56);p.fill(0xf2c318,134,212,64,56);p.fill(0xf2c318,58,276,140,10);      // a bus from the side
+        p.disc(0x1c1c1e,86,160,22);p.disc(0xf2c318,86,160,9);p.disc(0x1c1c1e,170,160,22);p.disc(0xf2c318,170,160,9);p.disc(0xf2c318,62,184,6);p.disc(0xf2c318,194,184,6);
+        p.text("PRZYSTANEK",F_COND,40,128,332,0x1c1c1e,232);
+        p.text("118   127   N44",F_COND,52,128,48,0xffffff,232);
+      });
+      tTimes=A.add(256,456,[](Paint &p) {
+        p.all(0xf6f4ec);p.fill(0xb3161c,0,404,256,52);p.text("ROZK\u0141AD JAZDY",F_COND,34,128,430,0xffffff,236);
+        for(int c=0;c<3;c++) {
+          static const char *l[]={"118","127","N44"};const float x=8+c*82.f;
+          p.fill(c==2?0x1c2c5a:0xb3161c,x,356,76,40);p.text(l[c],F_COND,32,x+38,376,0xffffff,70);
+          for(int h=0;h<17;h++) {char t[8];snprintf(t,sizeof t,"%d",c==2?(23+h)%24:5+h);if(c==2 && h>6) break;p.text(t,F_HELV,16,x+4,336-h*19.f,0x1c1c1e,20,-1);for(int j=0;j<(h==2||h==3?4:3);j++) {snprintf(t,sizeof t,"%02d",(c*7+h*3+j*(h==2||h==3?14:19))%60);p.text(t,F_HELV,11,x+26+j*13.f,338-h*19.f,0x3a3a3e,12,-1);}}
+        }
+      });
+      tStopName.clear();
+      for(auto &q : ::city.osm->stops) {
+        const std::string n=::city.osm->streetAt(q.p);
+        if(!n.empty() && !tStopName.count(n)) tStopName[n]=A.add(512,100,[&](Paint &p) {p.all(0xffffff);p.fill(0xb3161c,0,0,14,100);p.frame(0x1c1c1e,2,3);p.text(n.c_str(),F_HELV,52,262,50,0x1c1c1e,470);});
+      }
       const char *names[]={"WARSZAWA POWI\u015aLE","WARSZAWA STADION","METRO CENTRUM NAUKI KOPERNIK"};
       for(int i=0;i<3;i++) tRailName[i]=A.add(1024,128,[=](Paint &p) {p.all(i<2?0x16306a:0xf4f2ea);p.text(names[i],F_HELV,i<2?84:58,512,64,i<2?0xffffff:0x1c1c1c,980);});
     }
+    if(::city.osm) {                                                 // the big signs of the power station and the science centre
+      tGhost[0]=A.add(1340,560,[](Paint &p) {
+        p.all(0x7a2a22);p.frame(0xf0e2bc,22,9);
+        p.text("ELEKTROWNIA",F_IMPACT,230,670,390,0xf0e2bc,1220);p.text("POWI\u015aLE",F_IMPACT,230,560,160,0xf5b81c,860);
+        p.poly(0xf5b81c,{{1130,270},{1060,150},{1120,150},{1090,50},{1200,185},{1140,185},{1180,270}});
+      });
+      tGhost[1]=A.add(1340,560,[](Paint &p) {
+        p.all(0x14284a);
+        p.disc(0xf5c93a,1120,300,58);
+        for(float q:{110.f,165.f,215.f}) p.ring(0x9ac0f0,1120,300,q,5);
+        p.disc(0xffffff,1230,300,15);p.disc(0xe85d22,1003,417,20);p.disc(0x9ad8f0,1120,515,24);
+        p.text("KOPERNIK",F_FUTURA,200,450,350,0xffffff,800);p.text("CENTRUM NAUKI",F_FUTURA,110,450,170,0x9ac0f0,800);
+      });
+    } else {
     tGhost[0] = A.add(1340, 560, [](Paint &p) {
       p.all(0xd9c79a);
       p.fill(0x1f3c4c, 0, 400, 1340, 160);
@@ -772,6 +838,7 @@ struct Kit {
       p.text("KNICKER", F_COND, 32, 1180, 188, 0x12281e, 108);
       weather(p, 79, 94, 11, .34f);
     });
+    }
     tGhost[2] = A.add(1340, 560, [](Paint &p) {
       p.all(0xcfc2a2);
       p.fill(0x7a2a22, 0, 330, 1340, 230);
@@ -920,9 +987,18 @@ struct Kit {
       p.fill(0x8fd0c8, 114, 278, 72, 66);
       for (int r = 0; r < 4; r++)
         for (int c = 0; c < 3; c++) p.fill(0xdadada, 116 + c * 25.f, 252 - r * 16.f, 19, 10);
-      p.text("FLIP IT.", F_FUTURA, 72, 150, 420, 0xffffff, 270);
-      p.text("NOW WITH 32 RINGTONES", F_HELV, 24, 150, 60, 0xffffff, 270);
-      p.text("borough wireless", F_HELV, 24, 150, 26, 0x22222c, 270);
+      p.text("KLAPKA!", F_FUTURA, 72, 150, 420, 0xffffff, 270);
+      p.text("TERAZ 32 DZWONKI", F_HELV, 24, 150, 60, 0xffffff, 270);
+      p.text("telefony z klapk\u0105", F_HELV, 24, 150, 26, 0x22222c, 270);
+    });
+    tBus2 = A.add(300, 460, [](Paint &p) {
+      p.all(0x1f7a4a);
+      p.disc(0xf5c93a, 150, 240, 112);
+      p.disc(0xe8841e, 150, 240, 96);
+      for (int i = 0; i < 9; i++) p.line(0xf5c93a, 150, 240, 150 + cosf(i * TAU / 9) * 92, 240 + sinf(i * TAU / 9) * 92, 6);
+      p.text("ORAN\u017bADA", F_IMPACT, 70, 150, 408, 0xffffff, 270);
+      p.text("ZIMNA JAK L\u00d3D", F_COND, 40, 150, 84, 0xffffff, 270);
+      p.text("smak podw\u00f3rka", F_MARK, 28, 150, 36, 0xf5e08a, 270);
     });
     struct Bl {
       const char *s;
@@ -979,14 +1055,14 @@ struct Kit {
       const char *a, *b, *c;
       unsigned bg, f1, f2;
       const char *fn;
-    } ads[] = {{"1000 HOURS FREE", "GET ONLINE!", "blazing 56K dial-up", 0x1846a0, 0xffe04a, 0xffffff, F_FUTURA},
-               {"MP3 PLAYER", "64 MEGABYTES", "holds almost 20 songs", 0xf2f2ee, 0xd8301f, 0x222222, F_HELV},
-               {"BLOCK PARTY", "SAT OCT 12 2002", "DJs - skate jam - open hydrant", 0xe85d22, 0xfff3d0, 0x181818, F_IMPACT},
-               {"FRESH KICKS", "NINTH AVE.", "fat laces included", 0x1b1b1b, 0xf5c518, 0xffffff, F_IMPACT},
-               {"DVD IS HERE", "BE KIND, REWIND", "(still renting VHS)", 0x6a1b7a, 0x7df0d0, 0xffffff, F_ROCK},
-               {"MANGO SODA", "ICE COLD", "50c", 0xf4a51c, 0xb3141b, 0xffffff, F_BRUSH},
-               {"DOG DAYS", "SUMMER MIXTAPE", "vol. 6 out now", 0xb3141b, 0xffffff, 0xf5c518, F_FUTURA},
-               {"LUCKY LOTTO", "$14 MILLION", "hey, you never know", 0x0d6b3a, 0xffe04a, 0xffffff, F_COPPER}};
+    } ads[] = {{"1000 GODZIN GRATIS", "WEJD\u0179 DO SIECI!", "p\u0119dzi jak \u017c\u00f3\u0142w z g\u00f3rki", 0x1846a0, 0xffe04a, 0xffffff, F_FUTURA},
+               {"ODTWARZACZ MP3", "64 MEGABAJTY", "prawie 20 piosenek", 0xf2f2ee, 0xd8301f, 0x222222, F_HELV},
+               {"\u015aWI\u0118TO POWI\u015aLA", "W SOBOT\u0118", "muzyka - deskorolki - pierogi", 0xe85d22, 0xfff3d0, 0x181818, F_IMPACT},
+               {"NOWE BUTY", "PRZY TAMCE", "sznur\u00f3wki w komplecie", 0x1b1b1b, 0xf5c518, 0xffffff, F_IMPACT},
+               {"DVD JU\u017b JEST", "PRZEWI\u0143 KASET\u0118", "(VHS te\u017c mamy)", 0x6a1b7a, 0x7df0d0, 0xffffff, F_ROCK},
+               {"ORAN\u017bADA", "ZIMNA JAK L\u00d3D", "2 z\u0142", 0xf4a51c, 0xb3141b, 0xffffff, F_BRUSH},
+               {"PSIE LATO", "NOWA P\u0141YTA", "ju\u017c w sklepach", 0xb3141b, 0xffffff, 0xf5c518, F_FUTURA},
+               {"SZCZ\u0118\u015aLIWY LOS", "14 MILION\u00d3W", "a nu\u017c si\u0119 uda", 0x0d6b3a, 0xffe04a, 0xffffff, F_COPPER}};
     for (int i = 0; i < 8; i++)
       tAds[i] = A.add(500, 242, [&](Paint &p) {
         Ad &q = ads[i];
@@ -1006,18 +1082,18 @@ struct Kit {
         p.text(q.b, F_COND, 58, 310, 104, q.f2, 540);
         p.text(q.c, F_HELV, 30, 310, 42, q.f2, 540);
       });
-    const char *po[][3] = {{"LOST CAT", "answers to 'Switch'", "555-0142"},
-                           {"DRUM & BASS", "FRIDAYS @ THE LOFT", "$5 b4 11"},
-                           {"GUITAR", "LESSONS", "555-0117"},
-                           {"MOVING?", "MAN w/ VAN", "555-0199"},
-                           {"OPEN MIC", "TUES 9PM", "BASEMENT"},
-                           {"SKATE JAM", "SAT NOON", "THE BLOCK"},
-                           {"ROOM 4 RENT", "NO PETS NO DRUMS", "555-0171"},
-                           {"PUNK MATINEE", "4 BANDS  ALL AGES", "SUN 3PM $6"},
-                           {"DJ KROM", "ALL VINYL SET", "BLOCK PARTY '02"},
-                           {"BREAK BATTLE", "2 V 2  CASH PRIZE", "ST. ANN'S GYM"},
-                           {"MIXTAPE 6", "DOG DAYS", "OUT NOW"},
-                           {"PSYCHIC", "$5 SPECIAL", "WALK IN"}};
+    const char *po[][3] = {{"ZAGIN\u0104\u0141 KOT", "wabi si\u0119 \u015arubka", "NAGRODA!"},
+                           {"KONCERT", "W PI\u0104TEK NAD WIS\u0141\u0104", "WST\u0118P WOLNY"},
+                           {"GITARA", "NAUKA GRY", "UL. DOBRA"},
+                           {"WYSTAWA", "GWIAZDY I PLANETY", "DO NIEDZIELI"},
+                           {"TEATR", "WIECZ\u00d3R POEZJI", "WTOREK 21:00"},
+                           {"DESKOROLKI", "ZAWODY, SOBOTA", "BULWARY"},
+                           {"POK\u00d3J", "DO WYNAJ\u0118CIA", "BEZ PERKUSJI"},
+                           {"ROCK", "4 ZESPO\u0141Y", "NIEDZIELA 15:00"},
+                           {"POTA\u0143C\u00d3WKA", "\u015aWI\u0118TO POWI\u015aLA", "SOBOTA 19:00"},
+                           {"TURNIEJ", "TA\u0143CA ULICZNEGO", "\u0141AZIENKOWSKA"},
+                           {"PSIE LATO", "NOWA P\u0141YTA", "JU\u017b JEST"},
+                           {"WR\u00d3\u017bKA", "PRAWD\u0118 POWIE", "TANIO"}};
     unsigned pc[] = {0xf4f0e2, 0x20d08a, 0xf0e060, 0xf08a5a, 0x9ac0f0, 0xf05a78, 0xe8e0d0, 0xf0f0f0, 0xf7b32b, 0x7ee0d0, 0xd8301f, 0xc8a0f0};
     for (int i = 0; i < 12; i++)
       tPosters[i] = A.add(180, 250, [&](Paint &p) {
@@ -1104,23 +1180,23 @@ struct Kit {
       p.disc(0x111114, 690, 105, 50);
       p.disc(0xfff4e0, 690, 105, 34);
     });
-    const char *nn[] = {"THE DAILY BLOCK", "NIGHT OWL", "BOROUGH NEWS", "FREE WEEKLY"};
+    const char *nn[] = {"ECHO POWI\u015aLA", "NOCNA SOWA", "KURIER PRASKI", "ZA DARMO"};
     unsigned nc[] = {0xb92020, 0x1f5fae, 0xd8a01c, 0x2c7a3c};
     for (int i = 0; i < 4; i++)
       tNews[i] = A.add(200, 200, [&](Paint &p) {
         p.all(nc[i]);
         p.text(nn[i], F_COND, 40, 100, 165, 0xffffff, 184);
         p.fill(0xe8e4d8, 20, 14, 160, 116);
-        p.text(i == 3 ? "SKATE ISSUE" : i == 1 ? "RAT RACE" : "HEAT WAVE!", F_IMPACT, 44, 100, 100, 0x111111, 148);
+        p.text(i == 3 ? "DESKI!" : i == 1 ? "KORKI!" : "UPA\u0141!", F_IMPACT, 44, 100, 100, 0x111111, 148);
         p.fill(0x6a6a66, 28, 24, 66, 52);
         for (int k = 0; k < 5; k++) p.fill(0x888880, 102, 26 + k * 10.f, 70, 4);
       });
     tMenu = A.add(200, 200, [](Paint &p) {
       p.all(0xffffff);
-      p.text("HOT DOG  1.00", F_HELV, 26, 100, 165, 0x111111, 184);
-      p.text("PRETZEL  1.00", F_HELV, 26, 100, 125, 0x111111, 184);
-      p.text("KNISH  1.50", F_HELV, 26, 100, 85, 0x111111, 184);
-      p.text("SODA  .75", F_HELV, 26, 100, 45, 0xc21d1d, 184);
+      p.text("ZAPIEKANKA  12 Z\u0141", F_HELV, 26, 100, 165, 0x111111, 184);
+      p.text("PRECEL  4 Z\u0141", F_HELV, 26, 100, 125, 0x111111, 184);
+      p.text("HOT DOG  9 Z\u0141", F_HELV, 26, 100, 85, 0x111111, 184);
+      p.text("LEMONIADA  6 Z\u0141", F_HELV, 26, 100, 45, 0xc21d1d, 184);
     });
     tWork = A.add(200, 200, [](Paint &p) {
       p.poly(0x111111, {{100, 0}, {200, 100}, {100, 200}, {0, 100}});
@@ -1209,7 +1285,7 @@ struct Kit {
       p.all(0xf5c518);
       p.fill(0xc21d1d, 0, 0, 420, 24);
       p.fill(0xc21d1d, 0, 106, 420, 24);
-      p.text("HOT DOGS  PRETZELS", F_COND, 58, 210, 66, 0xc21d1d, 396);
+      p.text("ZAPIEKANKI  PRECLE", F_COND, 58, 210, 66, 0xc21d1d, 396);
     });
     tCabDoor = A.add(420, 130, [](Paint &p) {
       p.text("NYC TAXI", F_HELV, 62, 24, 90, 0x111111, 300, -1);
@@ -1235,7 +1311,7 @@ struct Kit {
     });
     tPoliceDoor = A.add(640, 100, [](Paint &p) {
       p.fill(0x1c4494, 0, 68, 640, 16);
-      p.text("POLICE", F_HELV, 58, 210, 32, 0x1c4494, 330);
+      p.text("POLICJA", F_HELV, 58, 210, 32, 0x1c4494, 330);
       p.text("DIAL 911", F_HELV, 26, 520, 32, 0x1c4494, 200);
     });
     tPay = A.add(256, 96, [](Paint &p) {
@@ -1244,7 +1320,7 @@ struct Kit {
     });
     tPolice = A.add(640, 80, [](Paint &p) {
       p.all(0x2456a8);
-      p.text("POLICE LINE   DO NOT CROSS", F_HELV, 52, 320, 40, 0xffffff, 600);
+      p.text("POLICJA   NIE PRZECHODZI\u0106", F_HELV, 52, 320, 40, 0xffffff, 600);
     });
     tTaxi = A.add(256, 80, [](Paint &p) {
       p.all(0xf7e27a);
@@ -1647,7 +1723,7 @@ struct Kit {
     m.box({2, 1.35f, 0}, {.06f, .95f, .62f});
     vec4 uv = tBus;
     sign(xform(m.X, {2.065f, .45f, .55f}), xdir(m.X, {0, 0, -1.1f}), {0, 1.75f, 0}, uv, .18f);
-    sign(xform(m.X, {1.935f, .45f, -.55f}), xdir(m.X, {0, 0, 1.1f}), {0, 1.75f, 0}, uv, .18f);
+    sign(xform(m.X, {1.935f, .45f, -.55f}), xdir(m.X, {0, 0, 1.1f}), {0, 1.75f, 0}, tBus2, .18f);
     MB g(&glass);
     g.X = m.X;
     g.st = S(0x8fb0a8, M_PANE, .1f);
@@ -5234,18 +5310,18 @@ struct Kit {
     });
     tNewsTop = A.add(420, 40, [](Paint &p) {
       p.all(0x1c342c);
-      p.text("NEWS * CANDY * LOTTO * COLD SODA", F_COND, 28, 210, 20, 0xf5c518, 400);
+      p.text("GAZETY * BILETY * S\u0141ODYCZE * NAPOJE", F_COND, 28, 210, 20, 0xf5c518, 400);
     });
     tCoffee = A.add(420, 100, [](Paint &p) {
       p.all(0xb3141b);
       p.fill(0xf5c518, 0, 0, 420, 8);
-      p.text("COFFEE & DONUTS", F_ROCK, 46, 210, 64, 0xffffff, 396);
-      p.text("BAGELS 75c   EGG ON A ROLL $1.50", F_HELV, 18, 210, 24, 0xf5e0a0, 396);
+      p.text("KAWA I P\u0104CZKI", F_ROCK, 46, 210, 64, 0xffffff, 396);
+      p.text("OBWARZANKI 3 Z\u0141   KANAPKA Z JAJKIEM 9 Z\u0141", F_HELV, 18, 210, 24, 0xf5e0a0, 396);
     });
     tMags = A.add(620, 300, [](Paint &p) {
       p.all(0x1c1612);
       static const unsigned bg[] = {0xd8301f, 0xf5c518, 0x1f5fae, 0xf4f0e4, 0xe5186f, 0x1a7a3c, 0x222230, 0xf28a30, 0x9ad0e8, 0x6a2a7a};
-      static const char *nm[] = {"TEMPO", "RIDE", "HOME", "VIBES", "CHEF", "DRIFT", "SOLO", "GLOSS", "PIXEL", "KNIT", "METRO", "BASS", "STARS"};
+      static const char *nm[] = {"TEMPO", "JAZDA", "DOM", "KLIMAT", "KUCHNIA", "\u017bAGLE", "SOLO", "MODA", "PIKSEL", "SZYDE\u0141KO", "METRO", "W\u0118DKARZ", "GWIAZDY"};
       Rng q(3);
       for (int j = 0; j < 5; j++)
         for (int i = 0; i < 13; i++) {
@@ -5394,12 +5470,12 @@ struct Kit {
       p.text("LANE", F_HELV, 62, 125, 98, 0xe8e6de, 236);
       p.text("BUS", F_HELV, 62, 125, 32, 0xe8e6de, 236);
     });
-    const char *big[6][3] = {{"VOLT COLA", "WAKE UP, NEW YORK", ""},
-                             {"AIR MERIDIAN", "LONDON $299", "every way."},
-                             {"NIGHTHAWK", "THE NEW 2003 COUPE", "0-60 before the light changes"},
-                             {"CHANNEL 6", "GOOD EVENING, GOTHAM", "weeknights at 11"},
-                             {"FIZZ!", "LEMON SODA", "now with more lemon"},
-                             {"KAGE", "KNOCKOFFS WON'T LAST", "watches"}};
+    const char *big[6][3] = {{"WOLT COLA", "OBUD\u0179 SI\u0118, WARSZAWO", ""},
+                             {"LOTY BOCIAN", "MAZURY OD 299 Z\u0141", "tam i z powrotem"},
+                             {"NOCNY JASTRZ\u0104B", "NOWE COUPE", "setka, zanim zmieni si\u0119 \u015bwiat\u0142o"},
+                             {"KANA\u0141 6", "DOBRY WIECZ\u00d3R, WARSZAWO", "codziennie o 19"},
+                             {"B\u0104BEL!", "LEMONIADA", "wi\u0119cej cytryny w cytrynie"},
+                             {"KUKU\u0141KA", "ZAWSZE NA CZAS", "zegarki"}};
     const unsigned bc[6][3] = {{0xc21d1d, 0xffffff, 0xffe04a}, {0x2f8fd0, 0xffffff, 0x14284a}, {0x14141a, 0xd8dce4, 0xf28a30},
                                {0x101a4a, 0xffe04a, 0xffffff}, {0xf5e04a, 0x1a7a3c, 0xffffff}, {0xe8e4dc, 0x141414, 0xc21d1d}};
     for (int k = 0; k < 6; k++)
@@ -8868,6 +8944,7 @@ struct Kit {
         tollArm();
         break;
       default:
+        if (::city.osm) OsmTile{*this, *::city.osm, 0, 0, 0, 0, false}.model(k);
         break;
     }
   }
@@ -22833,7 +22910,10 @@ struct Tile {
   std::vector<Emitter> emit;
   std::vector<FireEscape> escapes;
   std::vector<Light> lights;
+  std::vector<Shaft> shafts;
   std::vector<DoorLeaf> doors;
+  std::vector<LiftCab> lifts;
+  std::vector<ShopPlace> stores;
   std::vector<HouseBlock> blocks;
   std::vector<vec3> bulbs;
   vec3 pendulum{0, 0, 0};
@@ -23261,6 +23341,10 @@ struct World {
     t.lights = k.lights;
     t.doors = std::move(k.doors);
     for (auto &d : t.doors) d.id += t.sol0;
+    t.lifts = std::move(k.lifts);
+    t.stores = std::move(k.stores);
+    t.shafts = std::move(k.shafts);
+    for (auto &l : t.lifts) l.floor += t.sol0, l.roof += t.sol0, l.door += t.sol0;
     t.blocks = std::move(k.blocks);
     for (auto &q : t.blocks) q.first += t.sol0;
     t.bulbs = std::move(k.bulbs);
@@ -23321,6 +23405,11 @@ struct World {
     t.emit.clear();
     t.lights.clear();
     t.doors.clear();
+    t.lifts.clear();
+    for (auto &s : t.stores)
+      s.pack();
+    t.stores.clear();
+    t.shafts.clear();
     t.blocks.clear();
     t.bulbs.clear();
     t.state = Tile::EMPTY;
@@ -23389,6 +23478,143 @@ struct World {
       d.want = open ? 0.f : dot(away, swing) >= 0 ? 1.f : -1.f;
     }
     return open ? 2 : 1;
+  }
+  // ---- lifts ----
+  // Moves the cabs. Returns how far the one p stands in has carried him up or down.
+  float stepLifts(vec3 p, float dt, int *bell = nullptr) {
+    float carried = 0;
+    for (Tile *t : houseTile) {
+      if (t->state != Tile::LIVE) continue;
+      for (auto &l : t->lifts) {
+        const bool aboard = l.aboard(p);
+        const float y0 = l.y;
+        if (l.rests()) {
+          l.dwell -= dt;
+          if (l.wait > 0 && (l.wait -= dt) <= 0) l.to = l.pick;
+          const bool stay = aboard || l.dwell > 0 || l.doorway(p);
+          l.open = clampf(l.open + (stay ? dt : -dt) * 1.4f, 0, 1);
+        } else if (l.open > 0) {
+          l.open = clampf(l.open + (l.doorway(p) ? dt : -dt) * 1.4f, 0, 1);  // never closes on anybody
+        } else {
+          const float left = l.level(l.to) - l.y, a = fabsf(left);
+          l.v = std::min({l.v + LiftCab::ACC * dt, LiftCab::SPEED, sqrtf(2 * LiftCab::ACC * a) + .03f});
+          if (a <= l.v * dt) {
+            l.y = l.level(l.to);
+            l.v = 0;
+            l.at = l.pick = l.to;
+            l.dwell = 6;
+            if (bell && len(l.o + vec3{0, l.y - l.o.y, 0} - p) < 9) ++*bell;
+          } else
+            l.y += (left > 0 ? l.v : -l.v) * dt;
+        }
+        if (aboard) carried = l.y - y0;
+        Solid &f = sol[l.floor], &c = sol[l.roof];
+        f.y0 = l.y - .12f;
+        f.ya = f.yb = l.y;
+        c.y0 = l.y + 2.24f;
+        c.ya = c.yb = l.y + 2.3f;
+        for (int k = 0; k < l.n; k++) {
+          Solid &q = sol[l.door + 2 * k];
+          const bool shut = !(k == l.at && l.v == 0 && l.open > .55f);
+          q.y0 = shut ? l.o.y + k * l.F : 9000;
+          q.ya = q.yb = shut ? l.o.y + k * l.F + LiftCab::H : 9000;
+        }
+      }
+    }
+    return carried;
+  }
+  // The lift at hand: 0 none, 1 it can be called from here, 2 it is here, 3 p stands in it. act presses the button; in the cab that chooses the next storey up, or
+  // the next one down when he looks at the floor. storey: the one chosen or, outside, where the cab is.
+  int useLift(vec3 p, vec3 look, bool act, int &storey, int &storeys) {
+    for (Tile *t : houseTile) {
+      if (t->state != Tile::LIVE || t->lifts.empty() || t->dist(p) > 1) continue;
+      for (auto &l : t->lifts) {
+        storeys = l.n;
+        if (l.aboard(p)) {
+          if (act && l.rests()) {
+            l.pick = (l.pick + (look.y < -.45f ? l.n - 1 : 1)) % l.n;
+            l.wait = 1.5f;
+          }
+          storey = l.rests() ? l.pick : l.to;
+          return 3;
+        }
+        const vec2 q = l.in(p);
+        const int k = int(roundf((p.y - l.o.y) / l.F));
+        if (q.x < -.2f || q.x > 1.75f || q.y < -1.5f || q.y > .1f || k < 0 || k >= l.n || fabsf(p.y - l.o.y - k * l.F) > .6f || dot(norm(flat(look)), l.d) < .35f) continue;
+        storey = l.storey();
+        const bool here = l.rests() && l.at == k;
+        if (act) {
+          if (here)
+            l.dwell = 6;
+          else if (l.rests())
+            l.to = l.pick = k, l.wait = 0;
+        }
+        return here && l.open > .5f ? 2 : 1;
+      }
+    }
+    return 0;
+  }
+  static void digits(MB &m, int v, vec3 c, float h, float z) {  // seven segments a figure, facing the way z points along the local z axis
+    static const int on[] = {0x77, 0x24, 0x5d, 0x6d, 0x2e, 0x6b, 0x7b, 0x25, 0x7f, 0x6f};  // bits: top, left up, right up, middle, left low, right low, foot
+    const int n = v > 9 ? 2 : 1;
+    for (int i = 0; i < n; i++) {
+      const int b = on[(n == 2 && !i ? v / 10 : v) % 10];
+      const float w = h * .24f, e = h * .045f, x = (n == 2 ? (i ? 1.f : -1.f) * h * .42f : 0) * -z;
+      static const float X[] = {0, -1, 1, 0, -1, 1, 0}, Y[] = {1, .5f, .5f, 0, -.5f, -.5f, -1};
+      for (int s = 0; s < 7; s++)
+        if (b >> s & 1) m.box(c + vec3{x + X[s] * w * -z, Y[s] * h * .5f, 0}, X[s] ? vec3{e, h * .22f, .004f} : vec3{w - e, e, .004f});
+    }
+  }
+  void drawLifts(MB &m, vec3 eye) {
+    for (Tile *t : houseTile) {
+      if (t->state != Tile::LIVE || t->lifts.empty() || t->dist(eye) > 1) continue;
+      for (auto &l : t->lifts) {
+        if (len(flat(l.o - eye)) > 26) continue;
+        const float yr = atan2f(l.r.z, l.r.x), z = dot(vec3{-l.r.z, 0, l.r.x}, l.d) > 0 ? 1.f : -1.f, D = OsmWorld::LIFT_D, Q0 = LiftCab::Q0, Q1 = LiftCab::Q1, H = LiftCab::H;
+        const Finish steel = S(0xa3a8ab, M_METAL, .3f, 0, .8f), panel = S(0xb79a6c, M_WOOD, .5f), lit = S(0xff7a30, M_GLOW, .5f, .8f);
+        auto bx = [&](float q0, float q1, float t0, float t1, float a, float b, Finish s) {
+          m.st = s;
+          m.bbox({q0, a, std::min(t0 * z, t1 * z)}, {q1, b, std::max(t0 * z, t1 * z)});
+        };
+        auto leaves = [&](float t0, float t1, float open) {  // both halves run into the jambs
+          const float w = (Q1 - Q0) * .5f * (1 - .94f * open);
+          bx(Q0, Q0 + w - .004f, t0, t1, .01f, H, steel);
+          bx(Q1 - w + .004f, Q1, t0, t1, .01f, H, steel);
+        };
+        for (int k = 0; k < l.n; k++) {
+          const float y = l.o.y + k * l.F;
+          if (fabsf(y + 1 - eye.y) > 7) continue;
+          m.X = mAt({l.o.x, y, l.o.z}, yr);
+          leaves(.075f, .10f, k == l.at && l.v == 0 ? l.open : 0);
+          m.st = lit;
+          digits(m, l.storey(), {(Q0 + Q1) * .5f, H + .16f, .02f * z}, .11f, z);
+        }
+        if (fabsf(l.y + 1 - eye.y) > 9) continue;
+        m.X = mAt({l.o.x, l.y, l.o.z}, yr);
+        const float a = .075f, b = 1.375f, e = D - .10f;
+        bx(a, b, .13f, e, -.10f, 0, S(0x3b4044, M_METAL, .6f));
+        bx(a, a + .02f, .13f, e, 0, 2.24f, panel);
+        bx(b - .02f, b, .13f, e, 0, 2.24f, panel);
+        bx(a, b, e - .02f, e, 0, 2.24f, steel);
+        bx(a, b, .13f, e, 2.22f, 2.24f, steel);
+        bx(a, Q0, .13f, .16f, 0, 2.24f, steel);
+        bx(Q1, b, .13f, .16f, 0, 2.24f, steel);
+        bx(Q0, Q1, .13f, .16f, H, 2.24f, steel);
+        bx(.35f, 1.1f, .5f, 1.2f, 2.205f, 2.22f, S(0xfff0d4, M_GLOW, .5f, .6f));
+        bx(a + .06f, b - .06f, e - .07f, e - .05f, .88f, .92f, steel);  // handrail
+        leaves(.135f, .155f, l.open);
+        bx(b - .035f, b - .02f, .40f, .62f, .85f, 1.55f, steel);  // buttons, the chosen one lit
+        for (int k = 0; k < std::min(l.n, 24); k++) {
+          const float t = .45f + .06f * (k % 3), h = .92f + .062f * (k / 3);
+          bx(b - .042f, b - .034f, t - .018f, t + .018f, h - .018f, h + .018f, k == (l.rests() ? l.pick : l.to) ? lit : S(0xe8e6df, M_PLAIN, .4f));
+        }
+        m.st = lit;
+        digits(m, l.rests() && l.wait > 0 ? l.pick : l.storey(), {.725f, 2.0f, (e - .026f) * z}, .13f, z);
+        m.st = S(0x1c1e20, M_METAL, .5f);
+        m.box({.725f, 2.0f, (e - .019f) * z}, {.16f, .09f, .003f});
+      }
+    }
+    m.X = mTrans({0, 0, 0});
   }
   void drawDoors(MB &m, vec3 eye) {
     for (Tile *t : houseTile) {
@@ -23490,6 +23716,8 @@ struct World {
     }
     CarSigns::paint();
     LawSigns::paint();
+    ShopSigns::paint();
+    PackArt::paint();
     paintBikes();
     paintPlaces();
     gAtlas.finish();

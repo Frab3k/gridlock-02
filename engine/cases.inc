@@ -56,7 +56,7 @@ static_assert(sizeof files / sizeof *files == DEF_N);
 static void applyCityCases() {
   TRAFFIC_SHARE=city.traffic;
   PEDESTRIAN_SHARE=city.people;
-  DS_NAME[DS_HELLS]="POWISLE";DS_NAME[DS_EAST]="PRAGA";DS_NAME[DS_BRIDGE]="WISLA";
+  DS_NAME[DS_HELLS]="POWI\u015aLE";DS_NAME[DS_EAST]="PRAGA";DS_NAME[DS_BRIDGE]="WIS\u0141A";
   for(int i=0;i<DEF_N;i++) {
     auto &data=rows(city.cases)[i];auto &d=DEF[i];auto &f=files[i];
     d.name=label(data,"title").c_str();

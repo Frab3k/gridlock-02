@@ -1130,7 +1130,7 @@ struct RoadMap {
   // Street name under a point, for the HUD.
   const char *nameAt(vec3 p) const {
     if(city.osm) {
-      const char *result=inRiver(p.x,p.z)?"Wisla":"Powisle";float best=45;
+      const char *result=inRiver(p.x,p.z)?"Wis\u0142a":"Powi\u015ble";float best=45;
       for(auto &d:city.osm->decks) if(!d.name.empty())
         for(size_t i=0;i+1<d.p.size();i++) {
           const vec3 a=d.p[i],e=d.p[i+1]-a,q=p-a;

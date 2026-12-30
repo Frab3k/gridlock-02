@@ -209,7 +209,7 @@ def shapes(e, tol=.12):                                # [outer, holes...] for a
 def center(p): return sum(v[0] for v in p) / len(p), sum(v[1] for v in p) / len(p)
 def rnd(*k): return zlib.crc32(repr(k).encode()) / 2 ** 32
 def flat(p): return [round(c, 2) for v in p for c in v]
-def plain(s): return s.translate(str.maketrans('ąćęłńóśźżĄĆĘŁŃÓŚŹŻ„”', 'acelnoszzACELNOSZZ""'))
+def plain(s): return s.translate(str.maketrans('„”', '""'))
 def num(s):
     try: return float(str(s).replace(',', '.').replace('m', '').split(';')[0])
     except ValueError: return None

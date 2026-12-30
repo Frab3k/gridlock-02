@@ -174,6 +174,30 @@ struct Trains {
     const float s = make(t, ride.n, gTime).head - t.dir() * ride.u;
     return t.dir() > 0 ? s > t.L - 14 : s < 14;
   }
+  // The platform p stands on, or -1; when the next train stops there, in seconds (0: one is there), and where it goes.
+  int platformAt(vec3 p, float &wait, std::string &to) const {
+    for (size_t i = 0; i < of->platforms.size(); i++) {
+      auto &f = of->platforms[i];
+      bool in = false;
+      for (int k = 0; !in && k + 1 < int(f.p.p.size()); k++) {
+        float y = 0;
+        in = f.p.in(k, p.x, p.z, &y) && fabsf(y - p.y) < 1.5f;
+      }
+      if (!in) continue;
+      wait = 1e9f;
+      for (auto &t : track) {
+        if (t.k != f.track) continue;
+        for (size_t h = 0; h < t.halt.size(); h++) {
+          if (t.halt[h].stand != int(i)) continue;
+          const float at = t.phase + t.halt[h].from, left = at + ceilf((gTime - at) / t.period) * t.period - gTime, here = left - t.period;
+          const float w = here > -(t.halt[h].to - t.halt[h].from - 4) ? 0 : left;
+          if (w < wait) wait = w, to = h + 1 < t.halt.size() ? of->platforms[t.halt[h + 1].stand].name : t.dir() > 0 ? "the east" : "the west";
+        }
+      }
+      if (wait < 1e8f) return int(i);
+    }
+    return -1;
+  }
   enum Meeting { NOTHING, BOARDED, PUSHED, HIT };
   Meeting meet(vec3 &p, vec3 &push) {      // somebody on foot near the trains
     Meeting r = NOTHING;

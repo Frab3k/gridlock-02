@@ -53,7 +53,7 @@
     slope(a,dir,run,y0,y1,half);
   }
   // A strip of outer wall with openings. m is a facade frame: x along the wall, y up, z outward.
-  void strip(MB &m,float L,float v0,float v1,std::vector<Hole> hs,Finish outer,Finish inner,Finish frame,unsigned glass) {
+  void strip(MB &m,float L,float v0,float v1,std::vector<Hole> hs,Finish outer,Finish inner,Finish frame,unsigned glass,bool flush=false) {   // flush: the panes lie in the face of the wall
     std::sort(hs.begin(),hs.end(),[](const Hole &a,const Hole &b){return a.u0<b.u0;});
     auto panel=[&](float a,float b,float c,float d) {
       if(b-a<.005f || d-c<.005f) return;
@@ -71,20 +71,27 @@
       m.quad({h.u0,h.v0,0},{h.u1,h.v0,0},{h.u1,h.v0,d},{h.u0,h.v0,d});
       m.quad({h.u0,h.v1,d},{h.u1,h.v1,d},{h.u1,h.v1,0},{h.u0,h.v1,0});
       if(h.door) continue;
-      if(!far) {                                                    // sill, lintel and jambs; the sill is as deep as a foot is long
+      if(!far && !flush) {                                          // sill, lintel and jambs; the sill is as deep as a foot is long
         const Finish trim=S(outer.col*.80f+vec3{.06f,.055f,.05f},M_STONE,.85f);
         const bool head=h.v1<v1-.02f && h.v1-h.v0>.6f;
         if(h.v0>v0+.12f) k.ledge(m,h.u0-.10f,h.u1+.10f,h.v0-.11f,h.v0,.19f,trim,-NICHE);
         if(head) k.ledge(m,h.u0-.10f,h.u1+.10f,h.v1,h.v1+.15f,.11f,trim);
         m.st=trim;for(float e:{h.u0-.09f,h.u1}) m.bbox({e,h.v0,0},{e+.09f,h.v1,.05f},16);
+        for(float e:{h.u0-.125f,h.u1+.09f}) m.bbox({e,h.v0,0},{e+.035f,h.v1,.026f},16);      // an outer step on the moulding
+        if(head) {                                                   // key stone, and a small cornice over the lintel
+          const float c=(h.u0+h.u1)*.5f;m.bbox({c-.09f,h.v1-.015f,0},{c+.09f,h.v1+.19f,.135f},16);
+          m.bbox({h.u0-.15f,h.v1+.15f,0},{h.u1+.15f,h.v1+.185f,.15f},16);
+        }
+        if(h.v0>v0+.35f) for(float e:{h.u0+.02f,h.u1-.12f}) {m.bbox({e,h.v0-.24f,0},{e+.10f,h.v0-.11f,.12f},16);m.bbox({e+.015f,h.v0-.30f,0},{e+.085f,h.v0-.24f,.07f},16);}      // brackets under the sill
+        m.st=S(0xb8b4aa,M_METAL,.35f,0,.8f);m.box({(h.u0+h.u1)*.5f+.05f,(h.v0+h.v1)*.5f,-.13f-.045f},{.012f,.055f,.012f});      // the handle inside
         m.st=frame;
       }
       if(far) {m.st=S(glass,M_WINDOW,.2f);m.quad({h.u0,h.v0,d},{h.u1,h.v0,d},{h.u1,h.v1,d},{h.u0,h.v1,d});}
-      else {MB g2(&k.glass);g2.X=m.X;g2.st=S(glass,M_PANE,.06f);g2.quad({h.u0,h.v0,-.13f},{h.u1,h.v0,-.13f},{h.u1,h.v1,-.13f},{h.u0,h.v1,-.13f});}
+      else {MB g2(&k.glass);g2.X=m.X;g2.st=S(glass,M_PANE,.06f);const float z=flush?-.015f:-.13f;g2.quad({h.u0,h.v0,z},{h.u1,h.v0,z},{h.u1,h.v1,z},{h.u0,h.v1,z});}
       m.st=frame;
       const float w=h.u1-h.u0,t=h.v1-h.v0;
       const int nx=std::max(1,int(roundf(w/1.15f))),ny=t>3?int(roundf(t/1.5f)):1;
-      const float zz=far?-.09f:-.13f;
+      const float zz=flush?-.03f:far?-.09f:-.13f;
       for(int i=0;i<=nx;i++) m.box({lerp(h.u0+.03f,h.u1-.03f,float(i)/nx),(h.v0+h.v1)*.5f,zz},{.03f,t*.5f,.035f},12);
       for(int i=0;i<=ny;i++) m.box({(h.u0+h.u1)*.5f,lerp(h.v0+.03f,h.v1-.03f,float(i)/ny),zz},{w*.5f,.03f,.035f},3);
     }
@@ -208,13 +215,133 @@
     MB m=k.mb();m.X=mAt(p,yaw);m.st=S(0xfff0d4,M_GLOW,.5f,.55f);m.box({0,0,0},half);
     k.bulbs.push_back(p-vec3{0,.25f,0});
   }
+  // ---- what the front of a house is like ----
+  enum Front { F_STONE, F_GLASS, F_SMOOTH };                       // with sills and mouldings; an office block of glass; plain, with the windows flush
+  static uint32_t dice(const House &b,uint32_t salt) {uint32_t h=2166136261u^salt;for(char c:b.id) h=(h^uint8_t(c))*16777619u;h^=h>>15;return h*2246822519u>>7;}
+  static Front frontOf(const House &b) {
+    if(b.mat==1) return F_GLASS;
+    if(b.mat!=0 || !b.name.empty()) return F_STONE;
+    const uint32_t d=dice(b,1)%100;
+    if(b.plan && b.plan->kind=="house" && b.h>11 && d<(b.plan->use=="office"?55u:9u)) return F_GLASS;
+    return dice(b,2)%100<34?F_SMOOTH:F_STONE;
+  }
+  static constexpr float GAP=.98f,PIL=.33f,PDEEP=.50f;               // pillars in pairs: clear width between them, their own width and depth
+  static bool pillared(const House &b) {return frontOf(b)!=F_STONE && b.plan && b.plan->kind=="house" && b.h>6 && dice(b,3)%100<45;}
+  std::vector<float> pairs(const House &b,const Side &s,int bays,const std::vector<Hole> &doors) const {
+    std::vector<float> u;
+    if(!pillared(b) || !s.outer || bays<3) return u;
+    const float pitch=s.L/bays,free=b.plan->shop>=0?3.3f:1.7f;
+    if(pitch<2.75f) return u;
+    for(int i=1;i<bays;i+=3) {
+      const float c=i*pitch;bool ok=true;
+      for(auto &d:doors) ok&=c+free<d.u0 || c-free>d.u1;
+      for(float o:{.6f,1.6f}) {const vec3 q=s.o+s.r*c+s.n*o;ok=ok && openAir({q.x,q.z});}
+      if(ok) u.push_back(c);
+    }
+    return u;
+  }
+  void pillars(MB &m,const Side &s,const std::vector<float> &at,float y,float bottom,float top,Finish f) {   // heights in the frame of m, which starts at y
+    for(float c:at) {
+      for(float e:{-1.f,1.f}) {
+        const float a=c+e*(GAP+PIL)*.5f;
+        m.st=f;m.bbox({a-PIL*.5f,bottom,0},{a+PIL*.5f,top,PDEEP},16|8);
+        if(far) continue;
+        for(float h=bottom+3;h<top-.5f;h+=3) {m.st=S(f.col*.72f,M_STONE,.9f);m.bbox({a-PIL*.5f-.004f,h,0},{a+PIL*.5f+.004f,h+.03f,PDEEP+.004f},16);}      // joints
+        k.solid(SOL_BOX,s.o+s.r*a+s.n*(PDEEP*.5f),{PIL*.5f,0,PDEEP*.5f},atan2f(s.r.z,s.r.x),y+bottom,y+top,y+top,SF_CONCRETE);
+      }
+      if(!far) {Shaft q;q.p=s.o+s.r*c;q.p.y=y;q.n=s.n;q.y0=y+bottom;q.y1=y+top;k.shafts.push_back(q);}
+    }
+  }
+  // ---- what stands on a flat roof: aerials, dishes, chimneys, ventilators, air conditioning, solar panels, a water tank ----
+  void roofThings(const House &b,float top,int seed) {
+    if(far || b.tri.empty()) return;
+    const Plan &p=*b.plan;
+    std::vector<float> sum;float all=0;
+    for(auto &t:b.tri) {all+=fabsf(polyArea(t));sum.push_back(all);}
+    if(all<45) return;
+    Rng r(int(dice(b,21)&0xffff)+7);
+    std::vector<vec3> used;                                          // x, z and radius
+    auto place=[&](float rad,vec2 &q) {
+      for(int k=0;k<30;k++) {
+        const float w=r.f()*all;size_t i=0;while(i+1<sum.size() && sum[i]<w) i++;
+        const auto &t=b.tri[i];if(t.size()<3) continue;
+        const int m=1+r.i(int(t.size())-2);const float u=sqrtf(r.f()),v=r.f();
+        q=t[0]*(1-u)+t[m]*(u*(1-v))+t[m+1]*(u*v);
+        bool ok=!p.stairs || len(q-p.s0-p.sd*2.5f-p.sr*1.4f)>5.5f;
+        for(auto &c:used) ok=ok && len(q-vec2{c.x,c.y})>c.z+rad+.9f;
+        for(auto &ring:b.rings) for(size_t j=0;ok && j<ring.size();j++) {const vec2 a=ring[j],d=ring[(j+1)%ring.size()]-a,e=q-a;ok=len(e-d*sat(dot(e,d)/std::max(.01f,dot(d,d))))>rad+1.5f;}
+        if(ok) {used.push_back({q.x,q.y,rad});return true;}
+      }
+      return false;
+    };
+    MB m=k.mb();vec2 q;
+    const Finish steel=S(0x8f969b,M_METAL,.4f,0,.75f),grey=S(0xb9bcbc,M_METAL,.55f,0,.3f),dark=S(0x33383c,M_METAL,.5f),brick=S(0x8a4a38,M_BRICK,.9f);
+    const float yaw=r.r(0,TAU);
+    for(int i=0,n=1+(all>220)+(all>600);i<n;i++) if(place(.4f,q)) {     // aerials: a line can be tied to them
+      const float H=r.r(3.0f,4.6f),a=yaw+r.r(-.4f,.4f);const vec3 o=on(q,top);
+      m.X=mAt(o,a);m.st=steel;m.cyl({0,0,0},{0,H,0},.035f,.026f,12,true);m.cyl({0,0,0},{0,.10f,0},.16f,.14f,16,true);
+      for(int j=0;j<3;j++) {const float t=TAU*j/3;m.cyl({0,H*.55f,0},{cosf(t)*.85f,.02f,sinf(t)*.85f},.006f,.006f,5,false);}
+      if(r.chance(.7f)) {                                            // for television
+        m.cyl({-.75f,H-.25f,0},{.75f,H-.25f,0},.011f,.011f,8,true);
+        for(int j=0;j<9;j++) {const float w=lerp(.42f,.20f,j/8.f),x=-.70f+j*.175f;m.cyl({x,H-.25f,-w},{x,H-.25f,w},.007f,.007f,6,true);}
+        m.cyl({-.35f,H-.95f,-.35f},{-.35f,H-.95f,.35f},.010f,.010f,6,true);for(float z:{-.3f,-.1f,.1f,.3f}) m.cyl({-.62f,H-.95f,z},{-.08f,H-.95f,z},.006f,.006f,6,true);
+      } else {                                                       // for telephones
+        m.st=grey;for(int j=0;j<3;j++) {const float t=TAU*j/3;m.X=mAt(o,a+t);m.box({.26f,H-.75f,0},{.05f,.62f,.12f});m.st=steel;m.cyl({0,H-.5f,0},{.24f,H-.5f,0},.018f,.018f,8,false);m.st=grey;}
+        m.X=mAt(o,a);m.st=S(0xff3020,M_GLOW,.5f,.8f);m.box({0,H+.05f,0},{.035f,.045f,.035f});
+      }
+      k.solid(SOL_CYL,o,{.05f,0,.05f},0,top-.2f,top+H,top+H,SF_METAL);
+    }
+    m.X=mat4();
+    for(int i=0,n=all>120?2:1;i<n;i++) if(r.chance(.7f) && place(.8f,q)) {  // chimneys
+      const vec3 o=on(q,top);const float h=r.r(.55f,.8f),w=r.r(.28f,.36f),l=r.r(.4f,.8f);
+      block(o,{l,h,w},yaw,brick);m.X=mAt(o,yaw);m.st=S(0xa8a49a,M_STONE,.85f);m.box({0,2*h+.05f,0},{l+.07f,.05f,w+.07f});
+      m.st=S(0x9a5a40,M_PLAIN,.8f);for(int j=0,c=std::max(1,int(l/.22f));j<c;j++) m.cyl({-l+(j+.5f)*2*l/c,2*h+.1f,0},{-l+(j+.5f)*2*l/c,2*h+.42f,0},.10f,.085f,14,false);
+    }
+    m.X=mat4();
+    for(int i=0,n=p.use=="office"?3:1;i<n;i++) if(r.chance(.75f) && place(1.f,q)) {      // air conditioning
+      const vec3 o=on(q,top);block(o,{.75f,.06f,.42f},yaw,dark,false);block(o+vec3{0,.12f,0},{.70f,.42f,.38f},yaw,grey);
+      m.X=mAt(o,yaw);m.st=dark;m.cyl({0,.96f,0},{0,.985f,0},.30f,.30f,22,true);m.st=steel;for(int j=0;j<5;j++) m.cyl({0,.985f,0},{0,.99f,0},.06f+.055f*j,.055f+.055f*j,20,false);
+      for(int j=0;j<7;j++) m.box({.705f,.24f+j*.10f,0},{.008f,.018f,.32f});
+    }
+    m.X=mat4();
+    for(int i=0;i<2;i++) if(r.chance(.6f) && place(.5f,q)) {             // turning ventilators
+      const vec3 o=on(q,top);m.X=mAt(o,0);m.st=steel;m.cyl({0,0,0},{0,.45f,0},.15f,.15f,16,false);m.cyl({0,.45f,0},{0,.60f,0},.17f,.25f,18,false);m.cyl({0,.60f,0},{0,.78f,0},.25f,.08f,18,true);
+      k.solid(SOL_CYL,o,{.2f,0,.2f},0,top-.1f,top+.75f,top+.75f,SF_METAL);
+    }
+    m.X=mat4();
+    if(r.chance(.55f) && place(.7f,q)) {                               // a dish
+      const vec3 o=on(q,top);m.X=mAt(o,2.4f);m.st=steel;m.cyl({0,0,0},{0,.85f,0},.03f,.03f,10,true);
+      const vec3 c{.05f,1.0f,0},ax=norm(vec3{1,.75f,0}),s{0,0,1},u=cross(s,ax);m.st=S(0xdfe1df,M_METAL,.5f,0,.15f);
+      const int N=20;for(int e=0;e<4;e++) for(int j=0;j<N;j++) {
+        auto pt=[&](int ee,int jj) {const float R=.45f*ee/4,t=TAU*jj/N;return c+(s*cosf(t)+u*sinf(t))*R+ax*(R*R*.8f);};
+        m.quad(pt(e,j),pt(e+1,j),pt(e+1,j+1),pt(e,j+1));m.quad(pt(e,j+1),pt(e+1,j+1),pt(e+1,j),pt(e,j));
+      }
+      m.st=dark;m.cyl(c,c+ax*.42f,.012f,.012f,6,true);m.box(c+ax*.44f,{.03f,.03f,.03f});
+    }
+    m.X=mat4();
+    if(r.chance(.30f) && all>140 && place(2.4f,q)) for(int i=0;i<2;i++) for(int j=0;j<3;j++) {     // solar panels
+      const vec3 d=yawDir(1.45f),t{-d.z,0,d.x},o=on(q,top)+d*(i*1.5f-.75f)+t*(j*1.12f-1.12f);
+      m.X=mAt(o,1.45f)*mAt({0,0,0},0);m.st=steel;for(float z:{-.45f,.45f}) {m.cyl({-.42f,0,z},{-.42f,.62f,z},.015f,.015f,6,false);m.cyl({.42f,0,z},{.42f,.14f,z},.015f,.015f,6,false);}
+      m.st=S(0x16243f,M_METAL,.15f,0,.5f);m.quad({-.48f,.66f,-.52f},{-.48f,.66f,.52f},{.48f,.12f,.52f},{.48f,.12f,-.52f});m.st=grey;m.quad({-.48f,.64f,.52f},{-.48f,.64f,-.52f},{.48f,.10f,-.52f},{.48f,.10f,.52f});
+      k.solid(SOL_BOX,o,{.45f,0,.5f},1.45f,top-.1f,top+.5f,top+.5f,SF_METAL,true);
+    }
+    m.X=mat4();
+    if(r.chance(.18f) && all>200 && place(1.3f,q)) {                    // a tank on legs
+      const vec3 o=on(q,top);m.X=mAt(o,yaw);m.st=dark;for(float x:{-.6f,.6f}) for(float z:{-.6f,.6f}) m.cyl({x,0,z},{x,1.1f,z},.04f,.04f,8,false);
+      m.st=S(0x6d7f86,M_METAL,.5f,0,.4f);m.cyl({0,1.1f,0},{0,2.7f,0},.95f,.95f,28,true);m.cyl({0,2.7f,0},{0,3.0f,0},.98f,.15f,28,true);m.st=dark;for(float h:{1.3f,1.9f,2.5f}) m.cyl({0,h,0},{0,h+.05f,0},.965f,.965f,28,false);
+      k.solid(SOL_CYL,o,{.95f,0,.95f},0,top+1.05f,top+2.9f,top+2.9f,SF_METAL);
+    }
+    m.X=mat4();
+  }
   // ---- ordinary houses ----
   void enterable(const House &b,int seed) {
     const Plan &p=*b.plan;
     const float y=p.y,F=p.f,top=b.y+b.h;
-    const bool office=p.use=="office",curtain=b.mat==1;
+    const Front front=frontOf(b);
+    const bool office=p.use=="office",curtain=front==F_GLASS,smooth=front!=F_STONE;
+    static const unsigned tints[]={0x3f6478,0x35586a,0x4a6a66,0x4b5560};const unsigned tint=tints[dice(b,4)%4];
     Lot l{};l.mat=curtain?M_CURTAIN:M_FACADE;l.style=b.style;l.wall=b.wall;
-    Finish outer=wallOf(l),inner=S(0xdcd6c8,M_PLAIN,.9f),frame=S(curtain||office?0x2b2f31:0xe9e4d8,M_PLAIN,.5f),white=S(0xe4e0d6,M_PLAIN,.9f);
+    Finish outer=curtain?S(rgb(tint)*.55f,M_METAL,.22f,0,.55f):wallOf(l),inner=S(0xdcd6c8,M_PLAIN,.9f),frame=S(curtain||office?0x2b2f31:0xe9e4d8,M_PLAIN,.5f),white=S(0xe4e0d6,M_PLAIN,.9f);
     for(auto &s:sidesOf(b)) {
       std::vector<Hole> doors;
       hull(s,p,top,doors,2.35f,NICHE);
@@ -222,10 +349,12 @@
       m.st=S(rgb(b.wall)*.62f,M_STONE,.9f);
       flatWall(m,0,s.L,b.y-2-y,0);
       const int bays=s.L<1.7f?0:std::max(1,int(roundf(s.L/3.2f)));
-      const float pitch=bays?s.L/bays:0,w=bays?(curtain?pitch-.24f:std::min(1.5f,pitch-.6f)):0;
+      const float pitch=bays?s.L/bays:0;
+      const std::vector<float> posts=pairs(b,s,bays,doors);
+      const float w=bays?!posts.empty()?pitch-GAP-2*PIL-.08f:curtain?pitch-.10f:std::min(1.5f,pitch-.6f):0;
       // Homes have balconies: whole columns of them, where nothing stands in front.
       std::vector<bool> column(bays,false);
-      if(!office && !curtain && s.outer && p.n>1 && s.L>5 && w>.9f) for(int i=0;i<bays;i++) {
+      if(!office && !smooth && s.outer && p.n>1 && s.L>5 && w>.9f) for(int i=0;i<bays;i++) {
         const float c=(i+.5f)*pitch;
         if((i*2+seed+int(s.L))%5>1 || c<1.4f || c>s.L-1.4f) continue;
         bool room=true;
@@ -239,15 +368,24 @@
           float c=(i+.5f)*pitch;
           bool clash=false;
           if(!f) for(auto &d:doors) clash|=c+w*.5f>d.u0-.25f && c-w*.5f<d.u1+.25f;
-          if(!clash) hs.push_back({c-w*.5f,c+w*.5f,f*F+(curtain?.35f:f && column[i]?.10f:.9f),f*F+std::min(F-.42f,2.5f),false});
+          if(!clash) hs.push_back({c-w*.5f,c+w*.5f,f*F+(curtain?.12f:f && column[i]?.10f:.9f),f*F+(curtain?F-.34f:std::min(F-.42f,2.5f)),false});
           if(f && column[i]) {
             static const unsigned fronts[]={0xc9b58a,0x8fa3a0,0xb9b4a8,0xa8674e};
             balcony(m,c-std::min(1.35f,pitch*.5f-.06f),c+std::min(1.35f,pitch*.5f-.06f),f*F+.06f,seed%3==0,S(0xb7b2a7,M_STONE,.85f),S(0x2b3033,M_METAL,.5f),fronts[seed/3%4]);
           }
         }
-        skin(s,y,f?f*F:b.y-1.2f-y,(f+1)*F>top-y-.6f || f==p.n-1?top-y:(f+1)*F,hs);
-        strip(m,s.L,f*F,(f+1)*F,hs,outer,inner,frame,0x6f8389);
-        if(!office) for(auto &h:hs) if(!h.door) {                    // curtains
+        skin(s,y,f?f*F:b.y-1.2f-y,(f+1)*F>top-y-.6f || f==p.n-1?top-y:(f+1)*F,smooth?f?std::vector<Hole>():doors:hs);
+        strip(m,s.L,f*F,(f+1)*F,hs,outer,inner,frame,curtain?tint:0x6f8389,smooth);
+        if(smooth && f) {                                            // a flat course hides the edge of the floor
+          m.st=curtain?S(rgb(tint)*.42f,M_METAL,.25f,0,.6f):S(rgb(b.wall)*.80f,M_STONE,.9f);
+          m.bbox({0,f*F-SLAB-.03f,0},{s.L,f*F+.03f,.034f},16);
+        }
+        if(curtain && f && !far) for(auto &h:hs) {                   // mirror glass from outside; from inside one looks through it
+          m.st=S(rgb(tint)*(.9f+.2f*rnd2(int(h.u0*5)+f*17,seed)),M_CURTAIN,.1f,0,(dice(b,4)%2?5:0)/8.f);
+          const float u0=(seed%89+1)*64.f+roundf(h.u0/1.6f)*1.6f,k_=roundf(std::max(1.f,(h.u1-h.u0)/1.6f))*1.6f;
+          m.quadUV({h.u0,h.v0,-.008f},{h.u1,h.v0,-.008f},{h.u1,h.v1,-.008f},{h.u0,h.v1,-.008f},{u0,f*3.4f+.25f,u0+k_,f*3.4f+3.35f});
+        }
+        if(!office && !curtain) for(auto &h:hs) if(!h.door) {        // curtains
           static const unsigned cloth[]={0xe6dfcf,0xb9a78c,0x8f5b4c,0x6f8088,0xa8a878,0xd8c8a8};
           const int c=int(h.u0*7+f*13+s.o.x*3+s.o.z*5)&1023;
           if(c%5==0) continue;
@@ -257,7 +395,14 @@
             m.box({(e?h.u1-wide*(j+.5f)/3:h.u0+wide*(j+.5f)/3),(h.v0+h.v1)*.5f+.03f,-WALL-.05f-.02f*(j%2)},{wide/6,(h.v1-h.v0)*.5f+.08f,.012f});
         }
       }
-      if(s.L>1) {
+      if(!smooth) {
+        std::vector<std::pair<float,float>> at;for(auto &d:doors) at.push_back({d.u0-.3f,d.u1+.3f});
+        relief(m,s.L,.72f,p.n*F-.24f,p.n,F,rgb(b.wall),s.outer && s.L>6,at);
+      }
+      if(smooth) {                                                   // nothing to hold on to: a thin coping, and the pillars
+        m.st=curtain?S(0x3a4146,M_METAL,.4f,0,.6f):S(rgb(b.wall)*.7f,M_STONE,.9f);m.bbox({0,top-y-.22f,0},{s.L,top-y+.015f,.035f},16);
+        pillars(m,s,posts,y,b.y-1.2f-y,top-y,curtain?S(0xb9bfc2,M_STONE,.6f):S(rgb(b.wall)*.92f+vec3{.05f,.05f,.045f},M_STONE,.85f));
+      } else if(s.L>1) {
         k.ledge(m,-.07f,s.L+.07f,p.n*F-.29f,p.n*F+.05f,.26f,S(rgb(b.wall)*.7f,M_STONE,.9f),-.02f);
         if(p.n>2 && !curtain) k.ledge(m,0,s.L,F-.16f,F+.02f,.12f,S(rgb(b.wall)*.7f,M_STONE,.9f));
       }
@@ -269,8 +414,9 @@
     for(int f=1;f<p.n;f++) slabs(m,p.slab,y+f*F,wood,white);
     static const unsigned roofs[]={0x5d5c59,0x6d6860,0x74503f,0x57595d};
     slabs(m,b.tri,top,S(roofs[seed%4],M_ROOF,.92f),white);
+    roofThings(b,top,seed);
     m.st=S(office?0xb7b4ac:seed%2?0xc7bba5:0xa9a59c,M_STONE,.45f);
-    for(int f=0;f<p.n;f++) for(auto &q:p.paved) face(m,q,y+f*F+.012f,true);
+    for(int f=0;f<p.n;f++) for(auto &q:f?p.pavedUp:p.paved) face(m,q,y+f*F+.012f,true);
     const float clear=F-SLAB;
     static const unsigned paint[]={0xd8d0bc,0xc9d0c4,0xd5c5b2,0xc6ccd2};
     Finish wall=S(paint[seed/3%4],M_PLAIN,.9f);
@@ -304,17 +450,24 @@
       }
     }
     m.X=mTrans({0,0,0});
-    for(auto &e:p.entries) entrance(p,e,1,office?0x2f3437:leafs[seed%4],office,2.3f);
+    for(auto &e:p.entries) entrance(p,e,1,p.shop>=0?0x3a3e42:office?0x2f3437:leafs[seed%4],office || p.shop>=0,2.3f);
     for(int f=0;f<p.n;f++) for(auto &q:p.paved) {
       vec2 a=(q[0]+q[3])*.5f,c=(q[1]+q[2])*.5f;
       if(len(q[3]-q[0])>len(q[1]-q[0])) {a=(q[0]+q[1])*.5f;c=(q[2]+q[3])*.5f;}
       float L=len(c-a);
       if(std::min(len(q[3]-q[0]),len(q[1]-q[0]))<1.2f) continue;
-      for(int i=0,t=std::max(1,int(L/6));i<t;i++) ceilingLight(on(a+(c-a)*((i+.5f)/t),y+f*F+clear-.03f),atan2f(c.y-a.y,c.x-a.x));
+      for(int i=0,t=std::max(1,int(L/6));i<t;i++) {
+        const vec2 at=a+(c-a)*((i+.5f)/t),o=at-p.lo;
+        const float s=dot(o,p.lr),v=dot(o,p.ld);
+        if(p.lift && s>-.1f && s<OsmWorld::LIFT_W+.2f && v>-.1f && v<OsmWorld::LIFT_D+.6f) continue;     // that is where the shaft stands
+        ceilingLight(on(at,y+f*F+clear-.03f),atan2f(c.y-a.y,c.x-a.x));
+      }
     }
     if(p.stairs) staircase(p);
+    if(p.lift) shaft(p,wall,top);
     int r=seed;
-    for(auto &q:p.rooms) for(int f=0;f<p.n;f++) {r=r*31+7;furnish(q,y+f*F,clear,office,unsigned(r));}
+    if(p.shop>=0) streetShop(p,seed);
+    for(auto &q:p.rooms) for(int f=p.shop>=0?1:0;f<p.n;f++) {r=r*31+7;furnish(q,y+f*F,clear,office,unsigned(r));}
     if(p.kind=="house") for(auto &e:p.entries) {                // green plants and post boxes in the entrance hall
       vec3 in=on(e.n,0)*-1.f,s{in.z,0,-in.x},c=on(e.at,y)+in*1.1f;
       plant(c+s*1.1f,1.5f,seed);
@@ -337,6 +490,44 @@
       block(o+r*(W*.5f)+d*(near_+run*.5f)+vec3{0,p.y,0},{run*.5f,h*.5f,.045f},yaw,iron);
       block(o+r*(W*.25f)+d*(near_-.03f)+vec3{0,p.y+(p.n-1)*F,0},{.03f,.5f,W*.25f},yaw,iron);
     }
+  }
+  // The shaft of the lift: walls, a steel frame and a call button on every storey. The cab and the doors move, see World::drawLifts.
+  void shaft(const Plan &p,Finish wall,float top) {
+    const float F=p.f,W=OsmWorld::LIFT_W,D=OsmWorld::LIFT_D,T=.04f;
+    const vec3 o=on(p.lo,p.y),d=on(p.ld,0),r=on(p.lr,0);
+    const float yr=atan2f(r.z,r.x),yd=atan2f(d.z,d.x);
+    auto at=[&](float q,float t,float v) {return o+r*q+d*t+vec3{0,v,0};};
+    auto post=[&](vec3 c,float half,float yaw,float y0,float y1) {k.solid(SOL_BOX,c,{half,0,T},yaw,y0,y1,y1,SF_CONCRETE);};
+    const float y0=p.y-.5f,y1=top-.27f,L0=LiftCab::Q0,L1=LiftCab::Q1,H=LiftCab::H;
+    post(at(W-T,D*.5f+.025f,0),D*.5f-.025f,yd,y0,y1);               // side, back and the two jambs
+    post(at(W*.5f+.03f,D-T,0),W*.5f-.03f,yr,y0,y1);
+    post(at((.06f+L0)*.5f,.09f,0),(L0-.06f)*.5f,yr,y0,y1);
+    post(at((L1+W)*.5f,.09f,0),(W-L1)*.5f,yr,y0,y1);
+    LiftCab c;
+    c.o=o;c.r=r;c.d=d;c.F=F;c.n=p.n;c.y=p.y+LiftCab::LIP;
+    MB m=k.mb();
+    const Finish steel=S(0x8f9497,M_METAL,.35f,0,.8f),dark=S(0x2a2d30,M_METAL,.5f);
+    for(int f=0;f<p.n;f++) {
+      const float v=p.y+f*F,up=f+1<p.n?v+F:y1,ceil_=std::min(up,v+F-SLAB);
+      post(at((L0+L1)*.5f,.09f,0),(L1-L0)*.5f,yr,v+H,up-.001f);     // over the door
+      const int id=k.solid(SOL_BOX,at((L0+L1)*.5f,.09f,0),{(L1-L0)*.5f,0,T},yr,v,v+H,v+H,SF_METAL);
+      if(!f) c.door=id;                                             // the leaves of the storeys, two solids apart
+      m.X=mAt({o.x,v,o.z},yr);
+      const float z=dot(vec3{-sinf(yr),0,cosf(yr)},d)>0?1.f:-1.f;   // the frame of the mesh may be left-handed to the shaft
+      const float h=ceil_-v;
+      auto bx=[&](float q0,float q1,float t0,float t1,float a,float b,Finish s) {m.st=s;m.bbox({q0,a,std::min(t0*z,t1*z)},{q1,b,std::max(t0*z,t1*z)});};
+      bx(.05f,L0,.05f,.13f,0,h,wall);bx(L1,W,.05f,.13f,0,h,wall);bx(L0,L1,.05f,.13f,H,h,wall);
+      bx(W-2*T,W,.13f,D,0,h,wall);bx(.05f,W-2*T,D-2*T,D,0,h,wall);
+      bx(L0-.06f,L0,.03f,.14f,0,H+.06f,steel);bx(L1,L1+.06f,.03f,.14f,0,H+.06f,steel);bx(L0,L1,.03f,.14f,H,H+.06f,steel);
+      bx(L1+.10f,L1+.19f,.03f,.05f,1.02f,1.22f,steel);
+      bx(L1+.125f,L1+.165f,.02f,.03f,1.10f,1.14f,S(0xffb040,M_GLOW,.5f,.6f));
+      bx(L0+.25f,L1-.25f,.025f,.05f,H+.08f,H+.24f,dark);            // where the number of the storey is shown
+      k.bulbs.push_back(at(.73f,.85f,v-p.y+2.05f));
+    }
+    m.X=mTrans({0,0,0});
+    c.floor=k.solid(SOL_BOX,at(.74f,(.12f+D-.07f)*.5f,0),{.68f,0,(D-.19f)*.5f},yr,c.y-.12f,c.y,c.y,SF_METAL);
+    c.roof=k.solid(SOL_BOX,at(.74f,(.12f+D-.07f)*.5f,0),{.68f,0,(D-.19f)*.5f},yr,c.y+2.24f,c.y+2.3f,c.y+2.3f,SF_METAL);
+    k.lifts.push_back(c);
   }
   void plant(vec3 c,float h,int seed) {
     MB m=k.mb();Rng r(seed+int(fabsf(c.x*7+c.z*3)));

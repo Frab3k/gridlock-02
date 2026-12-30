@@ -139,9 +139,34 @@
     vec3 onGround(vec3 p) const {p.y=g.at(p.x,p.z);return p;}
     vec3 onGround(vec2 p) const {return {p.x,g.at(p.x,p.y),p.y};}
     // Polish road signs; the face looks along +x.
-    void roadSign(const OsmWorld::Thing &t) {
+    void stopPost(const OsmWorld::Thing &t) {                        // the post of a bus stop: pictogram, name, lines and a timetable
       MB m=k.mb();
-      m.X=mAt(onGround(t.p),t.yaw);
+      const vec3 f=yawDir(t.yaw),q{-f.z,0,f.x},at=onGround(vec2{t.p.x,t.p.y}+vec2{f.x,f.z}*3.0f-vec2{q.x,q.z}*.55f);
+      m.X=mAt(at,t.yaw);
+      m.st=S(0x3a3f44,M_METAL,.45f,0,.4f);m.cyl({0,-.3f,0},{0,3.05f,0},.04f,.04f,18,true);m.cyl({0,0,0},{0,.09f,0},.11f,.09f,18,true);
+      m.roundBox({0,2.55f,.34f},{.035f,.46f,.32f},.02f);m.roundBox({0,1.94f,.52f},{.028f,.11f,.50f},.015f);m.roundBox({0,1.28f,.22f},{.028f,.36f,.20f},.015f);
+      const auto n=tStopName.find(g.streetAt(t.p));
+      for(float s:{-1.f,1.f}) {
+        const float x=s*.0365f;
+        decal(m,{x,2.11f,s>0?.65f:.03f},{0,0,-s*.62f},{0,.88f,0},tBusStop,.10f);
+        if(n!=tStopName.end()) decal(m,{s*.0295f,1.845f,s>0?1.01f:.03f},{0,0,-s*.98f},{0,.19f,0},n->second,.08f);
+        decal(m,{s*.0295f,.94f,s>0?.41f:.03f},{0,0,-s*.38f},{0,.68f,0},tTimes,.06f);
+      }
+      k.solid(SOL_CYL,at,{.06f,0,.06f},0,at.y-.3f,at.y+3,at.y+3,SF_METAL);
+    }
+    static constexpr float YOUNG[4]={4.2f,4.9f,5.5f,3.7f};                       // heights of the young trees
+    // The models of what gives way to a car: young trees and road signs. They stand on y=0 and look along +x.
+    void model(int kind) {
+      if(kind>=PR_ROADSIGN && kind<PR_ROADSIGN+12) {roadSign(kind-PR_ROADSIGN);return;}
+      if(kind<PR_SAPLING || kind>=PR_SAPLING+4) return;
+      static const unsigned leaf[]={0x86a24a,0x9a5a4a,0x7c9a52,0xc98a9a};
+      const int i=kind-PR_SAPLING;const float h=YOUNG[i];
+      k.tree(0,0,h,leaf[i],51+i*7,false,170);
+      k.sol.clear();k.solid(SOL_CYL,{0,0,0},{.10f,0,.10f},0,-.3f,2.6f,2.6f,SF_WOOD,true);
+      MB m=k.mb();m.crown({0,h*.68f,0},{h*.2f,h*.2f,h*.2f},rgb(leaf[i])*.8f,i*3.f);
+    }
+    void roadSign(int kind) {
+      MB m=k.mb();
       m.st=S(0x9aa0a2,M_METAL,.5f,0,.5f);
       m.cyl({0,0,0},{0,2.75f,0},.032f,.032f,7,true);
       const vec3 c{.045f,2.42f,0};
@@ -161,12 +186,12 @@
       auto box=[](float w,float h) {return std::vector<vec2>{{-w,-h},{w,-h},{w,h},{-w,h}};};
       auto print=[&](int i,float w,float h) {decal(m,c+vec3{.012f,-h,w},{0,0,-2*w},{0,2*h,0},tPolish[i],.08f);};
       const unsigned red=0xb3161c,blue=0x1a4fa0,white=0xf6f6f2,yellow=0xf4c21a;
-      switch(t.kind) {
+      switch(kind) {
         case 0: face(blue,box(.3f,.3f),0);print(0,.3f,.3f);break;
         case 1: face(red,{{0,-.36f},{.4f,.33f},{-.4f,.33f}},0);face(yellow,{{0,-.22f},{.28f,.26f},{-.28f,.26f}},.008f);break;
         case 2: face(red,round(.38f,8,PI/8),0);print(5,.3f,.135f);break;
         case 3: face(white,round(.42f,4),0);face(yellow,round(.31f,4),.008f);break;
-        case 4: case 5: face(red,round(.35f),0);face(white,round(.27f),.008f);print(t.kind+2,.18f,.125f);break;
+        case 4: case 5: face(red,round(.35f),0);face(white,round(.27f),.008f);print(kind+2,.18f,.125f);break;
         case 6: face(red,round(.35f),0);face(blue,round(.28f),.006f);face(red,{{-.23f,.16f},{.16f,-.23f},{.23f,-.16f},{-.16f,.23f}},.010f);break;
         case 7: face(blue,box(.3f,.3f),0);print(1,.3f,.3f);break;
         case 8: face(white,round(.35f),0);face(blue,round(.33f),.006f);print(2,.22f,.165f);break;
@@ -174,8 +199,7 @@
         case 10: face(red,round(.35f),0);face(white,box(.25f,.055f),.008f);break;
         default: face(blue,box(.3f,.3f),0);print(4,.3f,.3f);
       }
-      const vec3 a=onGround(t.p);
-      k.solid(SOL_CYL,a,{.05f,0,.05f},0,a.y-.3f,a.y+2.75f,a.y+2.75f,SF_METAL,true);
+      k.solid(SOL_CYL,{0,0,0},{.05f,0,.05f},0,-.3f,2.75f,2.75f,SF_METAL,true);
     }
     void flowers(MB &m,vec3 c,float a,float b,float angle,int n,Rng &r) {
       const vec3 d{cosf(angle),0,sinf(angle)},s{-d.z,0,d.x};
@@ -229,12 +253,42 @@
       m.st=S(0xf2ead2,M_PLAIN,.8f);
       stripes(p,8,[&](vec2 a,vec2 d) {vec2 n=vec2{-d.y,d.x}*.065f,e=d*1.5f;drape(m,{a-n-e,a-n+e,a+n+e,a+n-e},.065f);});
     }
+    // What stands out from the face of a house: a cornice on blocks, corner stones, mouldings between the floors, a rainwater pipe.
+    void relief(MB &m,float L,float y0,float y1,int floors,float rise,vec3 wall,bool pipe,const std::vector<std::pair<float,float>> &doors) {
+      if(far || L<1.6f || y1-y0<2.6f) return;
+      const Finish stone=S(wall*.86f+vec3{.05f,.047f,.04f},M_STONE,.85f),dark=S(wall*.66f,M_STONE,.9f);
+      m.st=stone;
+      m.bbox({-.05f,y1-.42f,0},{L+.05f,y1-.33f,.06f},16);m.bbox({-.05f,y1-.56f,0},{L+.05f,y1-.52f,.03f},16);
+      const int n=std::max(2,int(L/.42f));
+      for(int i=0;i<n;i++) {const float x=L*(i+.5f)/n;m.bbox({x-.075f,y1-.52f,0},{x+.075f,y1-.42f,.085f},16);}      // the blocks under the cornice
+      if(L>4.5f) for(float e:{0.f,1.f}) {                              // corner stones, long and short in turn
+        const int k_=int((y1-.6f-y0)/.38f);
+        for(int i=0;i<k_;i++) {
+          const float w=i&1?.24f:.40f,a=e>0?L-w:0,y=y0+.02f+i*.38f;
+          bool clash=false;for(auto &d:doors) clash|=y<2.7f && a<d.second && a+w>d.first;
+          if(!clash) m.bbox({a,y,0},{a+w,y+.35f,.028f},16);
+        }
+      }
+      m.st=dark;
+      for(int f=1;f<floors;f++) {const float y=f*rise-.02f;if(y>y0+1 && y<y1-1) {m.bbox({0,y-.05f,0},{L,y+.05f,.032f},16);m.bbox({0,y+.05f,0},{L,y+.075f,.055f},16);}}
+      if(pipe && L>6) {
+        float x=.62f;for(auto &d:doors) if(x>d.first-.15f && x<d.second+.15f) x=d.second+.35f;
+        if(x<L-.3f) {
+          m.st=S(0x6f7678,M_METAL,.45f,0,.5f);
+          m.cyl({x,y0+.22f,.10f},{x,y1-.62f,.10f},.045f,.045f,12,false);
+          m.cyl({x,y0+.22f,.10f},{x,y0+.08f,.20f},.045f,.045f,12,true);
+          m.cyl({x,y1-.62f,.10f},{x,y1-.44f,.11f},.05f,.10f,12,false);
+          for(float y=y0+.8f;y<y1-1;y+=1.9f) {m.cyl({x,y,.10f},{x,y+.045f,.10f},.056f,.056f,12,true);m.bbox({x-.02f,y,0},{x+.02f,y+.045f,.10f},16);}
+        }
+      }
+    }
     static float rnd2(int a,int b) {uint32_t h=uint32_t(a)*73856093u^uint32_t(b)*19349663u;h^=h>>13;h*=0x5bd1e995u;h^=h>>15;return (h&0xffff)/65536.f;}
     void house(const OsmWorld::House &b,int seed) {
       const float base=b.y,H=b.h;
       const int n=std::max(1,int(roundf((H-b.low)/3.3f)));
       Lot l{};
-      l.mat=b.mat==1?M_CURTAIN:M_FACADE;l.F=l.G=(H-b.low)/n;l.wall=b.wall;l.style=b.style;l.seed=seed%150;l.H=H;
+      const Front front=frontOf(b);
+      l.mat=front==F_GLASS?M_CURTAIN:M_FACADE;l.F=l.G=(H-b.low)/n;l.wall=b.wall;l.style=b.style;l.seed=seed%150;l.H=H;
       size_t longest=0;float best=0;
       for(size_t i=0;i<b.rings[0].size();i++) {
         float L=len(b.rings[0][(i+1)%b.rings[0].size()]-b.rings[0][i]);
@@ -260,13 +314,15 @@
             }
             if(far) {m.st=S(0x5c6468,M_PLAIN,.5f);flatWall(m,0,L,0,3.5f);}
           }
-          else if(b.mat<2 && L>2.2f) {windows(m,l,L,0,L,b.low,H);k.trims(m,l,L,0,L,b.low,H-.3f,b.mat==1?rgb(0x565c60):rgb(b.wall)*.78f);}
+          else if(b.mat<2 && L>2.2f) {windows(m,l,L,0,L,b.low,H);if(front==F_STONE || b.low>=1) k.trims(m,l,L,0,L,b.low,H-.3f,b.mat==1?rgb(0x565c60):rgb(b.wall)*.78f);}
           else {m.st=S(b.wall,M_PLAIN,.9f);flatWall(m,0,L,b.low,H);}
           m.st=S(rgb(b.wall)*.62f,M_STONE,.9f);
           if(b.low<1) flatWall(m,0,L,-1.2f,0);
           if(far || L<1) continue;
-          k.ledge(m,-.07f,L+.07f,H-.29f,H+.05f,.24f,S(rgb(b.wall)*.62f,M_STONE,.9f),-.02f);
+          if(front!=F_STONE && b.mat<2 && b.low<1) m.bbox({0,H-.22f,0},{L,H+.015f,.035f},16);
+          else k.ledge(m,-.07f,L+.07f,H-.29f,H+.05f,.24f,S(rgb(b.wall)*.62f,M_STONE,.9f),-.02f);
           if(b.low<1 && b.mat<2) m.box({L*.5f,.35f,.03f},{L*.5f,.35f,.04f});
+          if(b.mat==0 && L>2.2f && front==F_STONE) relief(m,L,b.low<1?.72f:b.low,H,n,(H-b.low)/n,rgb(b.wall),!r && b.low<1 && i%2==0,{{L*.5f-1.1f,L*.5f+1.1f}});
           if(!r && i==longest && b.mat<2 && L>5) {
             float y=std::max(0.f,g.at((a.x+c.x)/2+out.x,(a.y+c.y)/2+out.z)-base);
             m.st=S(0x3a2c22,M_WOOD,.6f);m.box({L*.5f,y+1.25f,.05f},{.8f,1.25f,.07f});
@@ -292,6 +348,7 @@
       }
     }
 #include "interiors.inc"
+#include "shops.inc"
     // A house with a floor plan has a tile of its own; its street tile keeps a solid block in its place until that is loaded.
     void whole(int i) {
       const size_t from=k.sol.size();
@@ -302,6 +359,7 @@
       const House &b=g.houses[i];
       const std::string &t=b.plan->kind;
       if(t=="mall") powerStation(b);
+      else if(t=="arena") arena(b,i+1);
       else if(t=="science") scienceCentre(b);
       else if(far) house(b,i+1);
       else enterable(b,i+1);
@@ -354,7 +412,7 @@
           bool up=b.y>=a.y;
           k.solid(SOL_WEDGE,c,{half,0,w},up?yaw:yaw+PI,std::min(a.y,b.y)-(rail||road?1.1f:.45f),std::min(a.y,b.y),std::max(a.y,b.y),SF_CONCRETE);
           const bool high=g.at(c.x,c.z)<c.y-1.2f;
-          if(high) for(float s:{-1.f,1.f}) {
+          if(high && !rail) for(float s:{-1.f,1.f}) {                // none where the trains run
             const vec3 mid=c+n*(s*(w-.08f));
             bool open=false;                                         // no railing where two decks run into each other
             for(auto &o:g.decks) if(&o!=&d) for(size_t e=0;e+1<o.p.size() && !open;e++) {
@@ -444,9 +502,12 @@
         };
         for(auto &t:g.benches) stand(PR_BENCH,t);
         for(auto &t:g.racks) for(int i=0;i<t.kind;i++) stand(PR_BIKERACK,t,{(i-(t.kind-1)*.5f)*2.3f,0,0});
-        for(auto &t:g.stops) stand(PR_SHELTER,t);
+        for(auto &t:g.stops) {stand(PR_SHELTER,t);if(mine(t.p.x,t.p.y)) stopPost(t);}
         for(vec2 p:g.bins) if(mine(p.x,p.y)) k.prop(PR_TRASH,onGround(p));
-        for(auto &t:g.signs) if(mine(t.p.x,t.p.y)) roadSign(t);
+        for(auto &t:g.signs) if(mine(t.p.x,t.p.y)) {
+          bool post=false;if(t.kind==9) for(auto &q:g.stops) post|=len(q.p-t.p)<7;      // the stop has its own post
+          if(!post) k.prop(PR_ROADSIGN+(t.kind>=0 && t.kind<11?t.kind:11),onGround(t.p),t.yaw);
+        }
         for(auto &t:g.kiosks) {
           if(t.kind==0) stand(PR_NEWSSTAND,t,{0,0,-PI/2});
           else if(t.kind==1) stand(PR_CART,t);
@@ -505,7 +566,12 @@
           m.crown({x,y+h*.62f,z},{h*.27f,h*.36f,h*.27f},col*.9f,x);
           continue;
         }
-        k.tree(x,z,h,leaf,s,false,h<6?120:h<11?180:300);
+        if(h<6) {                                                   // the small ones break when a car drives into them
+          int b=s%4;                                                 // the colour it has from afar
+          k.prop(PR_SAPLING+b,{x,y,z},float(s%63)*.1f);
+          continue;
+        }
+        k.tree(x,z,h,leaf,s,false,h<11?180:300);
         m.crown({x,y+h*.68f,z},{h*.2f,h*.2f,h*.2f},col*.8f,x);
         if(h>11) for(int i=0;i<3;i++) {
           const float a=x+i*TAU/3;

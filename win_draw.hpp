@@ -114,12 +114,16 @@ struct WinFont {
 };
 using CTFontRef=WinFont *;
 using UniChar=unsigned short;
-struct CGGlyph { char text[2]; cairo_text_extents_t e; };
+struct CGGlyph { char text[4]; cairo_text_extents_t e; };
 static WinFont *CTFontCreateWithName(const char *name,double size,void *) { return new WinFont(name,size); }
 static void CFRelease(WinFont *f) { delete f; }
 static double CTFontGetCapHeight(WinFont *f) { return f->measure("H").height; }
 static void CTFontGetGlyphsForCharacters(WinFont *f,UniChar *u,CGGlyph *g,int) {
-  g->text[0]=char(*u); g->text[1]=0; g->e=f->measure(g->text);
+  const int c=*u; int n=0;                                          // UTF-8, as cairo wants it
+  if(c<0x80) g->text[n++]=char(c);
+  else if(c<0x800) g->text[n++]=char(0xc0|c>>6),g->text[n++]=char(0x80|(c&63));
+  else g->text[n++]=char(0xe0|c>>12),g->text[n++]=char(0x80|(c>>6&63)),g->text[n++]=char(0x80|(c&63));
+  g->text[n]=0; g->e=f->measure(g->text);
 }
 static void CTFontGetBoundingRectsForGlyphs(WinFont *,int,CGGlyph *g,CGRect *r,int) {
   auto e=g->e; *r=CGRectMake(e.x_bearing,-e.y_bearing-e.height,e.width,e.height);
