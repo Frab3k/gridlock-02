@@ -802,7 +802,7 @@ struct Missions {
     bool again = done >> m & 1;
     done |= 1u << m;
     places.pay(again ? d.pay / 4 : d.pay);
-    gDash.say("CASE CLOSED", std::string(d.name) + (again ? "  (again)  $" : "  $") + commas(again ? d.pay / 4 : d.pay), 0xffc020, 5);
+    gDash.say("CASE CLOSED", std::string(d.name) + (again ? "  (again)  " : "  ") + cashText(again ? d.pay / 4 : d.pay), 0xffc020, 5);
     snd.play(SX_PASSED, .75f);
     if (last) say(d.who, last);
     
@@ -1590,7 +1590,7 @@ void Missions::street(float dt) {
       raced |= 1u << cnt;
       long p = first ? d.purse : d.purse / 3;
       places.pay(p);
-      gDash.say("FIRST PLACE", std::string(d.name) + "  $" + commas(p) + fmt("  in %d:%02d", (int)race.t / 60, (int)race.t % 60), 0xffc020, 4);
+      gDash.say("FIRST PLACE", std::string(d.name) + "  " + cashText(p) + fmt("  in %d:%02d", (int)race.t / 60, (int)race.t % 60), 0xffc020, 4);
       snd.play(SX_CHEER, .8f);
       quit("");
     } else
@@ -1656,7 +1656,7 @@ void Missions::tricks(float dt) {
     beaten |= 1u << cnt;
     long p = first ? d.pay : d.pay / 4;
     places.pay(p);
-    gDash.say("SPOT CLEARED", fmt("%s  %d/%d  $%s", d.name, __builtin_popcount(beaten), SPOT_N, commas(p).c_str()), 0xff8ad0, 4);
+    gDash.say("SPOT CLEARED", fmt("%s  %d/%d  %s", d.name, __builtin_popcount(beaten), SPOT_N, cashText(p).c_str()), 0xff8ad0, 4);
     if (first && __builtin_popcount(beaten) == SPOT_N) places.pay(5000, "Every spot in two states");
     snd.play(SX_CHEER, .8f);
     quit("");
@@ -1698,7 +1698,7 @@ void Missions::yard() {
     if (hero.veh != i) cars.remove(i);
   });
   places.pay(p);
-  gDash.say("ADOPTED", fmt("$%s. %d left on the list", commas(p).c_str(), left), 0x4aa8ff, 4);
+  gDash.say("ADOPTED", fmt("%s. %d left on the list", cashText(p).c_str(), left), 0x4aa8ff, 4);
   static const char *w[] = {"He'll go to a good home, hon. A dentist.", "Look at those headlights. Like a puppy.",
                             "Did it cry when you started it? They do that.", "I'll tell it you said goodbye."};
   say(C_LORRAINE, w[r.i(4)]);
@@ -1838,7 +1838,7 @@ void Missions::idle(float dt) {
       callT = 14;
       phone(C_MURRAY, "Kid! You have money! I can hear it! I sell cars now, one at a time. Tenth and 47th, look for the yellow sign.");
     }
-    if (spot(MOTORS.p, 0xf5c22a, BI_CAR, MOTORS.name, fmt("buy the %s, $%s", VEH[q.kind].name, commas(q.price).c_str()), hero.veh < 0,
+    if (spot(MOTORS.p, 0xf5c22a, BI_CAR, MOTORS.name, fmt("buy the %s, %s", VEH[q.kind].name, cashText(q.price).c_str()), hero.veh < 0,
              "leave that outside. It lowers the tone", 1.6f) &&
         places.spend(q.price)) {
       park(q.kind, q.col);

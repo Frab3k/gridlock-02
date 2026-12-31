@@ -54,6 +54,7 @@ static CaseFile files[] = {
 static_assert(sizeof files / sizeof *files == DEF_N);
 
 static void applyCityCases() {
+  gZloty=bool(city.osm);
   TRAFFIC_SHARE=city.traffic;
   PEDESTRIAN_SHARE=city.people;
   DS_NAME[DS_HELLS]="POWI\u015aLE";DS_NAME[DS_EAST]="PRAGA";DS_NAME[DS_BRIDGE]="WIS\u0141A";

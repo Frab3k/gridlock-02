@@ -362,6 +362,10 @@ static std::string commas(long v) {
   for (int i = (int)s.size() - 3; i > 0; i -= 3) s.insert(i, ",");
   return v < 0 ? "-" + s : s;
 }
+// Money is counted in dollars. In Warsaw everything the player sees is in zlotys, at a round four to the dollar.
+static bool gZloty = false;
+static const int ZLOTY = 4;
+static std::string cashText(long v) { return gZloty ? commas(v * ZLOTY) + " z\u0142" : (v < 0 ? "-$" : "$") + commas(v < 0 ? -v : v); }
 
 // Controls, indexed by game key. `hit` is true for exactly one simulation tick. A key means different things on foot, on a board and at the wheel.
 enum Key {
@@ -25586,15 +25590,15 @@ SAY(L_CHAT, "So he says to me, he says...", "Get outta here!", "No! He did NOT."
     "He's an actor. So, a waiter.")
 SAY(L_TOURIST, "Excuse me, is this the Empire State?", "Everything is so TALL!", "Honey, get the billboard in!", "Which way is Times Square?",
     "Are we in Brooklyn?", "Say cheese!", "It smells... historic.", "Is that a real cowboy?", "The guidebook said nothing about this.",
-    "Eleven dollars for a SANDWICH?", "Do we tip him?", "I think that man is famous.", "Look! Steam! From the street!", "One more picture. Just one more.")
+    "How much for a SANDWICH?", "Do we tip him?", "I think that man is famous.", "Look! Steam! From the street!", "One more picture. Just one more.")
 SAY(L_BIZ, "Outta the way, I'm late.", "Move it, people!", "Sell. SELL!", "I need it yesterday.", "Lunch is for interns.", "Synergy. Remember that word.",
     "I bill by the minute, pal.", "The market's down again...")
 SAY(L_WALK, "Smells like pretzels.", "Pigeons. Rats with wings.", "Where'd I park?", "Love this town.", "Eight million people and I step in gum.",
     "Is that a cloud? I don't trust it.", "Coffee first. Then the world.", "They're digging up the street AGAIN?", "I walked thirty blocks today. Thirty!",
     "Every shoe store has a going-out-of-business sale. For ten years.", "Best city in the world. Worst parking.", "Home team lost again.")
-SAY(L_VEND, "Hot dogs! Get 'em while they're hot!", "Mustard, onions, the works!", "Pretzels here! Pretzels!", "Three dollars, my friend!",
+SAY(L_VEND, "Hot dogs! Get 'em while they're hot!", "Mustard, onions, the works!", "Pretzels here! Pretzels!", "Good price, my friend!",
     "Cold soda! Ice cold!", "Hey boss, you hungry?", "Best dog in the city! Ask anybody!", "Who's next? You? You!", "No sauerkraut? Who raised you?")
-SAY(L_BUY, "One with everything.", "Extra mustard, chief.", "That's a hot dog.", "Three dollars? It was one-fifty!", "Mmm. Worth it.",
+SAY(L_BUY, "One with everything.", "Extra mustard, chief.", "That's a hot dog.", "How much? It was half that!", "Mmm. Worth it.",
     "Hold the onions, I got a date.", "Keep the change.")
 SAY(L_HAIL, "TAXI!", "Yo, taxi!", "Hey! Over here!", "He was empty! He was EMPTY!", "Midtown! I'm going to Midtown!", "Come on, light's on!",
     "Fifteen minutes. Fifteen!")
@@ -32610,7 +32614,7 @@ struct Player {
         gDash.hint("The driver keeps the doors shut: the police are after you", .2f);
         return false;
       }
-      gDash.hint("[E] Get on the bus, $2", .2f);
+      gDash.hint("[E] Get on the bus, " + cashText(2), .2f);
       if (!in.hit[K_ACT]) return false;
       go(A_MOVE, 0, .1f);
       plat = -1;
@@ -39070,7 +39074,7 @@ static void stuntStep(float dt) {
     sk8.rec.valid = false;
     if (hero.mode == PM_CAR && v >= 200) {
       hero.cash += v / 10;
-      if (m > 1) gDash.say(fmt("STYLE x%d", m), "+$" + commas(v / 10), 0x7ae0ff, 2.6f);
+      if (m > 1) gDash.say(fmt("STYLE x%d", m), "+" + cashText(v / 10), 0x7ae0ff, 2.6f);
       snd.play(SX_CASH, .4f);
     }
     gEvents.push(EV_TRICK, hero.p, (float)v, hero.veh, 0);
@@ -39122,7 +39126,7 @@ struct Moments {
   bool trickBail = false;
   TrickRec seenRec;
 
-  static std::string money(long v) { return "$" + commas(v); }
+  static std::string money(long v) { return cashText(v); }
   static std::string a_(int kind) {
     static const char *n[VK_N] = {"A CAB", "A SEDAN", "A COMPACT", "A SPORTS CAR", "A MUSCLE CAR", "AN SUV",    "A LIMO",   "A POLICE CAR",
                                   "A VAN", "A TRUCK", "A BUS",     "A MOTORCYCLE", "A CHOPPER",    "A SCOOTER", "A BICYCLE", "A CITY BIKE", "AN E-SCOOTER"};
@@ -39552,7 +39556,7 @@ struct Moments {
       }
       if (t - last > 200) close();
     }
-    if (open && lastOf(BT_HIT, 0) && (now.tag.empty() || now.tag[0] == '$')) {
+    if (open && lastOf(BT_HIT, 0) && (now.tag.empty() || now.tag[0] == '$' || (gZloty && now.tag[0] != '+' && now.tag.find("z\u0142") != std::string::npos))) {
       float cost = 0;
       for (auto &c : cars.v)
         if (c.on && health[c.id] > c.health && (c.id == hero.veh || c.driver == DR_PLAYER || c.blame == DR_PLAYER || c.hitT < 6))
@@ -39818,12 +39822,26 @@ inline void Traffic::init() {
       o.p={k.x,g->at(k.x,k.y)+.02f,k.y};
       o.yaw=k.z;
       static const std::pair<int,float> t[]={{VK_SEDAN,.285f},{VK_COMPACT,.32f},{VK_SUV,.21f},{VK_VAN,.075f},{VK_SPORT,.02f},{VK_MUSCLE,.02f},{VK_CAB,.02f},{VK_POLICE,.029f},{VK_SCOOTER,.021f}};
+      const bool bikes=q.chance(.14f);                               // two motorcycles share a space
       float f=q.f();
       o.kind=VK_SEDAN;
       for(auto &e:t) if((f-=e.second)<0) {o.kind=int8_t(e.first);break;}
       o.yaw+=q.r(-.015f,.015f);
       o.locked=q.chance(.4f);
-      spot.push_back(o);
+      if(bikes) {
+        const vec3 f=yawDir(o.yaw);
+        const float turn=q.chance(.5f)?.6f:-.6f;
+        for(int j=-1;j<=1;j+=2) {
+          Spot m=o;
+          const vec2 at{k.x+f.x*j*.95f,k.y+f.z*j*.95f};
+          m.p={at.x,g->at(at.x,at.y)+.02f,at.y};
+          m.yaw=o.yaw+turn+q.r(-.06f,.06f);
+          const float w=q.f();
+          m.kind=int8_t(w<.45f?VK_SCOOTER:w<.80f?VK_SPORTBIKE:VK_CHOPPER);
+          m.locked=q.chance(.15f);
+          spot.push_back(m);
+        }
+      } else spot.push_back(o);
     }
     auto leave=[&](int kind,vec2 p,float yaw) {
       Spot o;
@@ -40042,7 +40060,7 @@ inline int Traffic::kindFor(int id) {
   if (std::string(q.name) == "EAST RIVER DR") w[VK_TRUCK] = w[VK_BUS] = 0;
   if(::city.osm) {
     //                            cab  sedan comp sport musc suv  limo police van truck bus sbike chop scoot bmx
-    static const float pl[VK_N]={5.5f,26,25,1.6f,1.2f,18,.35f,1.6f,8,3.2f,0,1.3f,.7f,2.4f,0};
+    static const float pl[VK_N]={5,24,23,1.6f,1.2f,16,.35f,1.6f,7.5f,3,0,7,4,7,0};
     for(int k=0;k<VK_N;k++) w[k]=pl[k];
     if(l.right<0 && l.spd>10) w[VK_BUS]=night?2.f:7.f;
     if(l.right<0 && !stops[id].empty()) w[VK_BUS]=(night?9.f:20.f)*(waiting()?4.f:1.f);      // the streets with stops are bus routes; more so while he waits at one
@@ -42487,11 +42505,11 @@ struct Places {
     earned += d;
     gEvents.push(EV_CASH, hero.p, (float)d, -1, 0);
     snd.play(SX_CASH, .7f);
-    if (why) gDash.say("$" + commas(d), why, 0x7af08a, 2.4f);
+    if (why) gDash.say(cashText(d), why, 0x7af08a, 2.4f);
   }
   bool spend(long d) {
     if (hero.cash < d) {
-      gDash.hint(fmt("That is $%s. You have $%s.", commas(d).c_str(), commas(hero.cash).c_str()), 2.5f);
+      gDash.hint(fmt("That is %s. You have %s.", cashText(d).c_str(), cashText(hero.cash).c_str()), 2.5f);
       snd.play(SX_CLICK, .6f, 0, .7f);
       return false;
     }
@@ -42536,7 +42554,7 @@ struct Places {
         vec3 l = qrot(qaxis({0, 1, 0}, s.yaw), hero.p - s.p);
         if (len(flat(s.p - hero.p)) > 9) sprayed = 0;
         if (hero.veh < 0) {
-          if (fabsf(l.x) < 5.5f && fabsf(l.z) < 3) gDash.hint("Bring a car in. New color, new plates, no questions: $150", .2f);
+          if (fabsf(l.x) < 5.5f && fabsf(l.z) < 3) gDash.hint("Bring a car in. New color, new plates, no questions: " + cashText(150), .2f);
           continue;
         }
         Vehicle &c = cars.v[hero.veh];
@@ -42556,7 +42574,7 @@ struct Places {
         if (!freebie) {
           const long price = std::min(150L, hero.cash);
           if (price < 150)
-            gDash.talk("NO QUESTIONS", price > 0 ? "A hundred and fifty. You have that much? Fine. I'll take that much." : "No money? No questions.");
+            gDash.talk("NO QUESTIONS", price > 0 ? (gZloty ? "Six hundred. You have that much? Fine. I'll take that much." : "A hundred and fifty. You have that much? Fine. I'll take that much.") : "No money? No questions.");
           spend(price);
         }
         spray = i;
@@ -42666,7 +42684,7 @@ struct Places {
       if (q.price) {
         if (i == buy && (gDash.tipT <= 0 || gDash.tip.compare(0, 7, "That is")))
           gDash.hint(full(q.kind) ? std::string(label(q.kind)) + (q.kind == PU_FOOD ? ": you are not hungry" : ": you are wearing one")
-                                  : fmt("E: %s, $%ld", label(q.kind), q.price),
+                                  : fmt("E: %s, %s", label(q.kind), cashText(q.price).c_str()),
                      .2f);
         if (i == buy && gKeys.act && !full(q.kind) && spend(q.price)) {
           gKeys.act = false;
@@ -42752,7 +42770,7 @@ struct Places {
             if ((q.kind == PR_HOTDOG || q.kind == PR_CART) && !q.broken && near2(q.p, hero.p, 2.3f, 1.5f)) near_ = i;
           }
       if (near_ >= 0) {
-        gDash.hint(full(PU_FOOD) ? "You are not hungry" : "E: something to eat and a coffee, $3", .2f);
+        gDash.hint(full(PU_FOOD) ? "You are not hungry" : "E: something to eat and a coffee, " + cashText(3), .2f);
         if (gKeys.act && !full(PU_FOOD) && spend(3)) {
           gKeys.act = false;
           take(PU_FOOD);
@@ -42892,7 +42910,7 @@ struct Places {
       earned += d;
       snd.play(SX_CASH, .7f);
       snd.play(SX_CHEER, .8f);
-      gDash.say(fmt("%s  %d/%d", j.name, jumps, JUMP_N), fmt("%.0f ft, %.1f s in the air. $%s. Z: watch it again", flyD * 3.28f, airT, commas(d).c_str()),
+      gDash.say(fmt("%s  %d/%d", j.name, jumps, JUMP_N), fmt("%.0f ft, %.1f s in the air. %s. Z: watch it again", flyD * 3.28f, airT, cashText(d).c_str()),
                 0xffd84a, 4.5f);
       if (jumps == JUMP_N) pay(15000, "Every jump in two states");
     } else
@@ -43517,7 +43535,7 @@ struct Ink {
         p.poly(W_, {{84, 90}, {50, 82}, {76, 54}});
         break;
       case IC_CASH:
-        p.text("$", F_COND, 122, 48, 48, W_);
+        p.text(gZloty ? "z\u0142" : "$", F_COND, gZloty ? 84 : 122, 48, 48, W_);
         break;
       case IC_SKULL:
         p.disc(W_, 48, 54, 38, 36);
@@ -44413,9 +44431,11 @@ struct Hud {
     bool up = gain > 0;
     float fl = sat(1 - cashT / 1.2f);
     vec3 cc = lerp(rgb(Ink::PAPER), rgb(up ? Ink::GO : Ink::STOP), fl);
-    roll(FN_STEN, 37, x, y + 43, cash, {cc.x, cc.y, cc.z, 1}, ol(2.6f, Ink::NIGHT, 2), "$");
+    const float zw = gZloty ? ink.width(FN_STEN, 25, "z\u0142") + 6 : 0;
+    roll(FN_STEN, 37, x - zw, y + 43, gZloty ? cash * ZLOTY : cash, {cc.x, cc.y, cc.z, 1}, ol(2.6f, Ink::NIGHT, 2), gZloty ? "" : "$");
+    if (gZloty) ink.text(FN_STEN, 25, x, y + 46, {cc.x, cc.y, cc.z, 1}, "z\u0142", 1, ol(2.6f, Ink::NIGHT, 2));
     if (ga > 0)
-      ink.text(FN_STEN, 23, x, y + 9 + 6 * (1 - sat(cashT * 6)), C(up ? Ink::GO : Ink::STOP, ga), std::string(up ? "+$" : "-$") + commas(labs(gain)), 1,
+      ink.text(FN_STEN, 23, x, y + 9 + 6 * (1 - sat(cashT * 6)), C(up ? Ink::GO : Ink::STOP, ga), (up ? "+" : "-") + cashText(labs(gain)), 1,
                ol(2.4f, Ink::NIGHT, 1));
     // health and armour
     y += 80;
@@ -46992,7 +47012,7 @@ struct Saves {
     while (m < DEF_N && d.jobs >> m & 1) m++;
     if (!(d.jobs >> STAKEOUT & 1)) m=STAKEOUT;
     const int s = (int)d.secs, n = __builtin_popcountll(d.jobs);
-    return (m == DEF_N ? std::string("All cases closed") : fmt("Case %d of %d: ", n + 1, DEF_N) + DEF[m].name) + ",  $" + commas(d.cash) +
+    return (m == DEF_N ? std::string("All cases closed") : fmt("Case %d of %d: ", n + 1, DEF_N) + DEF[m].name) + ",  " + cashText(d.cash) +
            (s < 3600 ? fmt(",  %d min", std::max(1, s / 60)) : fmt(",  %d h %d min", s / 3600, s / 60 % 60));
   }
   void mark() const {  // a small tape under the bars at the upper right
@@ -47643,8 +47663,8 @@ struct Front {
     const Tally &q = tally;
     int sec = (int)q.secs;
     return {{"Time on the street", sec >= 3600 ? fmt("%d:%02d:%02d", sec / 3600, sec / 60 % 60, sec % 60) : fmt("%d:%02d", sec / 60, sec % 60)},
-            {"Cash", "$" + commas(hero.cash)},
-            {"Money made", "$" + commas(q.earned)},
+            {"Cash", cashText(hero.cash)},
+            {"Money made", cashText(q.earned)},
             {"Best combo", commas(sk8.best)},
             {"Biggest jump", fmt("%.1f s", q.air)},
             {"Top speed", fmt("%.0f mph", q.top)},
