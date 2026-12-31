@@ -55,17 +55,26 @@ struct OsmWorld {
     p.slab=without(p.slab,a,p.lr,LIFT_W-.10f,p.ld,LIFT_D-.05f-LIFT_SILL);
     p.pavedUp=without(p.paved,a,p.lr,LIFT_W-.10f,p.ld,LIFT_D-.05f-LIFT_SILL);
   }
-  struct House { std::string id,name; float y,low,h,x,z; unsigned wall; int style,mat; std::vector<Ring> rings,tri; vec2 lo,hi; std::shared_ptr<const Plan> plan; bool grid=false; };      // grid: a steel frame filled with brick, as the new houses at the power station
+  // What a house really looks like, after Street View: worlds/<city>/looks.json. Everything that is left out stays as it was.
+  struct Look {
+    unsigned wall=0,frame=0xe9e4d8,gcol=0x34383a,bcol=0xb7b2a7,pent=0,band=0;    // wall; window frames; ground floor; balcony fronts; glass storey on the roof (0: none); a stripe between the bays
+    std::string mat="plaster",balcony="none",ground="same";           // plaster, brick, tiles, stone, metal; none, glass, iron, solid, long (one along every storey), french; same, shop, stone
+    float w=1.4f,lo=.9f,hi=2.45f,pitch=3.2f;                          // the windows: width, bottom and top above the floor, distance from middle to middle
+    int every=2,phase=0,floors=0; bool trim=false,grid=false,boxes=false,arches=false,screens=false;
+  };
+  struct House { std::string id,name; float y,low,h,x,z; unsigned wall; int style,mat; std::vector<Ring> rings,tri; vec2 lo,hi; std::shared_ptr<const Plan> plan; bool grid=false; std::shared_ptr<const Look> look; };      // grid: a steel frame filled with brick, as the new houses at the power station
   struct Area { std::string kind; std::vector<Ring> tri; };
   struct Road { std::string name,kind; float width; Ring p; };
+  struct Gate { vec2 p,n; float w,y; bool deck,road; };             // a way that leaves the map: where, which side the town is on
+  std::vector<Gate> gates;
   struct Deck { std::string name,kind; float width; std::vector<vec3> p,piers; bool pon=false; };       // pon: lies on Most Poniatowskiego or its viaduct
   struct Station { vec3 p; float hw,s; };                           // the axis of that bridge: half the width there and the way from its western end
   struct Pier { float s,half; };
-  struct Turret { vec2 c; float s,side,land; bool stairs; float end=1; std::vector<vec3> way; };      // stairs: two flights inside, in and out at one end; way: from the pavement down to the street
+  struct Turret { vec2 c; float s,side,land; bool stairs; float end=1; std::vector<vec3> way; };      // stairs: one straight flight; end: where its upper door is; way: from the pavement down to the street
   std::vector<Station> pon;
   std::vector<Pier> ponPier;
   std::vector<Turret> turrets;
-  std::vector<int> ponRoofs;                                        // houses under the viaduct
+  vec2 arkada{0,0};                                                 // from x to x: the arches with shops in them
   float ponV1=0,ponB0=0;                                            // where the viaduct ends and the bridge begins
   struct Name { std::string text; vec2 p; float angle; };
   struct Ladder { vec3 at,out; float ground,rise; int floors; } ladder;
@@ -308,10 +317,6 @@ struct OsmWorld {
     }
     for(float c:{-1.f,1.f}) {const int a=node(m+u*-21.f+v*(c*18),p.y),b=node(m+u*21.f+v*(c*18),p.y);link(end[0],a,1.5f);link(a,b,3.5f);link(b,end[1],1.5f);}
   }
-  float ponRoof(float x,float z) const {                             // the roof of a house that stands under the viaduct
-    for(int i:ponRoofs) if(within(houses[i],{x,z})) return houses[i].y+houses[i].h-.05f;
-    return -1e9f;
-  }
   // Most Poniatowskiego is mapped as separate roadways, tracks and pavements. This finds its axis, sets out the piers and picks the turrets among the houses.
   void poniatowski() {
     std::vector<const Deck*> main;
@@ -340,6 +345,16 @@ struct OsmWorld {
         if(d.kind=="rail" && q.x>600 && q.x<652) q.y=16.03f;          // no hump: the trams run level with the street
       }
     }
+    auto tangle=[&](const Deck &d) {                                   // zigzags of the map between the tracks at the tram stop and beside the abutment
+      if(d.pon || (d.kind!="steps" && d.kind!="walk")) return false;
+      for(auto &q:d.p) {float s=0,o=0;to(q.x,q.z,s,o);if(!((s>ponV1-30 && s<ponV1+3 && fabsf(o)<8) || (q.x>645 && q.x<730 && q.z>625 && q.z<675))) return false;}
+      return true;
+    };
+    for(auto &d:decks) if(tangle(d)) walks.erase(std::remove_if(walks.begin(),walks.end(),[&](const Walk &w) {
+      if(w.kind!=5) return false;
+      for(int k:{w.a,w.b}) {bool hit=false;for(auto &q:d.p) hit=hit || (fabsf(q.x-walkNode[k].x)<1.5f && fabsf(q.z-walkNode[k].z)<1.5f);if(!hit) return false;}
+      return true;}),walks.end());
+    decks.erase(std::remove_if(decks.begin(),decks.end(),tangle),decks.end());
     for(size_t i=0;i<houses.size();i++) {
       House &b=houses[i];float s=0,o=0;to(b.x,b.z,s,o);
       if(b.name.empty() && b.plan && b.plan->kind=="small" && s>200 && s<ponV1 && fabsf(o)>11.5f && fabsf(o)<15 && b.hi.x-b.lo.x<16) {
@@ -349,19 +364,19 @@ struct OsmWorld {
         size_t j=1;while(j+1<pon.size() && pon[j].s<s) j++;          // flush with the edge of the deck
         const vec3 a=pon[j-1].p,d=pon[j].p-a;const float L=sqrtf(d.x*d.x+d.z*d.z);const vec2 u{d.x/L,d.z/L},n{-u.y,u.x};
         t.c=vec2{a.x,a.z}+u*(s-pon[j-1].s)+n*(side*(std::max(fabsf(o),hw+1.77f)));
-        if(old) {                                                     // the single steep flight of the map gives way to two flights that fit into the turret
+        if(old) {                                                     // a straight flight a little longer than the turret, so that it is not too steep to climb
           const vec3 q=old->p[0];t.end=dot(vec2{q.x,q.z}-t.c,u)>0?1.f:-1.f;
           const float Y=pon[j-1].p.y+(pon[j].p.y-pon[j-1].p.y)*(s-pon[j-1].s)/L;
           auto P=[&](float along,float out,float y) {const vec2 r=t.c+u*(along*t.end)+n*(side*out);return vec3{r.x,y,r.y};};
-          const vec3 foot=P(8.4f,.72f,0);t.land=at(foot.x,foot.z);
-          t.way={P(5.8f,-2.9f,Y),P(5.8f,-.72f,Y),P(-5.6f,-.72f,(Y+t.land)*.5f),P(-5.6f,.72f,(Y+t.land)*.5f),P(5.6f,.72f,t.land),P(8.4f,.72f,t.land)};
+          t.land=b.y;for(int i=0;i<3;i++) {const vec3 foot=P(4.5f-(Y-t.land)/.80f-.4f,0,0);t.land=at(foot.x,foot.z);}
+          t.way={P(5.4f,-3.f,Y),P(5.4f,-.4f,Y),P(4.4f,0,Y),P(4.5f-(Y-t.land)/.80f-.2f,0,t.land),P(4.5f-(Y-t.land)/.80f-1.6f,0,t.land)};
           walks.erase(std::remove_if(walks.begin(),walks.end(),[&](const Walk &w) {
             const vec3 e=walkNode[w.a],f=walkNode[w.b];return w.kind==5 && (within(b,{e.x,e.z}) || within(b,{f.x,f.z})) && fabsf(e.y-f.y)>.8f;}),walks.end());
           decks.erase(decks.begin()+(old-decks.data()));
         }
         turrets.push_back(t);b.plan.reset();b.style=-1;
       } else if(b.h<8 && !b.plan && fabsf(o)>10 && fabsf(o)<30 && ((s>ponB0-25 && s<ponB0) || (s>pon.back().s-1 && b.x<1180))) b.style=fabsf(b.x-667)<2 || fabsf(b.x-674.6f)<1 || fabsf(b.x-1168.2f)<1 || fabsf(b.x-1157.8f)<1?-1:-2;      // the gate towers take their place; -2: the round bastions behind them
-      else if(fabsf(o)<9 && s<ponV1) ponRoofs.push_back(int(i));
+      else if(b.name=="Centrum Handlowe Arkada") {arkada={b.lo.x+3,b.hi.x-3};b.plan.reset();b.style=-1;}      // no house of its own: glass fronts inside the arches
     }
     {                                                                // nothing grows where the towers and turrets stand
       std::vector<vec3> spot;
@@ -370,7 +385,7 @@ struct OsmWorld {
         spot.push_back({r.x,r.y,5.6f});
       }
       for(auto &t:turrets) for(float d:{-5.f,0.f,5.f}) {const vec3 q=pon[1].p-pon[0].p;const float L=sqrtf(q.x*q.x+q.z*q.z);spot.push_back({t.c.x+q.x/L*d,t.c.y+q.z/L*d,3.6f});}
-      auto gone=[&](vec2 p) {for(auto &q:spot) {const vec2 d=p-vec2{q.x,q.y};if(dot(d,d)<q.z*q.z) return true;}return false;};
+      auto gone=[&](vec2 p) {float s=0,o=0;to(p.x,p.y,s,o);if(s>8 && s<ponV1 && fabsf(o)<16.5f) return true;for(auto &q:spot) {const vec2 d=p-vec2{q.x,q.y};if(dot(d,d)<q.z*q.z) return true;}return false;};
       auto clear=[&](auto &v) {v.erase(std::remove_if(v.begin(),v.end(),[&](auto &t) {return gone(t.p);}),v.end());};
       clear(trees);clear(bushes);clear(benches);clear(racks);clear(kiosks);clear(beds);
       for(auto *v:{&lamps,&bins}) v->erase(std::remove_if(v->begin(),v->end(),gone),v->end());
@@ -402,13 +417,25 @@ struct OsmWorld {
     ponPier.push_back({ponV1-.8f,.8f});
     for(auto &w:walkNode) if(w.y>10.5f && w.y<13) for(auto &d:decks) if(d.pon && d.kind=="walk") for(auto &q:d.p) if(fabsf(q.x-w.x)<1 && fabsf(q.z-w.z)<1) w.y=q.y;
   }
-  // The quarter of Elektrownia Powisle: offices, flats and the hotel of 2016-21 repeat the frame of the boiler house, filled with brick or with glass.
-  void plantQuarter() {
-    static const std::pair<const char*,unsigned> brick[]={{"w753586991",0x6b4538},{"w753586993",0x5f4a42},{"w753586994",0x74503f},{"w993221398",0x64463b},{"w1128286559",0x6d5446}};
-    static const char *const glass[]={"w753586992","w723985137","w807868130","w625636366"};
+  void dress(const Json &v) {                                         // give the houses their looks
+    std::unordered_map<std::string,const Json*> of;
+    if(!v.is<Json::object>()) return;
+    for(auto &e:v.get<Json::object>()) of[e.first]=&e.second;
+    auto hex=[](const Json &q,const char *k,unsigned d) {return q.contains(k)?unsigned(std::stoul(q.get(k).to_str(),nullptr,16)):d;};
+    auto num=[](const Json &q,const char *k,float d) {return q.contains(k)?float(q.get(k).get<double>()):d;};
+    auto str=[](const Json &q,const char *k,const std::string &d) {return q.contains(k)?q.get(k).to_str():d;};
     for(auto &b:houses) {
-      for(auto &q:brick) if(b.id==q.first) b.grid=true,b.wall=q.second,b.mat=0,b.style=0;
-      for(auto q:glass) if(b.id==q) b.mat=1,b.wall=0x33393c;
+      auto f=of.find(b.id);if(f==of.end()) continue;
+      const Json &q=*f->second;auto l=std::make_shared<Look>();
+      l->wall=hex(q,"wall",b.wall);l->frame=hex(q,"frame",l->frame);l->gcol=hex(q,"gcol",l->gcol);l->bcol=hex(q,"bcol",l->bcol);l->pent=hex(q,"pent",0);l->band=hex(q,"band",0);
+      l->mat=str(q,"mat",l->mat);l->balcony=str(q,"balcony",l->balcony);l->ground=str(q,"ground",l->ground);
+      l->w=num(q,"w",l->w);l->lo=num(q,"lo",l->lo);l->hi=num(q,"hi",l->hi);l->pitch=num(q,"pitch",l->pitch);l->every=std::max(1,int(num(q,"every",2)));l->phase=int(num(q,"phase",0));l->floors=int(num(q,"floors",0));
+      l->trim=num(q,"trim",0)>0;l->grid=num(q,"grid",0)>0;l->boxes=num(q,"boxes",0)>0;l->arches=num(q,"arches",0)>0;l->screens=num(q,"screens",0)>0;
+      b.wall=l->wall;b.grid=l->grid;b.mat=0;b.style=l->mat=="brick"?0:1;
+      if(q.contains("h")) b.h=num(q,"h",b.h);
+      if(q.contains("open") && num(q,"open",1)==0) b.plan.reset();
+      if(l->floors && b.plan && l->floors!=b.plan->n) {auto p=std::make_shared<Plan>(*b.plan);p->n=l->floors;if(p->n<LIFT_FROM) p->lift=false;b.h=p->y+p->n*p->f-b.y;b.plan=p;}
+      b.look=l;
     }
   }
   explicit OsmWorld(const Json &g) {
@@ -486,6 +513,22 @@ struct OsmWorld {
       if(r.hw<2.3f || r.hd<2.5f || q.plan->f<2.75f || dot(r.n,q.plan->entries[0].n)<.8f || u%5>2) continue;
       auto p=std::make_shared<Plan>(*q.plan);p->shop=int(u/5%10);p->shopName=int(u/50%4);if(p->shop==8 && p->shopName%2) p->shop=10;q.plan=p;   // half of the toy shops are gyms: SH_GYM
     }
+    auto leave=[&](vec2 a,vec2 b,float ya,float yb,float w,bool deck,bool road) {
+      auto one=[&](float p,float q,float at,bool alongX) {
+        if((p-at)*(q-at)>0 || p==q) return;
+        const float t=(at-p)/(q-p);const vec2 c=a+(b-a)*t;
+        if(alongX?c.x<x0 || c.x>x1 || (at==z0 && c.x>n0-3 && c.x<n1+3):c.y<z0 || c.y>z1) return;
+        const vec2 n=alongX?vec2{0,at==z0?1.f:-1.f}:vec2{at==x0?1.f:-1.f,0};const vec2 d=(b-a)*(1/std::max(.01f,len(b-a)));
+        const float y=deck?ya+(yb-ya)*t:this->at(c.x,c.y);
+        for(auto &q_:gates) if(len(q_.p-c)<(q_.w+w)*.45f && fabsf(q_.y-y)<1.5f) {if(w>q_.w) q_.w=w;q_.road|=road;return;}
+        gates.push_back({c,n,std::min(w/std::max(.5f,fabsf(d.x*n.x+d.y*n.y)),w*1.6f),y,deck,road});
+      };
+      one(a.y,b.y,z0,true);one(a.y,b.y,z1,true);one(a.x,b.x,x0,false);one(a.x,b.x,x1,false);
+    };
+    for(int pass=0;pass<2;pass++) {
+      for(auto &d:decks) if(d.kind!="rail" && (d.kind=="road")==!pass) for(size_t i=0;i+1<d.p.size();i++) leave({d.p[i].x,d.p[i].z},{d.p[i+1].x,d.p[i+1].z},d.p[i].y,d.p[i+1].y,d.width,true,!pass);
+      for(auto &r:roads) if(r.kind!="rail" && (r.kind=="road")==!pass) for(size_t i=0;i+1<r.p.size();i++) leave(r.p[i],r.p[i+1],0,0,r.width,false,!pass);
+    }
     auto &w=g.get("walkers");
     walkNode=solid(w.get("p"));
     for(auto &v:rows(w.get("l"))) {
@@ -525,7 +568,6 @@ struct OsmWorld {
     }
     auto &l=g.get("ladder");
     ladder={{field(l,"x"),field(l,"y"),field(l,"z")},{field(l,"nx"),0,field(l,"nz")},field(l,"ground"),field(l,"rise"),int(field(l,"floors",1,12))};
-    plantQuarter();
     poniatowski();
     auto &s=rows(g.get("spawn"),2),&r=rows(g.get("roof"),2);
     spawn={number(s[0]),number(s[1])};roof={number(r[0]),number(r[1])};

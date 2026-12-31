@@ -13,7 +13,7 @@ Usage: py tools/import_osm.py [--refresh]     (needs numpy; downloads are cached
 import json, math, os, subprocess, sys, time, zlib
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 import numpy as np
-import interiors, streets, grade
+import interiors, streets, grade, edge
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(ROOT, 'build', 'osm-cache')
@@ -939,6 +939,7 @@ def main():
                             platforms=[dict(name=st['name'], track=st['track'], side=st['side'], s=[round(float(v), 1) for v in st['s']], p=[round(float(c), 2) for v in st['p'] for c in [*v, 0]]) for st in stands],
                             stairs=[[round(v, 2) for v in [*a, *b, w]] for a, b, w in flights], notch=[1062, -596, 1150, Z0]), spots=spots,
                spawn=[round(v, 1) for v in spawn], roof=[round(v, 2) for v in roof])
+    edge.apply(geo)                                            # the street along the rim and its junctions
     json.dump(geo, open(os.path.join(OUT, 'geo.json'), 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
     dry = float((~land.wet[(Z0-GZ)//STEP:(Z1-GZ)//STEP, (X0-GX)//STEP:(X1-GX)//STEP]).sum()) * STEP * STEP / 1e6
     print(f'land {dry:.2f} km2 of {(X1-X0)*(Z1-Z0)/1e6:.2f} km2; land heights {land.h[~land.wet].min():.1f}..{land.h.max():.1f}')

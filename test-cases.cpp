@@ -112,6 +112,33 @@ int main() {
         fprintf(stderr,"Frame at %.0f %.0f: mean %.1f ms, worst %.1f ms at 1280x720\n",a.x,a.z,sum/40,worst);
       }
     }
+    if(std::getenv("URBAN_RIM")) {                           // the building site round the map: the crossings in front of it can be driven, nobody gets out
+      int bad=0,n=0,roads=0;
+      for(auto &q:g.gates) {
+        roads+=q.road;if(!q.road && n++%6) continue;
+        if(q.p.y<=g.z0 && q.p.x>g.n0-2 && q.p.x<g.n1+2) continue;
+        const vec3 in_{q.n.x,0,q.n.y},o=vec3{q.p.x,q.y+.4f,q.p.y}+in_*5.f;W.stream(o,{},true);player.toFoot(o,0);Input in{};in.down[K_UP]=true;hero.look=in_*-1.f;
+        for(int i=0;i<int(9/DT);i++) {in.hit[K_ACT]=i%80==0;player.step(in,DT);}
+        const float past=std::max({g.x0-hero.p.x,hero.p.x-g.x1,g.z0-hero.p.z,hero.p.z-g.z1});
+        if(past>.1f || hero.p.y<g.at(q.p.x,q.p.y)-3) {bad++;fprintf(stderr,"out at %.0f %.0f: %.1f m past, at %.1f %.1f %.1f\n",q.p.x,q.p.y,past,hero.p.x,hero.p.y,hero.p.z);}
+      }
+      fprintf(stderr,"%d ways end at the site, %d of them roads\n",int(g.gates.size()),roads);
+      int street=0;
+      for(int r=0;r<int(gMap.road.size());r++) if(!strcmp(gMap.road[r].name,"Objazd")) {   // one car along every stretch of the street in front of it
+        street++;const Lane *l=nullptr;for(auto &x:gMap.lane) if(!x.link && x.road==r) {l=&x;break;}
+        const int id_=int(l-&gMap.lane[0]);vec3 d;const vec3 o=gMap.at(id_,2,&d);W.stream(o,{},true);player.toFoot(o+vec3{0,.4f,0},0);
+        const int id=cars.spawn(VK_SEDAN,o+vec3{0,.3f,0},atan2f(d.z,d.x),VM_PARKED);player.enter(id);Input in{};in.down[K_UP]=true;float best=0;
+        for(int i=0;i<int((6+l->len/6)/DT) && best<l->len-6;i++) {
+          if(i%30==0) W.stream(cars.v[id].p,{},true);
+          float s=0,bd=1e9f;for(float t=0;t<l->len;t+=2) {const float e=len(flat(gMap.at(id_,t)-cars.v[id].p));if(e<bd) bd=e,s=t;}
+          best=std::max(best,s);in.down[K_UP]=len(cars.v[id].v)<11;hero.look=norm(flat(gMap.at(id_,std::min(l->len,s+9))-cars.v[id].p));player.step(in,DT);cars.step(DT);
+        }
+        if(best<l->len-9) {bad++;fprintf(stderr,"stretch %d of %.0f m: stopped after %.0f at %.1f %.1f %.1f\n",r,l->len,best,cars.v[id].p.x,cars.v[id].p.y,cars.v[id].p.z);}
+        player.toFoot(cars.v[id].p+vec3{0,2,0},0);cars.v[id].mode=VM_PARKED;
+      }
+      fprintf(stderr,"%d stretches driven\nRim: %d faults\n",street,bad);
+      return bad!=0;
+    }
     if(std::getenv("URBAN_BRIDGE")) {                        // Most Poniatowskiego on foot and by car, the stairs in its turrets, and the halls of the power station
       int bad=0;
       auto go=[&](vec3 t,float near_,int limit) {
@@ -157,7 +184,7 @@ int main() {
           const vec3 dd{f.d.x,0,f.d.y},o{f.at.x,p.y+f.level*p.f+.3f,f.at.y};put(o+dd*1.f);const bool ok=go(o+dd*(3.8f+f.run),.6f,2500);
           fprintf(stderr,"flight %d: %s, %.1f\n",f.level,ok && fabsf(hero.p.y-p.y-(f.level+1)*p.f)<.4f?"up":"NO",hero.p.y-p.y);bad+=!ok;
         }
-        const vec3 r{-13,b.y+b.h+.5f,-34};put(r);fprintf(stderr,"terrace at %.2f, wanted %.2f\n",hero.p.y,b.y+b.h);bad+=fabsf(hero.p.y-b.y-b.h)>.3f;
+        const vec3 r{4.54f,b.y+b.h+.5f,-34.3f};put(r);fprintf(stderr,"terrace at %.2f, wanted %.2f\n",hero.p.y,b.y+b.h);bad+=fabsf(hero.p.y-b.y-b.h)>.3f;
       }
       fprintf(stderr,"Bridge and power station: %d faults\n",bad);
       return bad!=0;

@@ -59,7 +59,7 @@ struct CityData {
     label(info,"name");
     Json pop=read("population.json");
     traffic=field(pop,"traffic",0,1);people=field(pop,"pedestrians",0,1);
-    osm=std::make_shared<const OsmWorld>(read("geo.json"));
+    {auto w=std::make_shared<OsmWorld>(read("geo.json"));if(std::filesystem::exists(dir/"looks.json")) w->dress(read("looks.json"));osm=w;}
     start={osm->spawn.x,osm->at(osm->spawn.x,osm->spawn.y)+.05f,osm->spawn.y};
     roof={osm->roof.x,0,osm->roof.y};
     readCases();

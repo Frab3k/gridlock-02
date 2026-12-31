@@ -63,7 +63,7 @@
   }
   void chimney(vec3 a,float top,bool crown) {                          // hollow steel, as rebuilt in 2020
     MB m=k.mb();const float R=1.1f;const int n=far?12:28;
-    const Finish black=S(0x34383a,M_METAL,.5f),dark=S(0x232627,M_METAL,.55f);
+    const Finish black=S(0xb9bcb9,M_PLAIN,.6f),dark=S(0x9a9d9b,M_PLAIN,.6f);
     const float cone=crown?top-2.6f:top;
     m.st=black;m.cyl(a,{a.x,cone,a.z},R,R,n,false);
     if(crown) {m.cyl({a.x,cone,a.z},{a.x,top-.35f,a.z},R,1.75f,n,false);m.cyl({a.x,top-.35f,a.z},{a.x,top,a.z},1.75f,1.75f,n,false);m.st=dark;m.cyl({a.x,top-.12f,a.z},{a.x,top-.10f,a.z},1.68f,1.68f,n,true);}
@@ -98,7 +98,7 @@
   void powerStation(const House &b) {
     const Plan &p=*b.plan;
     const float y=p.y,E=b.y+b.h,H=E-y,T=E+5.05f,ridge=4.4f;             // E: the flat roofs and the terraces, T: the eaves of the nave
-    const Finish brick=S(0x643e32,M_BRICK,.92f),hallBrick=S(0x70483a,M_BRICK,.92f),in=S(0x6e4c40,M_BRICK,.92f),steel=S(0x2a3032,M_METAL,.5f,0,.40f),stone=S(0x9e937d,M_STONE,.85f),plinth=S(0x57504a,M_STONE,.9f),pale=S(0x7a4030,M_BRICK,.92f);
+    const Finish brick=S(0x8f4a33,M_BRICK,.92f),hallBrick=S(0x8a4a36,M_BRICK,.92f),in=S(0x7a4a3a,M_BRICK,.92f),steel=S(0x2a3032,M_METAL,.5f,0,.40f),stone=S(0x9e937d,M_STONE,.85f),plinth=S(0x57504a,M_STONE,.9f),pale=S(0x9a553c,M_BRICK,.92f);
     vec3 c,u,v;float hu,hv;frameOf(p.atria[0],c,u,v,hu,hv);              // the nave: u towards ulica Dobra, v along it
     if(u.x>0) u=u*-1.f;
     if(v.z<0) v=v*-1.f;
@@ -118,17 +118,17 @@
       m.st=plinth;flatWall(m,0,s.L,b.y-2-y,0);
       if(crane) {                                                     // the glazed foot of the lift tower
         std::vector<Hole> gl;if(s.L>.6f) for(float v0=.15f;v0<H-1;v0+=3.05f) gl.push_back({.12f,s.L-.12f,v0,std::min(H-.12f,v0+2.9f),false});
-        for(auto &q:gl) strip(m,s.L,q.v0-.15f,q.v1+(q.v1>H-.2f?.12f:0.f),{q},steel,steel,steel,0x6d878d,true);
+        for(auto &q:gl) strip(m,s.L,q.v0-.15f,q.v1+(q.v1>H-.2f?.12f:0.f),{q},steel,steel,steel,0x7fb4cc,true);
         for(float x:{.1f,s.L-.1f}) if(s.L>.6f) rivetedPost(m,x,0,H,steel,.10f);
         continue;
       }
       auto clash=[&](float a,float z) {for(auto &d:doors) if(z>d.u0-.25f && a<d.u1+.25f) return true;return false;};
       if(!hall) {
         const int bays=s.L<2.6f?0:std::max(1,int(roundf(s.L/4.4f)));const float pitch=bays?s.L/bays:0,w=pitch-1.45f;
-        const float lev[]={0,4.9f,9.8f,13.9f,H},win[3][2]={{.95f,4.35f},{5.6f,9.25f},{10.45f,13.4f}};
+        const float lev[]={0,4.9f,9.8f,13.9f,H},win[3][2]={{.25f,3.6f},{0,0},{9.95f,13.1f}};
         for(int f=0;f<4;f++) {
           std::vector<Hole> hs;if(!f) hs=doors;
-          if(f<3) for(int i=0;i<bays;i++) {const float x=(i+.5f)*pitch;if(!f && clash(x-w*.5f,x+w*.5f)) continue;hs.push_back({x-w*.5f,x+w*.5f,win[f][0],win[f][1],false});}
+          if(f==0 || f==2) for(int i=0;i<bays;i++) {const float x=(i+.5f)*pitch;if(!f && clash(x-w*.5f,x+w*.5f)) continue;hs.push_back({x-w*.5f,x+w*.5f,win[f][0],win[f][1],false});}
           strip(m,s.L,lev[f],lev[f+1],hs,S(brick.col*(.90f+.07f*((f*2+nth)%3)),M_BRICK,.92f),in,steel,0x5b7076,true);
         }
         for(int i=0;i<=bays && bays;i++) {const float x=std::min(s.L-.17f,std::max(.17f,i*pitch));if(!clash(x-.2f,x+.2f)) rivetedPost(m,x,0,H,steel);else rivetedPost(m,x,3.05f,H,steel);}
@@ -140,7 +140,8 @@
           for(int i=0;i<bays;i++) {                                    // thin posts at the windows, a lattice under the roof
             const float x=(i+.5f)*pitch;m.st=steel;
             for(float e:{x-w*.5f-.11f,x+w*.5f+.01f}) if(!clash(e,e+.1f)) m.bbox({e,0,0},{e+.10f,13.9f,.07f},16);
-            for(int f=0;f<3;f++) for(float h:{win[f][0]-.10f,win[f][1]}) if(f || !clash(x-w*.5f,x+w*.5f)) m.bbox({x-w*.5f-.11f,h,0},{x+w*.5f+.11f,h+.10f,.07f},16);
+            {m.st=steel;for(int q=1;q<6;q++) {const float a=x-w*.5f+w*q/6;m.bbox({a-.018f,win[2][0],-.02f},{a+.018f,win[2][1],.03f},16);}for(int q=1;q<6;q++) {const float a=lerp(win[2][0],win[2][1],q/6.f);m.bbox({x-w*.5f,a-.018f,-.02f},{x+w*.5f,a+.018f,.03f},16);}}
+            for(int f:{0,2}) for(float h:{win[f][0]-.10f,win[f][1]}) if(f || !clash(x-w*.5f,x+w*.5f)) m.bbox({x-w*.5f-.11f,h,0},{x+w*.5f+.11f,h+.10f,.07f},16);
             const int z=3;for(int q=0;q<z;q++) {const float a=i*pitch+pitch*q/z,e=a+pitch/z;m.cyl({a,14.07f,.07f},{(a+e)*.5f,H-.26f,.07f},.035f,.035f,4,false);m.cyl({(a+e)*.5f,H-.26f,.07f},{e,14.07f,.07f},.035f,.035f,4,false);}
           }
           Rng r(nth*31+5);                                            // brick mended at different times
@@ -150,26 +151,30 @@
             m.st=S((r.chance(.5f)?pale.col:brick.col*1.28f)*r.r(.85f,1.05f),M_BRICK,.92f);m.quad({a,h0,.012f},{a+free,h0,.012f},{a+free,h0+r.r(.6f,1.9f),.012f},{a,h0+r.r(.6f,1.9f),.012f});
           }
         }
+      } else if(V(mid)<-35 && s.L>12) {                               // a curtain of glass between two piers of brick
+        const float pr=2.3f;m.st=hallBrick;for(float a:{0.f,s.L-pr}) {m.bbox({a,0,-.4f},{a+pr,H,.12f},0);}
+        if(far) {m.st=S(0x3f4c54,M_WINDOW,.15f);flatWall(m,pr,s.L-pr,0,H);}
+        else {MB g2(&k.glass);g2.X=m.X;g2.st=S(0x6d8088,M_PANE,.04f);both(g2,{pr,.1f,0},{s.L-pr,.1f,0},{s.L-pr,H,0},{pr,H,0});}
+        m.st=steel;const int c_=std::max(3,int(roundf((s.L-2*pr)/2.3f))),r_=6;for(int i=0;i<=c_;i++) {const float x=lerp(pr,s.L-pr,float(i)/c_);m.bbox({x-.03f,0,-.10f},{x+.03f,H,-.03f});}for(int i=0;i<=r_;i++) m.bbox({pr,H*i/r_-.03f,-.10f},{s.L-pr,H*i/r_+.03f,-.03f});
+        for(auto &d:doors) {m.st=steel;m.bbox({d.u0-.12f,0,-.1f},{d.u0,3.f,.10f});m.bbox({d.u1,0,-.1f},{d.u1+.12f,3.f,.10f});m.bbox({d.u0-.12f,3.f,-.1f},{d.u1+.12f,3.15f,.10f});}
       } else {
         const int bays=s.L<2.6f?0:std::max(1,int(roundf(s.L/3.35f)));const float pitch=bays?s.L/bays:0,w=std::min(1.9f,pitch-1.1f),sp=5.15f,two=std::min(.78f,pitch*.25f);
         std::vector<Hole> low=doors,high;
         for(int i=0;i<bays;i++) {
           const float x=(i+.5f)*pitch;if(!clash(x-w*.5f,x+w*.5f)) low.push_back({x-w*.5f,x+w*.5f,.95f,sp+w*.5f,false});
-          for(float e:{-1.f,1.f}) high.push_back({x+e*(two*.5f+.13f)-two*.5f,x+e*(two*.5f+.13f)+two*.5f,8.35f,10.9f+two*.5f,false});
+          for(int e=-1;e<=1;e++) high.push_back({x+e*.78f-.29f,x+e*.78f+.29f,9.2f,10.75f,false});
         }
         const Finish frame=S(0x2f3d3a,M_METAL,.5f);
         strip(m,s.L,0,7.5f,low,hallBrick,in,frame,0x5f757a,true);strip(m,s.L,7.5f,13,high,hallBrick,in,frame,0x5f757a,true);
         m.st=hallBrick;flatWall(m,0,s.L,13,H);if(!far) {m.st=in;m.quad({s.L,13,-WALL},{0,13,-WALL},{0,H,-WALL},{s.L,H,-WALL});}
         for(auto &q:low) if(!q.door) archHead(m,q.u0,q.u1,sp,q.v1,hallBrick,pale,true);
-        for(size_t i=0;i<high.size();i++) archHead(m,high[i].u0,high[i].u1,10.9f,high[i].v1,hallBrick,pale,false);
+        if(!far) for(auto &q:high) {m.st=stone;m.bbox({q.u0-.10f,q.v0-.16f,0},{q.u1+.10f,q.v0,.12f},16);m.bbox({q.u0-.12f,q.v1,0},{q.u1+.12f,q.v1+.2f,.10f},16);}
         for(int i=0;i<=bays && bays;i++) {                             // lesenes
           const float x=std::min(s.L-.28f,std::max(.28f,i*pitch));if(clash(x-.3f,x+.3f)) continue;
           m.st=hallBrick;m.bbox({x-.28f,0,0},{x+.28f,13.05f,.17f},16);if(!far) k.hold(m,x-.28f,x+.28f,0,13.05f,.17f);
         }
         if(!far) for(int i=0;i<bays;i++) {
-          const float x=(i+.5f)*pitch;m.st=stone;m.cyl({x,8.5f,.03f},{x,10.75f,.03f},.09f,.08f,10,false);m.bbox({x-.16f,10.72f,0},{x+.16f,10.92f,.15f},16);m.bbox({x-.14f,8.35f,0},{x+.14f,8.52f,.13f},16);
-          if(!clash(x-w*.5f,x+w*.5f)) k.ledge(m,x-w*.5f-.15f,x+w*.5f+.15f,.78f,.95f,.18f,stone);
-          k.ledge(m,x-1.05f,x+1.05f,8.17f,8.35f,.17f,stone);
+          const float x=(i+.5f)*pitch;if(!clash(x-w*.5f,x+w*.5f)) k.ledge(m,x-w*.5f-.15f,x+w*.5f+.15f,.78f,.95f,.18f,stone);
           for(float a=i*pitch+.42f;a<(i+1)*pitch-.36f;a+=.44f) {        // the frieze of little arches
             m.st=hallBrick;m.bbox({a-.09f,12.55f,0},{a+.09f,13.1f,.12f},16);m.cyl({a+.22f,12.92f,0},{a+.22f,12.92f,.10f},.13f,.13f,8,true);
           }
@@ -186,16 +191,26 @@
       vec3 r{n.z,0,-n.x},A=W(a0,s0,h0),B=W(a1,s1,h0);if(dot(B-A,r)<0) std::swap(A,B);
       const float L=len(B-A),h=h1-h0;MB f=k.facade(A,r,n);
       const int bays=std::max(1,int(roundf(L/(kind?3.2f:4.6f))));const float pitch=L/bays;std::vector<Hole> hs;
-      if(h>.9f) for(int i=0;i<bays;i++) hs.push_back({i*pitch+(kind?.55f:.2f),(i+1)*pitch-(kind?.55f:.2f),h>3?.85f:.28f,h-(h>3?.55f:.16f),false});
+      if(h>.9f && kind<2) for(int i=0;i<bays;i++) hs.push_back({i*pitch+(kind?.55f:.2f),(i+1)*pitch-(kind?.55f:.2f),h>3?.85f:.28f,h-(h>3?.55f:.16f),false});
       strip(f,L,0,h,hs,kind?brick:S(0x3a4143,M_METAL,.5f),kind?in:S(0x5a6364,M_METAL,.6f),steel,0x64797f,true);
       for(int i=0;i<=bays;i++) rivetedPost(f,std::min(L-.14f,std::max(.14f,i*pitch)),0,h,steel,.13f);
       rivetedBeam(f,0,L,h-.14f,steel,.13f);
+      if(kind==2 && !far) for(int i=0;i<bays;i++) {f.st=steel;f.cyl({i*pitch,.1f,.08f},{(i+1)*pitch,h-.3f,.08f},.045f,.045f,5,false);f.cyl({(i+1)*pitch,.1f,.08f},{i*pitch,h-.3f,.08f},.045f,.045f,5,false);}
       if(!far) {const vec3 q=(A+B)*.5f-n*.15f;k.solid(SOL_BOX,q,{L*.5f,0,.15f},atan2f(r.z,r.x),h0-.3f,h1,h1,SF_METAL);}
       return f;
     };
-    for(float e:{-1.f,1.f}) upper(uE,e*NV,uF,e*NV,v*e,E,T,0);
+    const float VA=17.3f,rA=3.05f,uW=-20.5f;                            // the aisles: how far out, how much their roofs rise, where the machine hall begins
+    for(float e:{-1.f,1.f}) {
+      upper(uE,e*NV,uF,e*NV,v*e,E+rA,T,0);
+      const vec3 a0=W(uE,e*NV,E),a1=W(uF,e*NV,E),h_{0,rA,0};m.st=in;turned(m,a0,a1,a1+h_,a0+h_,v*-e);m.st=brick;turned(m,a0,a1,a1+h_,a0+h_,v*e);
+      if(!far) k.solid(SOL_BOX,(a0+a1)*.5f-v*(e*.15f),{len(a1-a0)*.5f,0,.15f},atan2f(u.z,u.x),E-.3f,E+rA,E+rA,SF_BRICK);
+      const vec3 b0=W(uW,e*VA,E+.08f),b1=W(uF+.25f,e*VA,E+.08f),c0=W(uW,e*NV,E+rA),c1=W(uF+.25f,e*NV,E+rA);m.st=S(0x54595a,M_CORRUGATE,.6f,0,.2f);turned(m,b0,b1,c1,c0,{0,1,0});
+      m.st=brick;for(float q:{uF+.02f,uW}) {const vec3 p0=W(q,e*VA,E),p1=W(q,e*NV,E),p2=W(q,e*NV,E+rA),n_=q>0?u:u*-1.f;const uint32_t i=m.vert(p0,n_,{p0.z,p0.y});m.vert(p1,n_,{p1.z,p1.y});m.vert(p2,n_,{p2.z,p2.y});if(dot(cross(p1-p0,p2-p0),n_)>0) m.tri(i,i+1,i+2);else m.tri(i,i+2,i+1);}
+      m.st=steel;m.cyl(W(uF+.12f,e*VA,E+.1f),W(uF+.12f,e*NV,E+rA+.05f),.13f,.13f,6,true);
+      if(!far) {const vec3 md=W((uW+uF)*.5f,e*(VA+NV)*.5f,0),up=v*-e;k.solid(SOL_WEDGE,md,{(VA-NV)*.5f,0,(uF-uW)*.5f+.2f},atan2f(up.z,up.x),E-.1f,E+.08f,E+rA,SF_METAL);}
+    }
     for(int f=0;f<2;f++) {                                             // the gables of the nave
-      const vec3 n=f?u*-1.f:u;const float a=f?uE:uF;MB g3=upper(a,-NV,a,NV,n,E,T,1);
+      const vec3 n=f?u*-1.f:u;const float a=f?uE:uF;MB g3=upper(a,-NV,a,NV,n,E,T,2);
       g3.X.m[13]=T;gableWall(g3,NV,ridge,brick,in);
       g3.st=steel;for(float x:{NV*.5f,NV,NV*1.5f}) {const float h=ridge*(1-fabsf(x/NV-1));rivetedPost(g3,x,0,h-.05f,steel,.11f);}
       for(float s:{-1.f,1.f}) {const vec3 a0{NV-s*NV,0,.1f},b0{NV,ridge,.1f};g3.cyl(a0,b0,.12f,.12f,6,false);}
@@ -205,41 +220,56 @@
     for(int i=0;i<2;i++) {
       float s0=i?NV+1.2f:-1e9f,s1=i?-1e9f:-NV-1.2f;
       for(vec2 q:b.rings[0]) {const vec3 w=on(q,0);if(U(w)>-20.3f) continue;if(i) s1=std::max(s1,V(w));else s0=std::max(s0,-1e8f),s0=s0<-1e7f?V(w):std::min(s0,V(w));}
-      if(i) s1-=4.6f;else s0+=4.4f;
-      const float wide=7.5f,kn=E+1.05f;if(s1-s0<8) continue;
-      gabled(W(uC,(s0+s1)*.5f,kn),v,(s1-s0)*.5f+.3f,u,wide+.4f,4.3f,.38f,.86f,true);
+      if(i) s1-=.35f;else s0+=.45f;
+      const float wide=8.35f,kn=E+.25f,up=6.1f;if(s1-s0<8) continue;
+      gabled(W(uC,(s0+s1)*.5f,kn),v,(s1-s0)*.5f+.3f,u,wide+.25f,up,.30f,.62f,true);
+      {                                                               // the lantern along the ridge
+        const float lw=2.6f,y0=kn+up*(1-lw/wide)-.05f,y1=y0+1.5f,a0=s0+(i?1.f:0.f),a1=s1-(i?0.f:1.f);
+        for(float e:{-1.f,1.f}) {
+          vec3 A=W(uC+e*lw,a0,y0),B=W(uC+e*lw,a1,y0);const vec3 nn=u*e,rr{nn.z,0,-nn.x};if(dot(B-A,rr)<0) std::swap(A,B);MB f=k.facade(A,rr,nn);const float L=len(B-A);
+          f.st=S(0x44525a,M_WINDOW,.2f);flatWall(f,0,L,0,1.5f);f.st=steel;if(!far) for(float x=0;x<=L;x+=1.05f) f.bbox({x-.025f,0,0},{x+.025f,1.5f,.05f},16);f.bbox({0,1.38f,-.1f},{L,1.6f,.25f});f.bbox({0,-.1f,0},{L,.08f,.08f},16);
+          m.st=S(0x3d4244,M_CORRUGATE,.6f,0,.2f);turned(m,W(uC+e*(lw+.25f),a0,y1+.05f),W(uC+e*(lw+.25f),a1,y1+.05f),W(uC,a1,y1+1.35f),W(uC,a0,y1+1.35f),{0,1,0});
+        }
+        for(float q:{a0,a1}) {m.st=S(0x3d4244,M_METAL,.5f);turned(m,W(uC-lw,q,y0),W(uC+lw,q,y0),W(uC+lw,q,y1),W(uC-lw,q,y1),v*(q==a0?-1.f:1.f));turned(m,W(uC-lw,q,y1),W(uC+lw,q,y1),W(uC+.02f,q,y1+1.35f),W(uC-.02f,q,y1+1.35f),v*(q==a0?-1.f:1.f));}
+        if(!far) {const vec3 md=W(uC,(a0+a1)*.5f,0);k.solid(SOL_BOX,md,{(a1-a0)*.5f,0,lw},atan2f(v.z,v.x),y0,y1+.6f,y1+.6f,SF_METAL);}
+        const int dn=std::max(1,int((s1-s0)/9.5f));
+        for(int j=0;j<dn;j++) for(float e:{-1.f,1.f}) {                // dormers with round heads
+          const vec3 nn=u*e,rr{nn.z,0,-nn.x},o=W(uC+e*(wide-.9f),lerp(s0,s1,(j+.5f)/dn),kn+.3f);MB f=k.facade(o,rr,nn);const float R=1.25f;
+          arched(f,0,0,2*R-.25f,1.0f,S(0x34444c,M_WINDOW,.2f),steel,0,.14f);f.st=S(0x3a3f41,M_METAL,.5f);
+          const int N=far?5:12;for(int z=0;z<N;z++) {const float t0=PI*z/N,t1=PI*(z+1)/N;const vec3 p0{cosf(t0)*R,1.f+sinf(t0)*R,.12f},p1{cosf(t1)*R,1.f+sinf(t1)*R,.12f};vec3 q0=p0,q1=p1;q0.z=-(q0.y+.3f)*wide/up-.3f;q1.z=-(q1.y+.3f)*wide/up-.3f;f.quad(p0,q0,q1,p1);f.quad(p1,q1,q0,p0);}
+          for(float x:{-R,R}) {const vec3 p0{x,-.2f,.12f},p1{x,1.f,.12f},q1{x,1.f,-1.3f*wide/up-.3f},q0{x,-.2f,-.4f};both(f,p0,p1,q1,q0);}
+          if(!far) {f.st=steel;for(float x:{-.45f,0.f,.45f}) f.bbox({x-.02f,0,.02f},{x+.02f,1.9f,.06f},16);}
+        }
+      }
       for(float e:{-1.f,1.f}) {
-        upper(uC+e*wide,s0,uC+e*wide,s1,u*e,E,kn,0);
-        MB g3=upper(uC-wide,e<0?s0:s1,uC+wide,e<0?s0:s1,v*e,E,kn,1);g3.X.m[13]=kn;gableWall(g3,wide,4.3f,hallBrick,in);
+        upper(uC+e*wide,s0,uC+e*wide,s1,u*e,E,kn,2);
+        MB g3=upper(uC-wide,e<0?s0:s1,uC+wide,e<0?s0:s1,v*e,E,kn,2);g3.X.m[13]=kn;
+        const bool glass_=!i && e<0;gableWall(g3,wide,up,glass_?S(0x3f4c54,M_WINDOW,.15f):hallBrick,glass_?S(0x5a676d,M_WINDOW,.2f):in);
+        if(glass_) {g3.st=steel;for(int z=1;z<8;z++) {const float x=2*wide*z/8,t=up*(1-fabsf(x/wide-1));g3.bbox({x-.03f,0,.01f},{x+.03f,t,.07f},16);}for(int z=1;z<3;z++) {const float t=up*z/3,x=wide*t/up;g3.bbox({x,t-.03f,.01f},{2*wide-x,t+.03f,.07f},16);}for(float z:{0.f,1.f}) g3.cyl({z*2*wide,0,.1f},{wide,up,.1f},.22f,.22f,6,true);continue;}
         for(float x:{-.45f,.45f}) arched(g3,wide+x,.7f,.62f,1.75f,S(0x3a4a50,M_WINDOW,.2f),pale,0,.14f);           // a pair of arches in the gable
       }
     }
     // ---- chimneys, the lift in the coal crane, the blue box, dormers, letters ----
     for(float e:{-1.f,1.f}) {chimney(W(uF-6,e*(NV+3.6f),E),b.y+33,true);chimney(W(uF-27,e*(NV+3.6f),E),b.y+30,false);}
     if(j1>j0) {
-      const float hx=(j1-j0)*.5f,hz=(uJ-uF)*.5f+.2f,up=E+2.55f;const vec3 o=W((uJ+uF)*.5f,(j0+j1)*.5f,E);
+      const float hx=(j1-j0)*.5f,hz=(uJ-uF)*.5f+.2f,up=T+ridge+.3f;const vec3 o=W((uJ+uF)*.5f,(j0+j1)*.5f,E);
       fourSides(o,v,u,hx,hz,[&](MB &f,float L,int) {
-        const float h=up-E;for(float v0=.1f;v0<h-.4f;v0+=2.55f) strip(f,L,v0-.1f,std::min(h,v0+2.45f),{{.12f,L-.12f,v0,std::min(h-.12f,v0+2.35f),false}},steel,steel,steel,0x6d878d,true);
+        const float h=up-E;for(float v0=.1f;v0<h-.4f;v0+=2.55f) strip(f,L,v0-.1f,std::min(h,v0+2.45f),{{.12f,L-.12f,v0,std::min(h-.12f,v0+2.35f),false}},steel,steel,steel,0x7fb4cc,true);
         for(float x:{.1f,L-.1f}) rivetedPost(f,x,0,h,steel,.10f);
       });
-      m.X=mAt(o+vec3{0,up-E,0},atan2f(u.z,u.x));m.st=S(0x4a5052,M_CORRUGATE,.6f);m.box({0,.12f,0},{hz+.3f,.12f,hx+.3f});
-      m.st=steel;for(float z:{-.75f,.75f}) {                           // the jib that used to lift the coal
-        m.bbox({-hz-3.f,.3f,z-.06f},{hz+4.2f,.42f,z+.06f});m.bbox({-hz-3.f,1.3f,z-.05f},{hz+3.2f,1.4f,z+.05f});m.cyl({hz+3.2f,1.35f,z},{hz+4.2f,.36f,z},.05f,.05f,5,false);
-        for(int i=0;i<8;i++) {const float a=lerp(-hz-3.f,hz+3.2f,i/8.f),e=lerp(-hz-3.f,hz+3.2f,(i+1)/8.f);m.cyl({a,.36f,z},{e,1.35f,z},.035f,.035f,4,false);m.cyl({e,.36f,z},{e,1.35f,z},.035f,.035f,4,false);}
-      }
-      for(float x:{hz+1.2f,hz+3.9f}) m.cyl({x,.5f,-.8f},{x,.5f,.8f},.05f,.05f,5,false);
-      m.cyl({hz+3.f,.62f,-.35f},{hz+3.f,.62f,.35f},.32f,.32f,16,true);m.cyl({hz+3.f,.5f,0},{hz+3.f,-3.2f,0},.02f,.02f,4,false);m.st=S(0xc79a2c,M_METAL,.5f);m.box({hz+3.f,-3.4f,0},{.22f,.28f,.16f});
+      m.X=mAt(o+vec3{0,up-E,0},atan2f(u.z,u.x));
       m.st=S(0xe8ece8,M_GLOW,.5f,.30f);m.box({0,-(up-y)*.55f,0},{hz-.45f,1.15f,hx-.35f});m.X=mat4();     // the cab, lit from inside
       if(!far) k.solid(SOL_BOX,o,{hz,0,hx},atan2f(u.z,u.x),E-.3f,up+.24f,up+.24f,SF_METAL);
     }
-    {
-      const vec3 o=W(uF-1.3f,0,T+ridge-2.1f);                         // where the director used to watch the yard from
-      fourSides(o,v,u,1.9f,1.5f,[&](MB &f,float L,int) {
-        const Finish blue=S(0x2c6a9c,M_METAL,.5f);strip(f,L,0,3.0f,{{.35f,L*.5f-.08f,1.45f,2.6f,false},{L*.5f+.08f,L-.35f,1.45f,2.6f,false}},blue,blue,S(0x1f4e76,M_METAL,.5f),0x5d747a,true);
-        f.st=S(0x255a86,M_METAL,.5f);for(float x=.3f;x<L;x+=.42f) f.bbox({x-.02f,0,0},{x+.02f,1.35f,.03f},16);
+    if(j1>j0) {
+      const vec3 o=W((uJ+uF)*.5f-.2f,(j0+j1)*.5f,T+ridge+.3f);const float bx=2.35f,bz=2.2f,bh=3.5f;        // the blue box that looks over the square
+      fourSides(o,v,u,bx,bz,[&](MB &f,float L,int) {
+        const Finish blue=S(0x1f5fae,M_METAL,.5f,0,.1f);f.st=blue;flatWall(f,0,L,0,bh);f.st=S(0x174a8a,M_METAL,.5f,0,.1f);if(!far) for(float x=0;x<=L+.01f;x+=L/8) f.bbox({x-.02f,0,0},{x+.02f,bh,.03f},16);
+        f.st=S(0x1b2a38,M_WINDOW,.2f);f.quad({L*.5f-.55f,1.55f,.04f},{L*.5f+.55f,1.55f,.04f},{L*.5f+.55f,2.75f,.04f},{L*.5f-.55f,2.75f,.04f});f.st=S(0xd9dcdc,M_PLAIN,.5f);for(float z:{-.55f,-.02f,.51f}) f.bbox({L*.5f+z,1.55f,.03f},{L*.5f+z+.04f,2.75f,.08f},16);for(float z:{1.55f,2.12f,2.71f}) f.bbox({L*.5f-.55f,z,.03f},{L*.5f+.55f,z+.04f,.08f},16);
       });
-      m.X=mAt(o,atan2f(u.z,u.x));m.st=S(0x22506f,M_METAL,.55f);m.box({0,3.08f,0},{1.75f,.08f,2.15f});m.X=mat4();
-      if(!far) k.solid(SOL_BOX,o,{1.5f,0,1.9f},atan2f(u.z,u.x),o.y,o.y+3.16f,o.y+3.16f,SF_METAL);
+      m.X=mAt(o,atan2f(v.z,v.x));m.st=S(0x1a4f93,M_METAL,.5f);const vec3 t{0,bh+.95f,0},c0{-bx-.2f,bh,-bz-.2f},c1{bx+.2f,bh,-bz-.2f},c2{bx+.2f,bh,bz+.2f},c3{-bx-.2f,bh,bz+.2f};
+      for(auto &q:{std::make_pair(c0,c1),std::make_pair(c1,c2),std::make_pair(c2,c3),std::make_pair(c3,c0)}) turned(m,q.first,q.second,t+vec3{.02f,0,0},t-vec3{.02f,0,0},(q.first+q.second)*.5f-vec3{0,bh-.8f,0});
+      m.X=mat4();if(!far) k.solid(SOL_BOX,o,{bx,0,bz},atan2f(v.z,v.x),o.y-.1f,o.y+bh+.5f,o.y+bh+.5f,SF_METAL);
     }
     for(int i=0;i<5;i++) for(float e:{-1.f,1.f}) {                     // dormers on the sheet part of the roof
       const float a=lerp(uE+8,uF-13,i/4.f),h=T+ridge*.09f;const vec3 o=W(a,e*(NV-1.15f),h);
@@ -247,7 +277,6 @@
       m.st=S(0x5b7076,M_WINDOW,.2f);m.quad({.0f,.12f,1.2f},{.0f,.12f,-1.2f},{.0f,1.5f,-1.2f},{.0f,1.5f,1.2f});m.st=steel;for(float z:{-1.2f,-.4f,.4f,1.2f}) m.bbox({-.02f,.0f,z-.04f},{.05f,1.6f,z+.04f});
     }
     m.X=mat4();
-    neon(W(uF+.18f,j0-7.6f,y+14.65f),u,11.2f,1.25f,tPlant[0]);neon(W(uF+.18f,j1+6.4f,y+14.65f),u,8.2f,1.25f,tPlant[1]);
     nameboard(p,tGhost[0]);
     if(far) return;
     // ---- inside ----

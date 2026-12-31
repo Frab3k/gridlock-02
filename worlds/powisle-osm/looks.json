@@ -1,0 +1,356 @@
+{
+"w152081391": {
+"wall": "cdbd96",
+"mat": "tiles",
+"balcony": "solid",
+"bcol": "d8d4c8",
+"every": 1,
+"w": 1.7,
+"ground": "shop",
+"gcol": "3c3f42",
+"floors": 6
+},
+"w152081399": {
+"wall": "c3c6c9",
+"balcony": "iron",
+"every": 3,
+"phase": 1,
+"w": 1.5,
+"ground": "shop",
+"gcol": "b99c70",
+"pent": "5a6066"
+},
+"w152081405": {
+"wall": "cbcac2",
+"mat": "tiles",
+"w": 1.7,
+"balcony": "french",
+"every": 3
+},
+"w152085242": {
+"wall": "cbcac2",
+"mat": "tiles",
+"w": 1.8,
+"lo": 1.0
+},
+"w152089700": {
+"wall": "b5ab97",
+"mat": "tiles",
+"frame": "4a3a32",
+"balcony": "iron",
+"every": 3,
+"ground": "shop",
+"gcol": "8d8674",
+"w": 1.6
+},
+"w152089703": {
+"wall": "bdb9b1",
+"mat": "tiles",
+"frame": "4d342a",
+"balcony": "glass",
+"every": 2,
+"w": 1.6,
+"hi": 2.6,
+"ground": "stone",
+"gcol": "8f8c86",
+"pent": "56707a"
+},
+"w126828317": {
+"wall": "9a623f",
+"mat": "brick",
+"frame": "f0eee8",
+"w": 1.9,
+"lo": 0.75,
+"hi": 2.75,
+"pitch": 3.0,
+"trim": 1,
+"ground": "stone",
+"gcol": "a89c80",
+"arches": 1
+},
+"w377704350": {
+"wall": "9a623f",
+"mat": "brick",
+"frame": "f0eee8",
+"w": 1.8,
+"lo": 0.75,
+"hi": 2.75,
+"pitch": 3.0,
+"trim": 1,
+"ground": "stone",
+"gcol": "a89c80",
+"arches": 1
+},
+"w152100228": {
+"wall": "b1ab98",
+"frame": "e8e6de",
+"w": 2.4,
+"pitch": 3.1
+},
+"w152100231": {
+"wall": "9c8f7c",
+"frame": "efece4",
+"balcony": "iron",
+"every": 3,
+"phase": 1,
+"w": 1.4
+},
+"w640483510": {
+"wall": "c3b18c",
+"mat": "tiles",
+"frame": "6e2f24",
+"balcony": "french",
+"every": 1,
+"w": 1.7,
+"hi": 2.55,
+"ground": "stone",
+"gcol": "b8a680"
+},
+"w152085245": {
+"wall": "d6d1c2",
+"mat": "tiles",
+"band": "8fa677",
+"balcony": "solid",
+"bcol": "dedbd0",
+"every": 2,
+"w": 1.8
+},
+"w152085248": {
+"wall": "d6d1c2",
+"mat": "tiles",
+"band": "8fa677",
+"balcony": "solid",
+"bcol": "dedbd0",
+"every": 2,
+"w": 1.8
+},
+"w152085252": {
+"wall": "d6d1c2",
+"mat": "tiles",
+"band": "8fa677",
+"balcony": "solid",
+"bcol": "dedbd0",
+"every": 2,
+"w": 1.8
+},
+"w152085255": {
+"wall": "d6d1c2",
+"mat": "tiles",
+"band": "8fa677",
+"balcony": "solid",
+"bcol": "dedbd0",
+"every": 2,
+"w": 1.8
+},
+"w152085267": {
+"wall": "cfc9b8",
+"mat": "tiles",
+"balcony": "solid",
+"bcol": "d8d2c4",
+"every": 3,
+"w": 1.6
+},
+"w152085261": {
+"wall": "d3cab6",
+"mat": "tiles",
+"balcony": "iron",
+"every": 3,
+"phase": 1,
+"w": 1.5,
+"ground": "shop",
+"gcol": "2e3133"
+},
+"w152085266": {
+"wall": "d3cab6",
+"mat": "tiles",
+"w": 1.6
+},
+"w152097463": {
+"wall": "cbcac5",
+"mat": "tiles",
+"frame": "855634",
+"balcony": "glass",
+"every": 2,
+"w": 2.0,
+"ground": "stone",
+"gcol": "56565a",
+"pent": "5d7680"
+},
+"w848798934": {
+"wall": "37393c",
+"mat": "metal",
+"frame": "26292b",
+"balcony": "glass",
+"every": 1,
+"w": 2.4,
+"hi": 2.7,
+"ground": "shop",
+"gcol": "9a7c4c"
+},
+"w848798935": {
+"wall": "b2ab9d",
+"mat": "tiles",
+"frame": "3a3d40",
+"balcony": "glass",
+"every": 2,
+"w": 2.3,
+"hi": 2.7,
+"ground": "shop",
+"gcol": "a88a58"
+},
+"w1043077178": {
+"wall": "cbc5b6",
+"mat": "tiles",
+"balcony": "solid",
+"bcol": "d8d2c4",
+"every": 2,
+"w": 1.6
+},
+"w152081398": {
+"wall": "a19d95",
+"balcony": "iron",
+"every": 3,
+"phase": 1,
+"w": 1.4
+},
+"w152122368": {
+"wall": "dcd5bc",
+"balcony": "iron",
+"every": 5,
+"phase": 0,
+"w": 1.45,
+"ground": "stone",
+"gcol": "ad925a"
+},
+"w1043100941": {
+"wall": "98948b",
+"mat": "tiles",
+"frame": "33363a",
+"balcony": "long",
+"w": 2.2,
+"hi": 2.65,
+"ground": "shop",
+"gcol": "4b4a4a"
+},
+"w625636366": {
+"wall": "2e3234",
+"mat": "metal",
+"frame": "23282a",
+"grid": 1,
+"boxes": 1,
+"w": 2.75,
+"lo": 0.12,
+"hi": 2.85,
+"ground": "shop",
+"gcol": "26292b",
+"floors": 6
+},
+"w753586992": {
+"wall": "2e3234",
+"mat": "metal",
+"frame": "23282a",
+"grid": 1,
+"boxes": 1,
+"w": 2.75,
+"lo": 0.12,
+"hi": 2.85,
+"ground": "shop",
+"gcol": "26292b",
+"floors": 6,
+"pent": "6f93a6"
+},
+"w723985137": {
+"wall": "4b4641",
+"mat": "metal",
+"frame": "2a2c2d",
+"grid": 1,
+"w": 2.75,
+"lo": 0.12,
+"hi": 2.8,
+"ground": "shop",
+"gcol": "26292b",
+"floors": 5,
+"pent": "6f93a6"
+},
+"w753586995": {
+"wall": "2b2c2f",
+"mat": "metal",
+"frame": "222426",
+"balcony": "long",
+"screens": 1,
+"w": 2.4,
+"hi": 2.7,
+"ground": "shop",
+"gcol": "2a2b2d"
+},
+"w753586991": {
+"wall": "8f4f38",
+"mat": "brick",
+"frame": "25292b",
+"grid": 1,
+"balcony": "glass",
+"every": 4,
+"phase": 1,
+"w": 1.55,
+"lo": 0.1,
+"hi": 2.7,
+"ground": "shop",
+"gcol": "26292b",
+"pent": "6d8894"
+},
+"w753586993": {
+"wall": "dcdedf",
+"frame": "3a3d40",
+"balcony": "glass",
+"every": 2,
+"w": 1.8
+},
+"w753586994": {
+"wall": "d5cfbf",
+"frame": "2b3440",
+"w": 1.05,
+"lo": 0.7,
+"hi": 2.6,
+"pitch": 2.4,
+"pent": "33506e"
+},
+"w1128286559": {
+"wall": "8d4a35",
+"mat": "brick",
+"frame": "22262a",
+"w": 1.9,
+"lo": 0.55,
+"hi": 2.7,
+"pitch": 2.9,
+"ground": "shop",
+"gcol": "26292b"
+},
+"w807868130": {
+"wall": "8a4c38",
+"mat": "brick",
+"frame": "3a3f40",
+"w": 1.5,
+"lo": 0.6,
+"hi": 2.6,
+"pitch": 2.9,
+"arches": 1,
+"open": 0,
+"h": 5.0
+},
+"w993221398": {
+"wall": "2a2f31",
+"mat": "metal",
+"frame": "22272a",
+"w": 2.7,
+"lo": 0.1,
+"hi": 3.4,
+"ground": "shop",
+"gcol": "26292b",
+"h": 5.2
+},
+"w234571044": {
+"wall": "b9b7b0",
+"w": 1.0,
+"frame": "4a4d4f"
+}
+}

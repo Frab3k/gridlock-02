@@ -617,6 +617,7 @@ struct Kit {
   inline static std::map<std::string, vec4> tStopName;
   inline static vec4 tRailName[3];  // boards with the names of the stations and of the stop in the tunnel
   inline static vec4 tPlant[28];                            // neon of the power station: its name, the halls, food stands and shops
+  inline static vec4 tRim[4];     // the building site at the end of the map: board, stripes, two smaller boards
   inline static vec4 tPolish[8];  // road signs: crossing, one way, bicycle, bus, P, STOP, 30, 50
   inline static vec4 tPolice, tTaxi, tPlate, tMail, tNews[4], tPay, tOneWay, tMetro, tBus, tBus2, tAds[8], tTags[8], tPosters[12], tMural, tGraf, tGhost[3], tBoard,
       tHot, tWork, tMenu, tCabDoor, tPoliceDoor, tVan, tTruck, tBlade[8], tPole[2], tBanner, tBanner2, tDock, tSteel, tFlag, tDJ, tShuttle, tChalk[2], tCrown,
@@ -756,6 +757,12 @@ struct Kit {
         p.poly(ink,{{x+6*k,y+37*k},{x+4*k,y+30*k},{x+18*k,y+18*k},{x+21*k,y+22*k}});
         p.poly(ink,{{x-4*k,y+37*k},{x-2*k,y+30*k},{x-16*k,y+17*k},{x-19*k,y+21*k}});
       };
+      tRim[0]=A.add(768,288,[](Paint &p) {
+        p.all(0xf5c21a);p.frame(0x17181a,10,12);p.text("W BUDOWIE",F_HELV,124,384,112,0x17181a,690);p.text("DROGA ZAMKNI\u0118TA",F_HELV,58,384,216,0x17181a,640);
+      });
+      tRim[1]=A.add(512,48,[](Paint &p) {p.all(0xf2f2ee);for(int i=-1;i<9;i++) {const float x=i*64.f;p.poly(0xc4161c,{{x,48},{x+32,48},{x+56,0},{x+24,0}});}});
+      tRim[2]=A.add(512,192,[](Paint &p) {p.all(0xf6f6f2);p.frame(0xb3161c,6,8);p.text("TEREN BUDOWY",F_HELV,58,256,72,0xb3161c,450);p.text("WST\u0118P WZBRONIONY",F_HELV,38,256,138,0x17181a,440);});
+      tRim[3]=A.add(512,192,[](Paint &p) {p.all(0xf5c21a);p.frame(0x17181a,6,8);p.text("W BUDOWIE",F_HELV,84,256,96,0x17181a,450);});
       tPolish[0]=A.add(160,160,[=](Paint &p) {p.all(blue);p.frame(white,4,3);p.poly(white,{{14,22},{146,22},{80,142}});man(p,78,48,1);for(int i=0;i<5;i++) p.fill(ink,34+i*20.f,26,11,7);});
       tPolish[1]=A.add(160,160,[=](Paint &p) {p.all(blue);p.frame(white,4,3);p.fill(white,69,20,22,76);p.poly(white,{{40,86},{120,86},{80,142}});});
       tPolish[2]=A.add(160,120,[=](Paint &p) {

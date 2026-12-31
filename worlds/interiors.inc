@@ -219,7 +219,7 @@
   enum Front { F_STONE, F_GLASS, F_SMOOTH };                       // with sills and mouldings; an office block of glass; plain, with the windows flush
   static uint32_t dice(const House &b,uint32_t salt) {uint32_t h=2166136261u^salt;for(char c:b.id) h=(h^uint8_t(c))*16777619u;h^=h>>15;return h*2246822519u>>7;}
   static Front frontOf(const House &b) {
-    if(b.grid) return F_STONE;
+    if(b.look) return F_STONE;
     if(b.mat==1) return F_GLASS;
     if(b.mat!=0 || !b.name.empty()) return F_STONE;
     const uint32_t d=dice(b,1)%100;
@@ -343,7 +343,8 @@
     static const unsigned tints[]={0x3f6478,0x35586a,0x4a6a66,0x4b5560};const unsigned tint=tints[dice(b,4)%4];
     Lot l{};l.mat=curtain?M_CURTAIN:M_FACADE;l.style=b.style;l.wall=b.wall;
     Finish outer=curtain?S(rgb(tint)*.55f,M_METAL,.22f,0,.55f):wallOf(l),inner=S(0xdcd6c8,M_PLAIN,.9f),frame=S(curtain||office||b.grid?0x2b2f31:0xe9e4d8,M_PLAIN,.5f),white=S(0xe4e0d6,M_PLAIN,.9f);
-    for(auto &s:sidesOf(b)) {
+    if(b.look) dressed(b,seed,false);
+    else for(auto &s:sidesOf(b)) {
       std::vector<Hole> doors;
       hull(s,p,top,doors,2.35f,NICHE);
       MB m=k.facade({s.o.x,y,s.o.z},s.r,s.n);
@@ -419,7 +420,7 @@
     for(int f=1;f<p.n;f++) slabs(m,p.slab,y+f*F,wood,white);
     static const unsigned roofs[]={0x5d5c59,0x6d6860,0x74503f,0x57595d};
     slabs(m,b.tri,top,S(roofs[seed%4],M_ROOF,.92f),white);
-    roofThings(b,top,seed);
+    if(!b.look || !b.look->pent) roofThings(b,top,seed);
     m.st=S(office?0xb7b4ac:seed%2?0xc7bba5:0xa9a59c,M_STONE,.45f);
     for(int f=0;f<p.n;f++) for(auto &q:f?p.pavedUp:p.paved) face(m,q,y+f*F+.012f,true);
     const float clear=F-SLAB;

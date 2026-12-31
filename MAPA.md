@@ -4,10 +4,11 @@ Gra ma jeden świat: Powiśle zbudowane z danych OpenStreetMap i wysokości tere
 
 ## Dane
 
-Pliki leżą w katalogu **worlds/powisle-osm**. Gra czyta kopię obok pliku EXE, czyli **build/powisle/worlds/powisle-osm**. Skrypt kompilacji zawsze odświeża tam geo.json, a pozostałe pliki kopiuje tylko wtedy, gdy ich brakuje.
+Pliki leżą w katalogu **worlds/powisle-osm**. Gra czyta kopię obok pliku EXE, czyli **build/powisle/worlds/powisle-osm**. Skrypt kompilacji zawsze odświeża tam geo.json i looks.json, a pozostałe pliki kopiuje tylko wtedy, gdy ich brakuje.
 
 | Plik | Zakres |
 | --- | --- |
+| looks.json | Wygląd pojedynczych domów według prawdziwych: kolor i materiał, okna, balkony, parter, szklane piętro na dachu. |
 | geo.json | Cała mapa. Tworzy go `py tools/import_osm.py`; opcja `--refresh` pobiera aktualne dane OSM. |
 | population.json | Natężenie ruchu i liczba pieszych, od 0 do 1. |
 | missions.json | Pięć spraw. Ostatni wpis to początkowa obserwacja z dachu. Pole correct liczymy od zera. |
@@ -27,4 +28,8 @@ Wszystkie pojazdy prowadzi się jak pieszego: WASD względem kamery, mysz obraca
 
 ## Most Poniatowskiego i Elektrownia
 
-Z mostu i wiaduktu schodzi się schodami w czterech wieżyczkach: przy Kruczkowskiego i przy Solcu. Elektrownia Powiśle ma cztery wejścia; food hall jest w dawnej maszynowni od strony Wisły. Plan dalszych przeróbek miasta jest w pliku SEKTORY.md.
+Z mostu i wiaduktu schodzi się prostymi schodami w czterech wieżyczkach: przy Kruczkowskiego i przy Solcu. Pod wiaduktem, w łukach, są przeszklone lokale CH Arkada. Na torach nie ma tramwajów. Elektrownia Powiśle ma cztery wejścia; food hall jest w dawnej maszynowni od strony Wisły. Plan dalszych przeróbek miasta jest w pliku SEKTORY.md.
+
+## Koniec mapy
+
+Każda ulica, która wychodzi poza mapę, kończy się skrzyżowaniem z ulicą **Objazd**. W Warszawie jej nie ma: łączy końce prawdziwych ulic, żeby samochody miały dokąd skręcić. Za skrzyżowaniem stoją biało-czerwone zapory z tablicą „W budowie”, a dookoła mapy ogrodzenia budowy. Ulicę i skrzyżowania dodaje `tools/edge.py`, ogrodzenia rysuje `worlds/rim.inc`, a `URBAN_RIM=1` w programie testowym sprawdza przejazd i to, czy nikt nie wyjdzie poza mapę. Nad Wisłą, przy kolei i na najbardziej stromym odcinku skarpy Objazd jest przerwany.

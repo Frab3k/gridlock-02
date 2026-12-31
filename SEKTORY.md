@@ -1,16 +1,16 @@
 # Sektory miasta
 
-Mapa jest podzielona na kwadraty 300 × 300 m. Litera to kolumna (A na zachodzie), cyfra to rząd (1 na północy). Kolejność: od Elektrowni Powiśle na zewnątrz.
+Mapa jest podzielona na kwadraty 300 × 300 m. Siatka zaczyna się w punkcie x = -880, z = -420. Litera to kolumna (A na zachodzie), cyfra to rząd (1 na północy). Kolejność: od Elektrowni Powiśle na zewnątrz.
 
 Każdy sektor: 1) zdjęcia ulic ze Street View jako wzór (nie trafiają do gry), 2) kolor i materiał fasad, rytm okien, balkony, partery, dachy, wysokość, 3) ogrodzenia, zieleń, mała architektura, 4) zdjęcia z gry, test chodzenia, zapis.
 
-Poprawki pojedynczych domów są w `osm_data.hpp` (`plantQuarter()` jest wzorem), kształty zabytków we własnych plikach w `worlds/`.
+Wygląd pojedynczych domów jest w `worlds/powisle-osm/looks.json` (rysuje go `worlds/looks.inc`), kształty zabytków we własnych plikach w `worlds/`.
 
 Sektorów z zabudową: 67.
 
 | Nr | Sektor | Budynki | Ulice | Ważniejsze miejsca | Stan |
 | --- | --- | --- | --- | --- | --- |
-| 1 | C2 | 39 | Dobra, Leszczyńska, Drewniana | Elektrownia Powiśle, Cube House | zaczęty: Elektrownia i jej kwartał gotowe, reszta czeka na Street View |
+| 1 | C2 | 39 | Dobra, Leszczyńska, Drewniana | Elektrownia Powiśle, Cube House | gotowe fasady większych budynków według Street View; podwórka jeszcze nie |
 | 2 | B2 | 35 | Browarna, Oboźna, Lipowa | Wydział Polonistyki UW, Pałac Kazimierzowski, Dawne Centrum Informatyczne UW | czeka |
 | 3 | C1 | 36 | Wybrzeże Kościuszkowskie, Lipowa, Dobra | Wydział Prawa i Administracji UW. Collegium Iuridicum IV, Dom Ogrodnika, Collegium Iuridicum II | czeka |
 | 4 | C3 | 72 | Tamka, Zajęcza, Topiel | Hostel Tatamka, Kamienica Jana Struskiego, Hortus | czeka |

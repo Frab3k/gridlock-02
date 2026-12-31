@@ -42,7 +42,7 @@ try {
         $dest = New-Item -ItemType Directory -Force (Join-Path $output.FullName "worlds\$city")
         foreach ($json in Get-ChildItem "worlds\$city\*.json") {
             $to = Join-Path $dest.FullName $json.Name
-            if (!(Test-Path -LiteralPath $to) -or $json.Name -eq 'geo.json') { Copy-Item -LiteralPath $json.FullName -Destination $to }
+            if (!(Test-Path -LiteralPath $to) -or $json.Name -in 'geo.json','looks.json') { Copy-Item -LiteralPath $json.FullName -Destination $to }
         }
     }
     Write-Output "Ready: $exe ($($seen.Count) DLLs)"

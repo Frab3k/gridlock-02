@@ -284,6 +284,7 @@
     }
     static float rnd2(int a,int b) {uint32_t h=uint32_t(a)*73856093u^uint32_t(b)*19349663u;h^=h>>13;h*=0x5bd1e995u;h^=h>>15;return (h&0xffff)/65536.f;}
     void house(const OsmWorld::House &b,int seed) {
+      if(b.look) {dressed(b,seed,true);return;}
       const float base=b.y,H=b.h;
       const int n=std::max(1,int(roundf((H-b.low)/3.3f)));
       Lot l{};
@@ -351,6 +352,8 @@
 #include "interiors.inc"
 #include "poniatowski.inc"
 #include "plant.inc"
+#include "looks.inc"
+#include "rim.inc"
 #include "shops.inc"
     // A house with a floor plan has a tile of its own; its street tile keeps a solid block in its place until that is loaded.
     void whole(int i) {
@@ -394,7 +397,7 @@
             m.quad(o+u,r+u,q+u,p+u);m.quad(p+v,q+v,r+v,o+v);
             m.quad(p+u,q+u,q+v,p+v);m.quad(r+u,o+u,o+v,r+v);
           };
-          strip(-w,w,0,d.pon?.3f:rail||road?1.1f:.45f,rail?d.pon?0x7d7c78:0x6f675c:road?0x55585a:0xb4ae9e,rail?d.pon?M_ASPHALT:M_ROOF:road?M_ASPHALT:M_PAVER);
+          strip(-w,w,0,d.pon?.3f:rail||road?1.1f:.45f,rail?d.pon?0x7f776b:0x6f675c:road?0x55585a:0xb4ae9e,rail?d.pon?M_PLAIN:M_ROOF:road?M_ASPHALT:M_PAVER);
           if(cable) for(float s:{-1.f,1.f}) strip(s>0?w-5:-w,s>0?w:-w+5,.03f,.03f,0xc2bcae,M_PAVER);
           if(rail) for(float o:{-.72f,.72f}) strip(o-.05f,o+.05f,d.pon?.03f:.1f,.1f,d.pon?0x55585a:0xa3a3a0,M_METAL);
           if(cable) for(float o:{0.f,-3.6f,3.6f}) {
@@ -459,26 +462,6 @@
       m.st=S(0xffe2b0,M_GLOW,.5f,.55f);m.cyl(b,b+vec3{0,.42f,0},.16f,.22f,8,true);
       k.emit.push_back({6,b+vec3{0,.2f,0}});
       k.solid(SOL_CYL,a,{.09f,0,.09f},0,a.y-.5f,b.y,b.y,SF_METAL,true);
-    }
-    void border() {
-      auto wall=[&](vec2 a,vec2 b) {
-        vec2 c=(a+b)*.5f;
-        if(!mine(c.x,c.y)) return;
-        if(fabsf(c.y-g.z0)<.1f && c.x>g.n0 && c.x<g.n1) return;                  // the way to the station beyond the edge
-        bool line=false;
-        for(auto &t:g.tracks) if(c.y<g.z0+1 && t.p.p.size()) for(size_t i=0;i<t.p.p.size();i++) line|=len(vec2{t.p.p[i].p.x,t.p.p[i].p.z}-c)<5.5f;
-        float L=len(b-a),yaw=atan2f(b.y-a.y,b.x-a.x),y=std::max(g.at(a.x,a.y),g.at(b.x,b.y));
-        k.solid(SOL_BOX,{c.x,0,c.y},{L*.5f+.1f,0,.6f},yaw,-9,y+60,y+60,SF_BRICK);
-        if(y<-1.6f || line) return;
-        MB m=k.mb();m.X=mAt({c.x,y+.6f,c.y},yaw);m.st=S(0x4f6b3c,M_GRASS,.95f);
-        m.box({0,0,0},{L*.5f,1.5f,.55f});
-      };
-      for(float x=g.x0;x<g.x1;x+=4) {wall({x,g.z0},{x+4,g.z0});wall({x,g.z1},{x+4,g.z1});}
-      if(g.n1>g.n0) {
-        for(float x=g.n0;x<g.n1;x+=4) wall({x,g.nz0},{x+4,g.nz0});
-        for(float z=g.nz0;z<g.z0;z+=4) {wall({g.n0,z},{g.n0,z+4});wall({g.n1,z},{g.n1,z+4});}
-      }
-      for(float z=g.z0;z<g.z1;z+=4) {wall({g.x0,z},{g.x0,z+4});wall({g.x1,z},{g.x1,z+4});}
     }
     void build() {
       findPits();
@@ -619,14 +602,28 @@
       if(c.x>X0 && c.x<X1 && c.y>Z0 && c.y<Z1) continue;
       if(fabsf(c.x-g.river(c.y))<330) continue;            // keep the river open upstream and downstream
       float y=g.east(c.x,c.y)?3.f:c.x<X0+100?24.f:5.f;
-      m.st=S(0x6d7a55,M_GRASS,.95f);
-      m.bbox({x,-6,z},{x+100,y,z+100});
+      m.st=S(0x7d7257,M_PLAIN,.98f);m.bbox({x,-6,z},{x+100,y-.02f,z+100});
+      m.st=S(0x6d7a55,M_GRASS,.95f);m.quad({x,y,z+100},{x+100,y,z+100},{x+100,y,z},{x,y,z});
       if(len(c)>2300) continue;
       for(int i=0;i<3;i++) {
         float w=r.r(9,17),d=r.r(7,13),h=r.r(9,24),X=x+r.r(20,80),Z=z+r.r(20,80);
         m.st=S(PLASTER_FAR[r.i(4)],M_PLAIN,.9f);
         m.bbox({X-w,y-1,Z-d},{X+w,y+h,Z+d},4);
       }
+    }
+    const vec2 crane[]={{-1015,250},{-1040,1330},{-990,1900},{-430,2390},{860,2400},{1850,720},{1840,1330},{-560,-690},{1240,-690}};
+    int nth=0;
+    for(vec2 c:crane) {                                              // tower cranes over the building sites round the map
+      const float y=g.east(c.x,c.y)?3.f:c.x<X0+100?24.f:5.f,h=38+(nth*13)%17,t=nth*1.9f+.4f;const vec3 d{cosf(t),0,sinf(t)},n{-d.z,0,d.x},o{c.x,y,c.y},u{0,1,0};nth++;
+      m.st=S(nth%3?0xd9a41e:0xb8402c,M_METAL,.5f,0,.8f);
+      auto lattice=[&](vec3 a,vec3 b,vec3 p,vec3 q,float w,float bay) {
+        const vec3 e[4]={p*w+q*w,p*w-q*w,p*-w-q*w,p*-w+q*w};const int k_=std::max(1,int(len(b-a)/bay));
+        for(int i=0;i<4;i++) {m.cyl(a+e[i],b+e[i],.10f,.10f,4,false);for(int j=0;j<k_;j++) m.cyl(lerp(a,b,float(j)/k_)+e[i],lerp(a,b,float(j+1)/k_)+e[(i+1)%4],.05f,.05f,3,false);}
+      };
+      lattice(o,o+u*h,d,n,.8f,2.4f);lattice(o+u*h-d*13.f,o+u*h+d*46.f,u,n,.55f,2.f);
+      m.cyl(o+u*(h+7),o+u*h,.12f,.5f,5,false);m.cyl(o+u*(h+7),o+u*h+d*32.f,.05f,.05f,3,false);m.cyl(o+u*(h+7),o+u*h-d*12.f,.05f,.05f,3,false);
+      m.cyl(o+u*h+d*27.f,o+u*(h-17)+d*27.f,.04f,.04f,3,false);
+      m.st=S(0x8f8d88,M_PLAIN,.9f);m.box(o+u*(h-1)-d*11.f,{1.1f,1.4f,1.1f});m.st=S(0xe8e8e4,M_PLAIN,.6f);m.box(o+u*(h-1.6f)+d*1.7f,{.8f,1.f,.8f});
     }
   }
   static constexpr unsigned PLASTER_FAR[4]={0xb9ab95,0xc9c0b0,0xa9a194,0xbda184};
