@@ -11,7 +11,7 @@ try {
     $output = New-Item -ItemType Directory -Force 'build\powisle'
     $exe = Join-Path $output.FullName 'Urban_Explorer.exe'
     if (-not $PackageOnly) {
-        & "$Bin\g++.exe" -std=c++17 -O1 '-Wa,-mbig-obj' Urban_Explorer.cpp -o $exe -lSDL3 -lglew32 -lopengl32 -lcairo '-Wl,--stack,33554432'
+        & "$Bin\g++.exe" -std=c++17 -O1 '-Wa,-mbig-obj' Urban_Explorer.cpp -o $exe -lSDL3 -lglew32 -lopengl32 -lcairo -lwinhttp '-Wl,--stack,33554432'
         if ($LASTEXITCODE) { throw 'Compilation failed' }
     }
     # Follow the PE import table, copying only the UCRT64 dependencies.
@@ -37,12 +37,13 @@ try {
     }
     Copy-UrbanExplorerDependencies $exe
     Copy-Item -LiteralPath MAPA.md -Destination $output.FullName
+    if (-not (Test-Path (Join-Path $output.FullName 'rozmowy.txt'))) { Copy-Item -LiteralPath rozmowy.txt -Destination $output.FullName }
     Copy-Item -LiteralPath vendor/picojson.h -Destination (Join-Path $output.FullName "picojson-notice.txt")
     foreach ($city in 'powisle-osm') {
         $dest = New-Item -ItemType Directory -Force (Join-Path $output.FullName "worlds\$city")
         foreach ($json in Get-ChildItem "worlds\$city\*.json") {
             $to = Join-Path $dest.FullName $json.Name
-            if (!(Test-Path -LiteralPath $to) -or $json.Name -in 'geo.json','looks.json') { Copy-Item -LiteralPath $json.FullName -Destination $to }
+            if (!(Test-Path -LiteralPath $to) -or $json.Name -in 'geo.json','looks.json','people.json') { Copy-Item -LiteralPath $json.FullName -Destination $to }
         }
     }
     Write-Output "Ready: $exe ($($seen.Count) DLLs)"

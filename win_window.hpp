@@ -121,6 +121,11 @@ struct Desktop {
   }
   void run() {
     saves.open(Saves::folder()+("/"+city.dir.filename().string()));
+    {
+      TalkConfig talk;
+      if (!talk.read(std::filesystem::u8path(SDL_GetBasePath())/"rozmowy.txt") || talk.key.empty()) talk.read(std::filesystem::u8path(Saves::folder())/"rozmowy.txt");
+      npcTalk.init(saves.dir,talk);
+    }
     game.init([this](float k){ loading(k); });
     game.warm(0,w,h,scale,[this](float k){ loading(.95f+.05f*k); });
     game.in=Input();
@@ -151,7 +156,7 @@ struct Desktop {
       pace.shown(t,now());
     }
     fprintf(stderr,"closed: window %d, menu %d\n",int(quit),int(front.quit));
-    saves.quit(); grab(false); snd.stop(); W.shut();
+    npcTalk.end(true); saves.quit(); grab(false); snd.stop(); W.shut();
   }
 };
 // What the game says goes into log.txt beside it, and so does the place where it falls over.

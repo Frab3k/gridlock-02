@@ -139,6 +139,57 @@ int main() {
       fprintf(stderr,"%d stretches driven\nRim: %d faults\n",street,bad);
       return bad!=0;
     }
+    if(auto shots=std::getenv("URBAN_TALK")) {                // people with a story: where they stand, a talk by voice against tools/talk_mock.py, memory
+      int bad=0;auto check=[&](bool ok,const char *w_) {bad+=!ok;fprintf(stderr,"%s %s\n",ok?"ok  ":"FAIL",w_);};
+      SDL_InitSubSystem(SDL_INIT_AUDIO);
+      auto &t=npcTalk;TalkConfig c;c.base="http://127.0.0.1:8791";c.key="test";
+      std::filesystem::remove("talk-test/people-memory.json");
+      t.init("talk-test",c);game.mode=Game::PLAY;gEnv.hour=12.5f;gEnv.rate=0;mcam.mode=1;
+      auto run=[&](float sec) {for(int i=0;i<int(sec*30);i++) {game.advance(1/30.f);SDL_Delay(33);}};
+      auto snap=[&](const char *name) {
+        View v=game.advance(1/30.f);for(int i=0;i<10;i++) {gDash.big.clear();gDash.line.clear();v=game.advance(1/30.f);game.mix();game.draw(v,1/30.f,0,960,540,1);}
+        std::vector<unsigned char> shot(960*540*4),up(shot.size());glReadPixels(0,0,960,540,GL_RGBA,GL_UNSIGNED_BYTE,shot.data());
+        for(int y=0;y<540;y++) memcpy(&up[960*4*y],&shot[960*4*(539-y)],960*4);
+        auto f=SDL_CreateSurfaceFrom(960,540,SDL_PIXELFORMAT_RGBA32,up.data(),960*4);SDL_SaveBMP(f,(std::string(shots)+name+".bmp").c_str());SDL_DestroySurface(f);
+      };
+      auto go=[&](TalkPerson &p,float d,float turn=0) {  // in front of him, looking at him
+        const vec3 f=yawDir(p.yaw);vec3 q=p.p+f*d;W.stream(q,{},true);player.toFoot(onLand(q),0);game.advance(DT,true);
+        for(int i=0;i<90;i++) game.advance(DT,true);
+        const vec3 at=t.here(p)?life.npc[p.slot].p:p.p;const float y=atan2f(at.z-hero.p.z,at.x-hero.p.x);mcam.yaw=y+turn;mcam.pitch=.05f;hero.yaw=y;hero.look=yawDir(y);
+        for(int i=0;i<20;i++) game.advance(DT,true);
+      };
+      auto say=[&](float sec) {  // holds T; the microphone of the test hears a tone
+        game.in.hit[K_T]=game.in.down[K_T]=true;run(sec);
+        for(int i=0;i<16000;i++) t.mic.push_back(int16_t(8000*sinf(i*.1f)));
+        game.in.down[K_T]=false;
+      };
+      for(auto &p:t.who) {
+        go(p,2.f);const bool ok=t.able(p);fprintf(stderr,"%s: %s, %.1f m from his place\n",p.name.c_str(),ok?"there":"MISSING",ok?len(flat(life.npc[p.slot].p-p.p)):-1.f);
+        check(ok,"stands in his place");check(t.near_==int(&p-t.who.data()),"and can be talked to");
+        if(p.id=="tadeusz") {go(p,3.f,.35f);snap(p.id.c_str());}
+      }
+      {const Look a=t.who[0].look;t.load(city.read("people.json"));check(len(a.top-t.who[0].look.top)<.001f && a.scale==t.who[0].look.scale && a.hairT==t.who[0].look.hairT,"always looks the same");}
+      auto &h=t.who[0];life.reset();{vec3 far_{-317,0,200};W.stream(far_,{},true);player.toFoot(onLand(far_),0);game.advance(DT,true);}go(h,2.f);
+      check(t.system(h).find("południow")==std::string::npos,"what he may not tell yet is not sent to the model");
+      say(.7f);check(t.now==0,"T starts a talk");run(.4f);check(t.waiting==1 || !t.turns.empty(),"the words are on their way");
+      for(int i=0;i<40 && t.turns.size()<2;i++) run(.1f);
+      check(t.turns.size()==2 && t.turns[0].me && !t.turns[1].me,"he is heard and answered");run(.5f);
+      check(t.voiced() || t.sh->waitMs>0,"with a voice");fprintf(stderr,"voice after %d ms\n",int(t.sh->waitMs));check(gHush==1,"the street is quieter");snap("rozmowa");
+      say(.5f);check(!t.voiced() || t.turns.size()<=3,"speaking interrupts him");for(int i=0;i<40 && t.turns.size()<4;i++) run(.1f);check(t.turns.size()==4,"the talk goes on");
+      say(.5f);player.toFoot(onLand(hero.p+yawDir(h.yaw)*9),0);run(.2f);check(t.now<0,"walking away ends it");run(1.5f);check(t.turns.size()<=5 && !t.voiced(),"and a late answer is dropped");
+      for(int i=0;i<30 && !h.trust;i++) run(.1f);check(h.trust==1 && h.met==1 && h.notes.size()==1,"he remembers him");
+      check(t.system(h).find("południow")!=std::string::npos && t.system(h).find("Franek")!=std::string::npos,"and trusts him with what he saw");
+      {const auto w0=t.who;for(auto &p:t.who) p.met=p.trust=0,p.notes.clear(),p.last.clear();t.recall();check(t.who[0].trust==1 && t.who[0].notes==w0[0].notes && t.who[0].last==w0[0].last,"also after the game was closed");}
+      auto &e=t.who[4];go(e,2.f);say(.5f);for(int i=0;i<40 && t.turns.size()<2;i++) run(.1f);
+      check(t.turns.size()==2 && t.turns[1].text.find('|')==std::string::npos && !t.turns[1].pl.empty(),"a foreigner gets Polish subtitles");snap("emily-rozmowa");t.end(false);
+      go(h,2.f);game.in.hit[K_T]=game.in.down[K_T]=true;run(.1f);game.in.down[K_T]=false;for(int i=0;i<30 && t.turns.empty();i++) run(.1f);check(t.turns.size()==1 && !t.turns[0].me,"a tap gets a greeting");t.end(false);
+      gEnv.hour=23;for(int i=0;i<60;i++) game.advance(DT,true);check(!t.here(h),"goes home in the evening");gEnv.hour=12.5f;
+      t.sh->cfg.key="wrong";go(t.who[1],2.f);say(.5f);run(1.f);check(!t.waiting && gDash.tip.find("Klucz")!=std::string::npos,"a wrong key is explained");t.end(false);
+      t.sh->cfg.key="";go(t.who[1],2.f);game.in.hit[K_T]=true;run(.2f);check(!t.caption.empty() && !t.in,"without a key he says hello and the microphone stays off");snap("bez-klucza");t.end(false);
+      t.forget();check(!h.met && h.notes.empty() && !std::filesystem::exists("talk-test/people-memory.json"),"a new game: nobody knows him");
+      TalkConfig x;x.base="http://example.com/v1";check(!x.safe(),"the key is never sent unencrypted");
+      fprintf(stderr,"%d failed\n",bad);std::_Exit(bad!=0);
+    }
     if(std::getenv("URBAN_BRIDGE")) {                        // Most Poniatowskiego on foot and by car, the stairs in its turrets, and the halls of the power station
       int bad=0;
       auto go=[&](vec3 t,float near_,int limit) {

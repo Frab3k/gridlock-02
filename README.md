@@ -173,3 +173,9 @@ Light bumps cost a car nothing, the bonnet stays on, and the driver is hurt only
 ## Fitness
 
 What he does today shows tomorrow ([fitness.inc](fitness.inc)): running makes him last longer, the treadmill of a gym faster, the barbell stronger, which helps with punches and climbing. A day ends at midnight, awake or asleep. Nine gyms are on the map ([gym.inc](gym.inc)); **E** at a machine starts a session for $5, three a day count. The telephone shows it under news. Through his own eyes his hands can be seen on the wall. `URBAN_PACK=1 URBAN_GYM=1` of the test program checks it.
+
+## People to talk to
+
+Six people have a name, a story and a memory: [people.json](worlds/powisle-osm/people.json). They stand in the same place at the same hours in the same clothes, with a yellow sign over their heads from 16 m, blue once he has met them; those he has met are on the map. **T** starts a talk, holding **T** speaks into the microphone, walking away ends it. Everybody else only says that he is in a hurry. [npc_talk.inc](npc_talk.inc) sends the speech to a transcription model, asks a text model to answer in character and has a third one speak the answer; [npc_talk_view.inc](npc_talk_view.inc) draws it. What a character may not tell yet (`secrets`, by trust) is never sent to the model. The memory is `people-memory.json` beside the saved game; a new game clears it.
+
+Models and the OpenRouter key are in `rozmowy.txt` beside the program, or in the folder of the saved game. Without a key the people only say hello. The times of every answer go to `log.txt`. `URBAN_TALK=folder/` of the test program checks it all against `tools/talk_mock.py`.

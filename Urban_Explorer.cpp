@@ -11925,6 +11925,7 @@ struct Dash {
   }
 };
 static Dash gDash;
+static float gHush = 0;  // 1 while he talks with somebody: the street keeps its voices down (npc_talk.inc)
 // ---- motorcycles and the BMX: shape, moving parts and drawing ----------------
 // A bike is drawn as a handful of rigid parts. BikeRig works out where each one is from the snapshot alone; the rider's hands and feet use the same numbers.
 
@@ -20146,14 +20147,14 @@ struct Ears {
       }
       w.ph = n.phase;
     }
-    o.crowd = .30f * sum / (sum + 11);
+    o.crowd = .30f * sum / (sum + 11) * (1 - .6f * gHush);
     o.crowdPan = sum > .01f ? clampf(side / sum, -.6f, .6f) * smooth(6, 1, sum) : 0;
     const int c[2] = {a, b};
     for (int k = 0; k < 2; k++)
       if (c[k] >= 0 && !own) {
         const NpcS &n = s.npc[c[k]];
         float d = len(n.p + vec3{0, 1.5f, 0} - eye);
-        o.chat[k] = {(uint32_t)n.id + 1, woman(c[k]), .75f * fall(d, 2.6f) * sat(n.talk * 1.5f), pan(n.p, 1)};
+        o.chat[k] = {(uint32_t)n.id + 1, woman(c[k]), (1 - gHush) * .75f * fall(d, 2.6f) * sat(n.talk * 1.5f), pan(n.p, 1)};
       }
   }
 
@@ -43015,6 +43016,7 @@ static EvidencePhotos photos;
 #include "shopping.inc"
 #include "gym.inc"
 #include "engine/missions.inc"
+#include "npc_talk.inc"
 // ============================================================================
 //  19. INK
 //      Everything flat is drawn with this: lettering, icons, plates, brush
@@ -44012,6 +44014,7 @@ struct Ink {
 static Ink ink;
 #include "satchel.inc"
 #include "gadget.inc"
+#include "npc_talk_view.inc"
 // ============================================================================
 //  20. HUD
 //      Everything over the picture while the game runs. Crate stencil for
@@ -45086,6 +45089,7 @@ struct Hud {
     take(X - w * .5f, y - 60, w, 170);
   }
   float talk(float yb, float dt) {  // subtitles, from yb upwards; returns the height
+    if (gHush > 0) return 0;  // the job waits until he has finished talking
     if (gDash.line.empty()) {
       gDash.lineT = 0;
       return 0;
@@ -45230,7 +45234,7 @@ struct Hud {
     std::vector<B> b;
     for (int i = 0; i < NPC_ALL; i++) {
       const auto &n = life.npc[i];
-      if (!n.say || n.sayT <= 0) continue;
+      if (!n.say || n.sayT <= 0 || (city.osm && i < NPC_N) || gHush > 0) continue;  // passers-by only murmur; the police still call out
       float d = len(n.p - v.eye);
       if (d > 17) continue;
       float x, y;
@@ -45308,6 +45312,7 @@ struct Hud {
       }
     }
     bubbles(s, v);
+    NpcTalkView::draw(s, v, [&](vec3 p, float &x, float &y) { return project(p, x, y); });
     bool over = hero.dead || hero.busted;
     Ink::Dim all(ink, over ? sat(1 - hero.deadT * 2.5f) : 1);
     corner(dt);
@@ -47876,6 +47881,9 @@ void Saves::options() const {
 }
 void Saves::anew() {
   if (front.startHour == held.hour) front.startHour = SaveData().hour;
+#ifdef _WIN32
+  npcTalk.forget();
+#endif
   start(false);
 }
 std::array<long, 10> Saves::marks() const {
@@ -48265,6 +48273,10 @@ struct Game {
     police.step(DT);
     cars.step(DT);
     int h = life.step(DT, hero.p, hero.v, hero.mode == PM_BOARD && sk8.st == SK_BAIL);
+#ifdef _WIN32
+    npcTalk.step(in, DT, mode == PLAY && !satchel.open && !satchel.screen && !missions.notebook && !mcam.binoculars);
+    npcTalk.blips();
+#endif
     if (trade) {
       body.step(DT);
       if (city.osm && fitness.dawn(gEnv.hour))
@@ -48504,6 +48516,9 @@ struct Game {
       if (mode == TITLE) v = front.fly(dt);
       if (mode == PLAY) {
         missions.film(v);
+#ifdef _WIN32
+        npcTalk.film(v, dt);
+#endif
         missions.observe(v,dt);
         saves.step(dt);
       }
