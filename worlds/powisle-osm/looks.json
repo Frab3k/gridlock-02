@@ -942,5 +942,12091 @@
 "hi": 13.8,
 "floors": 1,
 "roof": "6a5a4c"
+},
+"w152095330": {
+"wall": "b09a78",
+"ground": "shop",
+"gcol": "8a7040",
+"w": 1.5
+},
+"w152095332": {
+"wall": "a8887a",
+"balcony": "solid",
+"bcol": "b5a090",
+"every": 2,
+"ground": "shop",
+"gcol": "5a3c34",
+"w": 1.8
+},
+"w152094246": {
+"wall": "7a5a48",
+"mat": "brick",
+"frame": "8a8478",
+"w": 1.3
+},
+"w152121617": {
+"wall": "6f7277",
+"balcony": "iron",
+"every": 1,
+"ground": "stone",
+"gcol": "5c5f63",
+"w": 1.7
+},
+"w152121619": {
+"wall": "d8cfb8",
+"balcony": "iron",
+"every": 2,
+"gcol": "b5a58a",
+"ground": "stone"
+},
+"w1055536802": {
+"wall": "c2b8a4",
+"balcony": "solid",
+"bcol": "c9c4b6",
+"every": 2,
+"ground": "shop",
+"gcol": "6a5448",
+"w": 1.9
+},
+"w1055536805": {
+"wall": "8a8276",
+"balcony": "solid",
+"bcol": "b8bcc0",
+"every": 3,
+"ground": "shop",
+"gcol": "7a746a",
+"w": 1.5
+},
+"w165784935": {
+"wall": "d2bd94",
+"ground": "shop",
+"gcol": "4e4a44",
+"w": 1.2
+},
+"w96507707": {
+"wall": "c9b078",
+"balcony": "iron",
+"every": 3,
+"gcol": "bdb2a0",
+"ground": "stone",
+"w": 1.7
+},
+"w224523568": {
+"wall": "c9b896",
+"mat": "tiles",
+"ground": "stone",
+"gcol": "b9a88a"
+},
+"w152121623": {
+"wall": "c8b48c",
+"mat": "tiles",
+"frame": "4a5058",
+"w": 2.6,
+"ground": "shop",
+"gcol": "4a4f55"
+},
+"w88187325": {
+"wall": "cdbfa8",
+"balcony": "iron",
+"every": 3,
+"w": 1.7
+},
+"w88187314": {
+"wall": "cdbfa8",
+"balcony": "iron",
+"every": 3,
+"w": 1.7
+},
+"w88187316": {
+"wall": "c9bda8",
+"balcony": "iron",
+"every": 4,
+"w": 1.7
+},
+"w62300604": {
+"wall": "e2dfd2",
+"balcony": "french",
+"every": 2,
+"w": 1.7
+},
+"r5627370": {
+"wall": "6f8a96",
+"mat": "metal",
+"frame": "2e383d",
+"w": 2.75,
+"lo": 0.12,
+"hi": 2.85,
+"ground": "shop",
+"gcol": "39464c"
+},
+"r5627369": {
+"wall": "d9d5ca",
+"mat": "tiles",
+"trim": 1,
+"ground": "stone",
+"gcol": "d8c6b0"
+},
+"w152078002": {
+"wall": "e0e0dc",
+"w": 1.8
+},
+"w1042970772": {
+"wall": "e0e0dc",
+"w": 1.8
+},
+"w152077991": {
+"wall": "d5d6d0",
+"trim": 1,
+"arches": 1
+},
+"w1213734166": {
+"wall": "a39c90",
+"ground": "stone",
+"gcol": "807a70",
+"w": 2.0
+},
+"w152184078": {
+"wall": "b89a6c",
+"mat": "stone",
+"trim": 1,
+"ground": "stone",
+"gcol": "a98c60"
+},
+"w152184601": {
+"wall": "d6d8da",
+"w": 2.2
+},
+"w152184603": {
+"wall": "d6d8da",
+"w": 2.2
+},
+"w152184598": {
+"wall": "c9bfa4",
+"mat": "tiles",
+"balcony": "iron",
+"every": 1,
+"w": 2.3
+},
+"w152184599": {
+"wall": "c9bfa4",
+"mat": "tiles",
+"balcony": "iron",
+"every": 1,
+"w": 2.3
+},
+"w152185655": {
+"wall": "c4b295",
+"w": 2.1
+},
+"w152185656": {
+"wall": "d6c8a6",
+"balcony": "iron",
+"every": 2
+},
+"r949521": {
+"wall": "d6d6cf",
+"w": 1.9,
+"ground": "shop",
+"gcol": "7a7a76"
+},
+"w152184077": {
+"wall": "b8ad97",
+"mat": "tiles",
+"w": 2.1,
+"ground": "shop",
+"gcol": "b0a48c"
+},
+"w152184076": {
+"wall": "b8ad97",
+"mat": "tiles",
+"w": 2.1,
+"ground": "shop",
+"gcol": "b0a48c"
+},
+"w152184075": {
+"wall": "c8bca2",
+"mat": "stone",
+"trim": 1,
+"ground": "stone",
+"gcol": "b8ab90",
+"w": 1.3
+},
+"w61052514": {
+"wall": "4c5a62",
+"mat": "metal",
+"frame": "2b3338",
+"w": 2.8,
+"lo": 0.12,
+"hi": 2.9,
+"ground": "shop",
+"gcol": "30383c"
+},
+"w61052505": {
+"wall": "b4ada2",
+"mat": "tiles",
+"balcony": "glass",
+"every": 2,
+"w": 2.1,
+"ground": "stone",
+"gcol": "8d877d"
+},
+"w42489382": {
+"wall": "c9bda4",
+"w": 1.6
+},
+"w152121624": {
+"wall": "9c8a70",
+"mat": "stone",
+"balcony": "french",
+"every": 2,
+"w": 1.4
+},
+"w152121620": {
+"wall": "d0c8b0",
+"w": 2.0
+},
+"w152121612": {
+"wall": "d4cdc4",
+"w": 1.6
+},
+"w152184604": {
+"wall": "b09f84",
+"mat": "tiles",
+"w": 2.3,
+"ground": "shop",
+"gcol": "7a3a34"
+},
+"w152184594": {
+"wall": "cfcabb",
+"mat": "tiles",
+"w": 2.2,
+"ground": "shop",
+"gcol": "8f8a80"
+},
+"w152182344": {
+"wall": "cdd0d2",
+"w": 2.5,
+"hi": 2.3,
+"ground": "shop",
+"gcol": "5b6064"
+},
+"w152184079": {
+"wall": "e4dcc4",
+"trim": 1,
+"balcony": "iron",
+"every": 3
+},
+"r2055141": {
+"wall": "e4dcc4",
+"trim": 1,
+"balcony": "iron",
+"every": 3
+},
+"w152184602": {
+"wall": "e4dcc4",
+"trim": 1,
+"balcony": "iron",
+"every": 3
+},
+"w152184595": {
+"wall": "c8c6be",
+"mat": "tiles",
+"balcony": "iron",
+"every": 3,
+"w": 2.0
+},
+"w152184593": {
+"wall": "c0b393",
+"mat": "tiles",
+"w": 2.3,
+"ground": "stone",
+"gcol": "b3a688"
+},
+"w152184596": {
+"wall": "c0b393",
+"mat": "tiles",
+"w": 2.3,
+"ground": "stone",
+"gcol": "b3a688"
+},
+"w152184597": {
+"wall": "c0b393",
+"mat": "tiles",
+"w": 2.3,
+"ground": "stone",
+"gcol": "b3a688"
+},
+"w947202639": {
+"wall": "e4e4e0",
+"frame": "2e3236",
+"balcony": "french",
+"every": 1,
+"w": 2.2,
+"hi": 2.7,
+"ground": "shop",
+"gcol": "8a8a88"
+},
+"w152102264": {
+"wall": "8f8f8c",
+"w": 1.7
+},
+"w152102262": {
+"wall": "8d8e96",
+"ground": "stone",
+"gcol": "858892",
+"w": 1.6
+},
+"r2055113": {
+"wall": "8d8e96",
+"ground": "stone",
+"gcol": "858892",
+"w": 1.6
+},
+"w152181649": {
+"wall": "e0ddd0",
+"w": 2.2,
+"ground": "stone",
+"gcol": "6b5148"
+},
+"w152181650": {
+"wall": "8d7c66",
+"balcony": "solid",
+"bcol": "8d8070",
+"every": 2,
+"w": 1.6
+},
+"w96507693": {
+"wall": "d8d3c6",
+"trim": 1,
+"arches": 1,
+"ground": "stone",
+"gcol": "b06a62"
+},
+"w1055691152": {
+"wall": "d9d4c6",
+"ground": "stone",
+"gcol": "b56e66",
+"w": 1.8
+},
+"w152181651": {
+"wall": "dcdad4",
+"balcony": "iron",
+"every": 2
+},
+"w152125849": {
+"wall": "b4aa9a",
+"ground": "stone",
+"gcol": "9e9486",
+"w": 1.6
+},
+"w152125843": {
+"wall": "b9b0a4",
+"balcony": "iron",
+"every": 3
+},
+"w152107779": {
+"wall": "dcdcdc",
+"w": 1.7
+},
+"r2054583": {
+"wall": "dcdcdc",
+"w": 1.7
+},
+"w152109677": {
+"wall": "a9c49a",
+"balcony": "iron",
+"every": 2
+},
+"w152111046": {
+"wall": "cdbfb2",
+"balcony": "iron",
+"every": 2
+},
+"w84219281": {
+"wall": "d2c19a",
+"w": 2.4
+},
+"w152102254": {
+"wall": "bdb5a2",
+"ground": "stone",
+"gcol": "5a5c60",
+"w": 1.8
+},
+"r14085476": {
+"wall": "cfd0d0",
+"balcony": "iron",
+"every": 3
+},
+"w152111047": {
+"wall": "d9cc9c",
+"trim": 1,
+"ground": "shop",
+"gcol": "96918a",
+"w": 1.6
+},
+"w152111040": {
+"wall": "dcd8cc",
+"band": "d2b27c",
+"balcony": "iron",
+"every": 2,
+"ground": "stone",
+"gcol": "c2c2c0"
+},
+"w152111041": {
+"wall": "d4d0c4",
+"balcony": "iron",
+"every": 2
+},
+"w152111043": {
+"wall": "b98a6c",
+"balcony": "iron",
+"every": 3
+},
+"w152125848": {
+"wall": "d6ceb8",
+"w": 2.1
+},
+"w152125846": {
+"wall": "d4c49c",
+"balcony": "iron",
+"every": 2,
+"w": 1.7
+},
+"w152181652": {
+"wall": "d8d8d2",
+"balcony": "iron",
+"every": 3
+},
+"w152181653": {
+"wall": "d8d0bc",
+"balcony": "iron",
+"every": 1,
+"w": 1.9,
+"ground": "stone",
+"gcol": "c9bfa8"
+},
+"w96507694": {
+"wall": "9a9488",
+"ground": "stone",
+"gcol": "c8b184"
+},
+"w96507716": {
+"wall": "a2a5ac",
+"balcony": "iron",
+"every": 3
+},
+"w152094255": {
+"wall": "9a5a44",
+"mat": "brick",
+"balcony": "solid",
+"bcol": "b0aca4",
+"every": 2,
+"ground": "shop",
+"gcol": "5e3a30"
+},
+"r12160344": {
+"wall": "dedccf",
+"trim": 1,
+"ground": "stone",
+"gcol": "d0cdbf",
+"w": 1.3,
+"roof": "8d8f8c"
+},
+"w28513113": {
+"wall": "d9c08a",
+"trim": 1,
+"ground": "shop",
+"gcol": "c9b17c",
+"w": 1.2,
+"roof": "8a4a36"
+},
+"w28513114": {
+"wall": "d8b98c",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"ground": "shop",
+"gcol": "b99a76",
+"w": 1.2,
+"roof": "9a4c34"
+},
+"w30332780": {
+"wall": "dcc6a0",
+"trim": 1,
+"ground": "stone",
+"gcol": "d2bb94",
+"w": 1.2
+},
+"w30332778": {
+"wall": "dcc6a0",
+"trim": 1,
+"ground": "stone",
+"gcol": "d2bb94",
+"w": 1.2
+},
+"w858337229": {
+"wall": "b9a27c",
+"trim": 1,
+"balcony": "iron",
+"every": 5,
+"ground": "shop",
+"gcol": "a08a68",
+"w": 1.2
+},
+"w397730199": {
+"wall": "b87a5c",
+"mat": "brick",
+"trim": 1,
+"frame": "ece6da",
+"w": 1.3,
+"ground": "stone",
+"gcol": "cfc6b4",
+"roof": "6a7470"
+},
+"w397730197": {
+"wall": "dedad0",
+"trim": 1,
+"w": 1.2
+},
+"w337894370": {
+"wall": "dcd3ba",
+"trim": 1,
+"ground": "stone",
+"gcol": "d5cbb0",
+"w": 1.4
+},
+"w337894371": {
+"wall": "dcd3ba",
+"trim": 1,
+"ground": "stone",
+"gcol": "d5cbb0",
+"w": 1.4
+},
+"w29093788": {
+"wall": "a87a50",
+"mat": "brick",
+"balcony": "solid",
+"bcol": "a87c55",
+"every": 1,
+"w": 1.8
+},
+"w29093781": {
+"wall": "d6d3c8",
+"trim": 1,
+"w": 1.3,
+"ground": "stone",
+"gcol": "c8c4b8"
+},
+"w1093110595": {
+"wall": "cfcabc",
+"balcony": "iron",
+"every": 1,
+"w": 1.7
+},
+"r2001847": {
+"wall": "c08a74",
+"trim": 1,
+"frame": "e6dccb",
+"w": 1.1,
+"roof": "7a5a50",
+"ground": "stone",
+"gcol": "b58a78"
+},
+"r1831090": {
+"wall": "d8c79a",
+"trim": 1,
+"w": 1.2,
+"roof": "7c8a80"
+},
+"r1831089": {
+"wall": "dcd0ae",
+"mat": "stone",
+"trim": 1,
+"arches": 1,
+"frame": "5a3a2c",
+"ground": "stone",
+"gcol": "cdbf9c",
+"w": 1.4,
+"balcony": "iron",
+"every": 4
+},
+"w29093786": {
+"wall": "c4bda8",
+"mat": "stone",
+"trim": 1,
+"arches": 1,
+"ground": "stone",
+"gcol": "b8b09b",
+"w": 1.4
+},
+"w775060195": {
+"wall": "d8b98c",
+"trim": 1,
+"ground": "shop",
+"gcol": "b99a76",
+"w": 1.2,
+"roof": "9a4c34"
+},
+"w28513116": {
+"wall": "dcd8cc",
+"trim": 1,
+"ground": "shop",
+"gcol": "cfc8b8",
+"w": 1.1,
+"roof": "a8543a"
+},
+"w818770859": {
+"wall": "b89f80",
+"trim": 1,
+"ground": "shop",
+"gcol": "a08868",
+"w": 1.1,
+"roof": "7c4432"
+},
+"w28513117": {
+"wall": "d8c17a",
+"trim": 1,
+"ground": "shop",
+"gcol": "c8b070",
+"w": 1.1,
+"roof": "9a5038"
+},
+"w28513118": {
+"wall": "c89a58",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"ground": "shop",
+"gcol": "8e7450",
+"w": 1.1,
+"roof": "9a5038"
+},
+"w28513100": {
+"wall": "dcc9c2",
+"trim": 1,
+"ground": "shop",
+"gcol": "cbb8b0",
+"w": 1.3
+},
+"w28513101": {
+"wall": "dcc9c2",
+"trim": 1,
+"ground": "shop",
+"gcol": "cbb8b0",
+"w": 1.3
+},
+"r11634086": {
+"wall": "d8d0b8",
+"mat": "stone",
+"trim": 1,
+"arches": 1,
+"ground": "stone",
+"gcol": "c9c0a6",
+"w": 1.4
+},
+"w818776825": {
+"wall": "dcc48e",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"ground": "shop",
+"gcol": "cdb27c",
+"w": 1.3
+},
+"w1093165143": {
+"wall": "cdc6b6",
+"mat": "tiles",
+"w": 2.0,
+"ground": "stone",
+"gcol": "c2b8a2"
+},
+"w1093165142": {
+"wall": "dfe0de",
+"w": 1.5,
+"ground": "stone",
+"gcol": "c4b8a0"
+},
+"w28841769": {
+"wall": "8a8274",
+"w": 2.0,
+"ground": "shop",
+"gcol": "6e675c"
+},
+"w28841764": {
+"wall": "8c6a54",
+"mat": "brick",
+"w": 1.5,
+"frame": "e8e2d6",
+"trim": 1
+},
+"w539218053": {
+"wall": "e6e6e2",
+"w": 1.4,
+"pitch": 2.4,
+"pent": "5a7f9a",
+"ground": "shop",
+"gcol": "d8d8d4"
+},
+"w28841762": {
+"wall": "b9b2a2",
+"balcony": "iron",
+"every": 2
+},
+"w1092926304": {
+"wall": "d8d4c6",
+"balcony": "solid",
+"bcol": "e2dfd6",
+"every": 2,
+"w": 2.1,
+"ground": "stone",
+"gcol": "6f6a60"
+},
+"w293975276": {
+"wall": "dcd5bc",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"w": 1.7
+},
+"w293975275": {
+"wall": "c9d0dc",
+"trim": 1,
+"balcony": "iron",
+"every": 4
+},
+"w157243184": {
+"wall": "e6dfc6",
+"mat": "stone",
+"trim": 1,
+"ground": "stone",
+"gcol": "d8cfb4",
+"w": 1.5
+},
+"w1092926313": {
+"wall": "e6e0cc",
+"trim": 1,
+"ground": "stone",
+"gcol": "9e9684",
+"w": 1.5
+},
+"w157243185": {
+"wall": "e2dcc8",
+"trim": 1,
+"w": 1.4
+},
+"w328271383": {
+"wall": "a8685a",
+"mat": "tiles",
+"w": 2.0,
+"balcony": "glass",
+"every": 2
+},
+"r4590957": {
+"wall": "dedad0",
+"trim": 1,
+"balcony": "iron",
+"every": 2,
+"ground": "shop",
+"gcol": "b8b2a8"
+},
+"w27469103": {
+"wall": "cbb898",
+"w": 1.5,
+"ground": "shop",
+"gcol": "7a7468"
+},
+"w152118495": {
+"wall": "a89a80",
+"w": 2.0,
+"ground": "stone",
+"gcol": "9a8d76"
+},
+"w152118485": {
+"wall": "b0a48c",
+"w": 1.8
+},
+"w152109676": {
+"wall": "d8d2be",
+"trim": 1,
+"ground": "stone",
+"gcol": "c4bca4"
+},
+"w1055704853": {
+"wall": "dcdad4",
+"trim": 1,
+"frame": "4a4440",
+"ground": "shop",
+"gcol": "cfccc4",
+"w": 1.4
+},
+"w152113658": {
+"wall": "6e6860",
+"balcony": "iron",
+"every": 2,
+"ground": "stone",
+"gcol": "5e5a54",
+"w": 1.6
+},
+"w152113668": {
+"wall": "d5d2c6",
+"trim": 1,
+"balcony": "iron",
+"every": 2,
+"ground": "stone",
+"gcol": "c4c0b2"
+},
+"w28010981": {
+"wall": "9d9484",
+"mat": "tiles",
+"w": 2.0
+},
+"r14085405": {
+"wall": "b09c80",
+"trim": 1,
+"arches": 1,
+"ground": "stone",
+"gcol": "a89478",
+"w": 1.5
+},
+"w152102251": {
+"wall": "dfe0de",
+"w": 1.9,
+"ground": "stone",
+"gcol": "8c9098"
+},
+"w28513106": {
+"wall": "d6bb80",
+"trim": 1,
+"ground": "shop",
+"gcol": "c2a870",
+"w": 1.2
+},
+"w28513107": {
+"wall": "b8b8ae",
+"trim": 1,
+"ground": "shop",
+"gcol": "a8a89e",
+"w": 1.2
+},
+"w28513108": {
+"wall": "cfa8aa",
+"trim": 1,
+"arches": 1,
+"ground": "stone",
+"gcol": "c0989a",
+"w": 1.2
+},
+"w28513109": {
+"wall": "e0e0e0",
+"trim": 1,
+"ground": "shop",
+"gcol": "cfcfcc",
+"w": 1.4
+},
+"w28513086": {
+"wall": "c4b8a0",
+"trim": 1,
+"ground": "shop",
+"gcol": "8f8672",
+"w": 1.4
+},
+"w28513085": {
+"wall": "b8706a",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"ground": "shop",
+"gcol": "4a3030",
+"w": 1.3,
+"roof": "5a3c34"
+},
+"w818770857": {
+"wall": "d8d8d6",
+"trim": 1,
+"ground": "shop",
+"gcol": "9a9690",
+"w": 1.3
+},
+"w28841766": {
+"wall": "dcc68e",
+"trim": 1,
+"balcony": "iron",
+"every": 2,
+"ground": "shop",
+"gcol": "a88c5e",
+"w": 1.3
+},
+"w28841767": {
+"wall": "dcc68e",
+"trim": 1,
+"balcony": "iron",
+"every": 2,
+"ground": "shop",
+"gcol": "a88c5e",
+"w": 1.3
+},
+"w707926798": {
+"wall": "dfd6c2",
+"trim": 1,
+"ground": "stone",
+"gcol": "b88c62",
+"w": 1.2
+},
+"w28841765": {
+"wall": "6e6254",
+"mat": "brick",
+"balcony": "french",
+"every": 2,
+"ground": "shop",
+"gcol": "7a5a48",
+"w": 1.6,
+"frame": "b8c0c4"
+},
+"w84219278": {
+"wall": "c9ad86",
+"balcony": "solid",
+"bcol": "c49a5e",
+"every": 2,
+"ground": "stone",
+"gcol": "c48a6a",
+"w": 1.8
+},
+"w84219240": {
+"wall": "cbbd94",
+"w": 1.6
+},
+"r14084035": {
+"wall": "cbbd94",
+"w": 1.6
+},
+"w84219245": {
+"wall": "8c857a",
+"balcony": "solid",
+"bcol": "a8a196",
+"every": 4,
+"w": 2.4,
+"hi": 2.4
+},
+"w84219263": {
+"wall": "b0a27c",
+"w": 2.3
+},
+"w84219248": {
+"wall": "a89f90",
+"w": 2.0
+},
+"w28079089": {
+"wall": "dcdcd8",
+"balcony": "iron",
+"every": 1,
+"ground": "shop",
+"gcol": "8a4a44",
+"w": 1.8
+},
+"w152191879": {
+"wall": "b8b0a0",
+"balcony": "iron",
+"every": 3,
+"ground": "shop",
+"gcol": "5e3a34",
+"w": 1.9
+},
+"w152191877": {
+"wall": "bda888",
+"balcony": "iron",
+"every": 1,
+"ground": "shop",
+"gcol": "3e3a38",
+"w": 2.0
+},
+"w28841779": {
+"wall": "a89f92",
+"mat": "tiles",
+"ground": "stone",
+"gcol": "b39c74",
+"w": 1.8
+},
+"w28095165": {
+"wall": "b5a898",
+"w": 1.7,
+"ground": "stone",
+"gcol": "9c9080"
+},
+"w294032346": {
+"wall": "b5a898",
+"w": 1.7,
+"ground": "stone",
+"gcol": "9c9080"
+},
+"w28841784": {
+"wall": "bcb5a6",
+"trim": 1,
+"w": 1.5,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "a9a190"
+},
+"w28841783": {
+"wall": "bcb5a6",
+"trim": 1,
+"w": 1.5,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "a9a190"
+},
+"w28841786": {
+"wall": "d8c6a0",
+"w": 1.7
+},
+"w30621650": {
+"wall": "cfc8b2",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "c4bca4",
+"w": 1.4
+},
+"w30621649": {
+"wall": "9c9282",
+"trim": 1,
+"w": 1.5,
+"ground": "stone",
+"gcol": "8e8474"
+},
+"w28841785": {
+"wall": "bfa67c",
+"mat": "stone",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "b09a74",
+"w": 1.3
+},
+"w27568844": {
+"wall": "dcd0ae",
+"trim": 1,
+"ground": "shop",
+"gcol": "b8ac8e",
+"w": 1.3
+},
+"w27568846": {
+"wall": "bfa09c",
+"trim": 1,
+"ground": "shop",
+"gcol": "5a7a6c",
+"w": 1.3
+},
+"w28251553": {
+"wall": "d8a868",
+"trim": 1,
+"ground": "stone",
+"gcol": "cf9c5c",
+"w": 1.3
+},
+"w27568847": {
+"wall": "e0d9b0",
+"ground": "shop",
+"gcol": "cfc694",
+"w": 1.3
+},
+"w334199221": {
+"wall": "a49f96",
+"mat": "stone",
+"trim": 1,
+"ground": "stone",
+"gcol": "9a8a7a",
+"w": 1.4
+},
+"w27568845": {
+"wall": "a6adb8",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"ground": "shop",
+"gcol": "98a0ac",
+"w": 1.4
+},
+"w771565831": {
+"wall": "cfc6ae",
+"trim": 1,
+"ground": "shop",
+"gcol": "b8ae96",
+"w": 1.3
+},
+"w28923910": {
+"wall": "b89c90",
+"ground": "shop",
+"gcol": "9c8478",
+"w": 1.3
+},
+"w28923907": {
+"wall": "d8d2c2",
+"mat": "stone",
+"trim": 1,
+"ground": "shop",
+"gcol": "c4bca8",
+"w": 1.3
+},
+"w28095156": {
+"wall": "e2ddd0",
+"trim": 1,
+"balcony": "iron",
+"every": 5,
+"ground": "shop",
+"gcol": "d0cabb",
+"w": 1.2
+},
+"w28751569": {
+"wall": "e6e2cc",
+"ground": "shop",
+"gcol": "dcd8c4",
+"w": 1.4
+},
+"w28095148": {
+"wall": "c8c4bc",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "shop",
+"gcol": "b4b0a8",
+"w": 1.4
+},
+"w28610259": {
+"wall": "c4b494",
+"mat": "stone",
+"trim": 1,
+"ground": "shop",
+"gcol": "b0a080",
+"w": 1.8
+},
+"w28108685": {
+"wall": "a88c66",
+"mat": "stone",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"ground": "shop",
+"gcol": "6a5a48",
+"w": 1.3
+},
+"w28108683": {
+"wall": "8f7450",
+"mat": "stone",
+"trim": 1,
+"ground": "shop",
+"gcol": "cdb27c",
+"w": 1.3
+},
+"w30108900": {
+"wall": "d0c8b4",
+"ground": "stone",
+"gcol": "c0b6a0",
+"w": 1.6
+},
+"r9869002": {
+"wall": "c0b89c",
+"w": 1.6,
+"balcony": "iron",
+"every": 5
+},
+"w503374432": {
+"wall": "b0a694",
+"ground": "stone",
+"gcol": "a49a88",
+"w": 1.5
+},
+"w89173206": {
+"wall": "e0e0dc",
+"w": 1.7
+},
+"w89173283": {
+"wall": "d0ccc6",
+"mat": "tiles",
+"frame": "2e3236",
+"balcony": "glass",
+"every": 2,
+"w": 1.9,
+"hi": 2.6,
+"ground": "shop",
+"gcol": "3c4044"
+},
+"w32132425": {
+"wall": "bca88a",
+"mat": "tiles",
+"frame": "3a4046",
+"balcony": "glass",
+"every": 2,
+"w": 2.4,
+"ground": "stone",
+"gcol": "a8967a"
+},
+"w101302007": {
+"wall": "bca88a",
+"mat": "tiles",
+"frame": "3a4046",
+"balcony": "glass",
+"every": 2,
+"w": 2.4,
+"ground": "stone",
+"gcol": "a8967a"
+},
+"w101302006": {
+"wall": "bca88a",
+"mat": "tiles",
+"frame": "3a4046",
+"balcony": "glass",
+"every": 2,
+"w": 2.4,
+"ground": "stone",
+"gcol": "a8967a"
+},
+"w30620659": {
+"wall": "b0b4aa",
+"trim": 1,
+"ground": "shop",
+"gcol": "9a9e94",
+"w": 1.3
+},
+"r12314816": {
+"wall": "85878a",
+"mat": "stone",
+"frame": "4a4e52",
+"w": 2.3,
+"pitch": 3.0,
+"ground": "shop",
+"gcol": "74767a"
+},
+"r71489": {
+"wall": "85878a",
+"mat": "stone",
+"frame": "4a4e52",
+"w": 2.3,
+"pitch": 3.0,
+"ground": "shop",
+"gcol": "74767a"
+},
+"w30620658": {
+"wall": "c9bfa4",
+"mat": "stone",
+"trim": 1,
+"arches": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "b8ae94",
+"w": 1.3
+},
+"w764112502": {
+"wall": "c8c4b8",
+"trim": 1,
+"frame": "33373a",
+"w": 2.4,
+"hi": 2.7,
+"ground": "shop",
+"gcol": "a83a34"
+},
+"w764112503": {
+"wall": "e2e0d8",
+"trim": 1,
+"ground": "shop",
+"gcol": "d0cec6",
+"w": 1.2
+},
+"r63666": {
+"wall": "b0b0ac",
+"mat": "stone",
+"frame": "4a4e50",
+"w": 2.0,
+"pitch": 2.8,
+"ground": "shop",
+"gcol": "9a9a96"
+},
+"w1525889867": {
+"wall": "5a6a74",
+"mat": "metal",
+"frame": "8a9298",
+"w": 2.9,
+"lo": 0.12,
+"hi": 2.95,
+"ground": "shop",
+"gcol": "3a4a50"
+},
+"r5846042": {
+"wall": "a89a8a",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "8a7060",
+"w": 1.4
+},
+"w1026841161": {
+"wall": "8c8474",
+"mat": "tiles",
+"w": 2.0
+},
+"w1039999353": {
+"wall": "8c8474",
+"mat": "tiles",
+"w": 2.0
+},
+"w1092847115": {
+"wall": "8c8474",
+"mat": "tiles",
+"w": 2.0
+},
+"w460520426": {
+"wall": "a9a59e",
+"mat": "tiles",
+"frame": "3a3e42",
+"balcony": "glass",
+"every": 2,
+"w": 1.8,
+"ground": "shop",
+"gcol": "8a4e3c"
+},
+"w460519941": {
+"wall": "c4c2bc",
+"mat": "tiles",
+"frame": "3a3e42",
+"balcony": "glass",
+"every": 2,
+"w": 2.0,
+"band": "8a4e3c",
+"ground": "shop",
+"gcol": "4a4c4e"
+},
+"w460517482": {
+"wall": "c4c2bc",
+"mat": "tiles",
+"frame": "3a3e42",
+"balcony": "glass",
+"every": 2,
+"w": 2.0,
+"band": "8a4e3c",
+"ground": "shop",
+"gcol": "4a4c4e"
+},
+"w89173216": {
+"wall": "e2d9c0",
+"trim": 1,
+"arches": 1,
+"w": 1.4
+},
+"w89173242": {
+"wall": "e0dfd6",
+"balcony": "iron",
+"every": 4,
+"w": 1.6
+},
+"w886788999": {
+"wall": "e0dfd6",
+"balcony": "iron",
+"every": 4,
+"w": 1.6
+},
+"w89173323": {
+"wall": "b4814e",
+"mat": "tiles",
+"frame": "2e3236",
+"w": 1.5,
+"pitch": 2.3,
+"pent": "3a3e40",
+"ground": "shop",
+"gcol": "9a6c40"
+},
+"w590197789": {
+"wall": "2e3134",
+"mat": "metal",
+"frame": "5a7a80",
+"w": 2.0,
+"ground": "shop",
+"gcol": "3c5a60"
+},
+"w89173265": {
+"wall": "e4e0d2",
+"balcony": "iron",
+"every": 2,
+"w": 1.7
+},
+"w89173271": {
+"wall": "e4e0d2",
+"balcony": "iron",
+"every": 2,
+"w": 1.7
+},
+"w89173209": {
+"wall": "e4e0d2",
+"balcony": "iron",
+"every": 2,
+"w": 1.7
+},
+"w30241310": {
+"wall": "b08c62",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "a07e58",
+"w": 1.3
+},
+"w341813016": {
+"wall": "cfd2d2",
+"mat": "tiles",
+"frame": "3a4044",
+"w": 2.4,
+"ground": "shop",
+"gcol": "5a6064"
+},
+"w30241298": {
+"wall": "c4ae86",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"w": 1.7,
+"ground": "stone",
+"gcol": "b09a74"
+},
+"r68308": {
+"wall": "dcdedf",
+"trim": 1,
+"ground": "shop",
+"gcol": "b4b4b2",
+"w": 1.2
+},
+"w30241319": {
+"wall": "cbbfa4",
+"band": "9c8c74",
+"balcony": "solid",
+"bcol": "9a907e",
+"every": 2,
+"ground": "shop",
+"gcol": "2e6a3a",
+"w": 1.6
+},
+"w30241308": {
+"wall": "a88c60",
+"trim": 1,
+"ground": "shop",
+"gcol": "8c7450",
+"w": 1.2
+},
+"w1026543024": {
+"wall": "d2cbb8",
+"trim": 1,
+"balcony": "iron",
+"every": 5,
+"ground": "shop",
+"gcol": "c2baa6",
+"w": 1.3
+},
+"w30258346": {
+"wall": "a89c8c",
+"balcony": "solid",
+"bcol": "b4aa9a",
+"every": 3,
+"w": 1.7
+},
+"w30258344": {
+"wall": "a89c8c",
+"balcony": "solid",
+"bcol": "b4aa9a",
+"every": 3,
+"w": 1.7
+},
+"w30258349": {
+"wall": "a89c8c",
+"balcony": "solid",
+"bcol": "b4aa9a",
+"every": 3,
+"w": 1.7
+},
+"w30258347": {
+"wall": "9a8478",
+"balcony": "glass",
+"every": 2,
+"w": 1.7
+},
+"w104535673": {
+"wall": "dcdedc",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"ground": "stone",
+"gcol": "ccceca",
+"w": 1.2
+},
+"w1026211415": {
+"wall": "74787a",
+"mat": "brick",
+"balcony": "iron",
+"every": 2,
+"w": 1.6,
+"ground": "shop",
+"gcol": "c8c8c4"
+},
+"w104535682": {
+"wall": "d4cfba",
+"balcony": "iron",
+"every": 3,
+"w": 1.5
+},
+"w104535678": {
+"wall": "cfccc2",
+"mat": "tiles",
+"w": 2.1
+},
+"w1026211426": {
+"wall": "cfcabb",
+"frame": "7a5a40",
+"w": 1.8
+},
+"w101302511": {
+"wall": "cfcfca",
+"trim": 1,
+"ground": "stone",
+"gcol": "8c8c8a",
+"w": 1.5
+},
+"w101302505": {
+"wall": "cfcfca",
+"trim": 1,
+"ground": "stone",
+"gcol": "8c8c8a",
+"w": 1.5
+},
+"w1026211405": {
+"wall": "bca67e",
+"trim": 1,
+"balcony": "iron",
+"every": 2,
+"ground": "shop",
+"gcol": "8c7a5c",
+"w": 1.3
+},
+"w33760221": {
+"wall": "b0b0b0",
+"w": 1.6
+},
+"r13740647": {
+"wall": "cfc8b8",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "bfb8a8",
+"w": 1.5
+},
+"w630544018": {
+"wall": "c0c0c4",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"w": 1.4
+},
+"w1026211408": {
+"wall": "c0c0c4",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"w": 1.4
+},
+"w104535676": {
+"wall": "dcd098",
+"w": 1.4,
+"ground": "stone",
+"gcol": "b8b6ae"
+},
+"r1566190": {
+"wall": "d2ccc0",
+"trim": 1,
+"ground": "shop",
+"gcol": "c2baaa",
+"w": 1.4
+},
+"w964367375": {
+"wall": "d8cfb0",
+"trim": 1,
+"balcony": "french",
+"every": 2,
+"ground": "stone",
+"gcol": "cdc2a0",
+"w": 1.6
+},
+"w964367392": {
+"wall": "d8cfb0",
+"trim": 1,
+"balcony": "french",
+"every": 2,
+"ground": "stone",
+"gcol": "cdc2a0",
+"w": 1.6
+},
+"w964367378": {
+"wall": "d6d0bc",
+"w": 1.8,
+"balcony": "iron",
+"every": 3
+},
+"w964367385": {
+"wall": "d6d0bc",
+"w": 1.8,
+"balcony": "iron",
+"every": 3
+},
+"r13747681": {
+"wall": "dcd6c8",
+"w": 1.8,
+"ground": "shop",
+"gcol": "8a4a44"
+},
+"w266238052": {
+"wall": "dcd6c8",
+"w": 1.8,
+"ground": "shop",
+"gcol": "8a4a44"
+},
+"w145120366": {
+"wall": "e0dccf",
+"w": 2.4
+},
+"r2070918": {
+"wall": "dcd2a4",
+"w": 1.4,
+"trim": 1
+},
+"w101302504": {
+"wall": "c8c0b0",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "b4ac9c",
+"w": 1.3
+},
+"w89173303": {
+"wall": "a49a8a",
+"w": 2.3,
+"ground": "shop",
+"gcol": "8a8478"
+},
+"w89173366": {
+"wall": "ccac62",
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "b89a5a",
+"w": 1.6
+},
+"w89173360": {
+"wall": "ccac62",
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "b89a5a",
+"w": 1.6
+},
+"w89173272": {
+"wall": "cfd0d0",
+"balcony": "glass",
+"every": 1,
+"w": 1.8,
+"ground": "shop",
+"gcol": "a86a4c"
+},
+"w89173214": {
+"wall": "cfd0d0",
+"balcony": "glass",
+"every": 1,
+"w": 1.8,
+"ground": "shop",
+"gcol": "a86a4c"
+},
+"w89173217": {
+"wall": "c4c8cc",
+"balcony": "solid",
+"bcol": "d4d8da",
+"every": 1,
+"w": 1.7,
+"ground": "shop",
+"gcol": "7a5a48"
+},
+"w89173236": {
+"wall": "8a5a48",
+"mat": "brick",
+"balcony": "iron",
+"every": 4,
+"w": 1.5
+},
+"w152197822": {
+"wall": "ccbf98",
+"w": 1.9,
+"ground": "stone",
+"gcol": "b8a27c"
+},
+"w152197820": {
+"wall": "c8c6b8",
+"band": "9c9c94",
+"w": 1.6
+},
+"w152197815": {
+"wall": "c8c6b8",
+"band": "9c9c94",
+"w": 1.6
+},
+"w152198413": {
+"wall": "c8c6b8",
+"band": "9c9c94",
+"w": 1.6
+},
+"w152198419": {
+"wall": "8c8478",
+"w": 1.7
+},
+"w151600622": {
+"wall": "dedfe0",
+"w": 1.7,
+"ground": "stone",
+"gcol": "8c8884"
+},
+"w151600640": {
+"wall": "d6cfb8",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"w": 1.3,
+"ground": "stone",
+"gcol": "c4bca4"
+},
+"w152196960": {
+"wall": "bcae90",
+"trim": 1,
+"balcony": "iron",
+"every": 2,
+"w": 1.4
+},
+"w151600634": {
+"wall": "bcae90",
+"trim": 1,
+"balcony": "iron",
+"every": 2,
+"w": 1.4
+},
+"w152197819": {
+"wall": "d6d2c4",
+"balcony": "iron",
+"every": 2,
+"w": 1.6
+},
+"w152197824": {
+"wall": "7c7466",
+"balcony": "iron",
+"every": 1,
+"w": 1.6
+},
+"w266047745": {
+"wall": "a39a88",
+"balcony": "iron",
+"every": 2,
+"w": 2.0
+},
+"w141212162": {
+"wall": "cfc8b2",
+"balcony": "solid",
+"bcol": "c4bca4",
+"every": 3,
+"w": 1.6
+},
+"w141212160": {
+"wall": "d8d8d4",
+"balcony": "solid",
+"bcol": "cfcfca",
+"every": 3,
+"w": 1.5
+},
+"w141212157": {
+"wall": "d8d8d4",
+"balcony": "solid",
+"bcol": "cfcfca",
+"every": 3,
+"w": 1.5
+},
+"w152196959": {
+"wall": "d9d5c6",
+"frame": "5a3a2c",
+"balcony": "iron",
+"every": 3,
+"w": 1.5,
+"ground": "stone",
+"gcol": "c4bfae"
+},
+"w152196958": {
+"wall": "d9d5c6",
+"frame": "5a3a2c",
+"balcony": "iron",
+"every": 3,
+"w": 1.5,
+"ground": "stone",
+"gcol": "c4bfae"
+},
+"w152201090": {
+"wall": "cfcfd4",
+"balcony": "iron",
+"every": 2,
+"w": 1.6
+},
+"w152201091": {
+"wall": "aaa08e",
+"w": 1.8
+},
+"w32125678": {
+"wall": "a88460",
+"mat": "stone",
+"frame": "2a3034",
+"w": 2.5,
+"lo": 0.12,
+"hi": 2.9,
+"pitch": 3.6,
+"ground": "shop",
+"gcol": "a07c58"
+},
+"w137314593": {
+"wall": "9a9da0",
+"band": "55585c",
+"w": 1.8,
+"ground": "shop",
+"gcol": "5a5a58"
+},
+"w137314502": {
+"wall": "dfe1e2",
+"trim": 1,
+"balcony": "iron",
+"every": 2,
+"ground": "shop",
+"gcol": "c8caca",
+"w": 1.5
+},
+"w488559220": {
+"wall": "b8a276",
+"w": 2.0,
+"ground": "stone",
+"gcol": "a89268"
+},
+"w1026379504": {
+"wall": "c4b184",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "b4a076",
+"w": 1.4
+},
+"w263929438": {
+"wall": "b4aca0",
+"balcony": "iron",
+"every": 1,
+"ground": "shop",
+"gcol": "8c7c68",
+"w": 1.7
+},
+"w295640562": {
+"wall": "c2b494",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"w": 1.5
+},
+"w156960835": {
+"wall": "c2b494",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"w": 1.5
+},
+"w295640560": {
+"wall": "a89c84",
+"trim": 1,
+"balcony": "iron",
+"every": 5,
+"ground": "shop",
+"gcol": "988c76",
+"w": 1.3
+},
+"w156960833": {
+"wall": "5e6660",
+"mat": "stone",
+"frame": "aab0b0",
+"w": 2.4,
+"ground": "shop",
+"gcol": "4c5450"
+},
+"w28895071": {
+"wall": "bcb29e",
+"mat": "stone",
+"frame": "3a3e40",
+"w": 2.0,
+"ground": "shop",
+"gcol": "a89e8a"
+},
+"w630544022": {
+"wall": "dcd8cc",
+"trim": 1,
+"balcony": "iron",
+"every": 1,
+"ground": "stone",
+"gcol": "d0ccc0",
+"w": 1.4
+},
+"w630543983": {
+"wall": "dcd8cc",
+"trim": 1,
+"balcony": "iron",
+"every": 1,
+"ground": "stone",
+"gcol": "d0ccc0",
+"w": 1.4
+},
+"w732211416": {
+"wall": "dcdee0",
+"w": 2.1,
+"ground": "shop",
+"gcol": "5e6266"
+},
+"w30860215": {
+"wall": "d8dadc",
+"frame": "3a3e42",
+"balcony": "glass",
+"every": 2,
+"w": 1.9,
+"ground": "shop",
+"gcol": "8a8c8e"
+},
+"w996681642": {
+"wall": "a89c74",
+"w": 1.6
+},
+"w732211410": {
+"wall": "d2cbbc",
+"trim": 1,
+"ground": "stone",
+"gcol": "c4bdae",
+"w": 1.4
+},
+"w732211411": {
+"wall": "dad8d0",
+"trim": 1,
+"ground": "stone",
+"gcol": "ccc8bc",
+"w": 1.4
+},
+"w630544005": {
+"wall": "dcdad0",
+"trim": 1,
+"balcony": "iron",
+"every": 2,
+"ground": "stone",
+"gcol": "c8c4b4",
+"w": 1.4
+},
+"w630544014": {
+"wall": "dcdad0",
+"trim": 1,
+"balcony": "iron",
+"every": 2,
+"ground": "stone",
+"gcol": "c8c4b4",
+"w": 1.4
+},
+"w30860212": {
+"wall": "d8dad8",
+"mat": "tiles",
+"frame": "3c4a50",
+"w": 2.7,
+"hi": 2.8,
+"ground": "shop",
+"gcol": "5a6a70"
+},
+"w221947049": {
+"wall": "c0b496",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "aca082",
+"w": 1.4
+},
+"r2070907": {
+"wall": "c0b496",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "aca082",
+"w": 1.4
+},
+"w964387199": {
+"wall": "dcd8c4",
+"trim": 1,
+"w": 1.3
+},
+"w964387197": {
+"wall": "b8babc",
+"balcony": "glass",
+"every": 1,
+"w": 1.9,
+"ground": "shop",
+"gcol": "4a5054"
+},
+"w194448940": {
+"wall": "dcdad2",
+"roof": "7a4234",
+"w": 1.4
+},
+"w194448930": {
+"wall": "cfc8b0",
+"roof": "7a4234",
+"w": 1.2
+},
+"w194448969": {
+"wall": "b4b8bc",
+"mat": "metal",
+"w": 1.0
+},
+"w152206844": {
+"wall": "b0b4b8",
+"w": 1.7,
+"ground": "shop",
+"gcol": "6a8a84"
+},
+"w152206839": {
+"wall": "ccb07c",
+"w": 1.7
+},
+"w253992188": {
+"wall": "c4a874",
+"balcony": "iron",
+"every": 3,
+"frame": "5a4030",
+"w": 1.6
+},
+"w141212184": {
+"wall": "bcbcb8",
+"band": "8e9090",
+"balcony": "glass",
+"every": 2,
+"w": 2.0,
+"hi": 2.35
+},
+"w1082715337": {
+"wall": "c4c0b8",
+"mat": "tiles",
+"frame": "2e3236",
+"w": 2.3,
+"balcony": "glass",
+"every": 2,
+"ground": "shop",
+"gcol": "b4b0a8"
+},
+"w368626243": {
+"wall": "d4d2cc",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "c8c6be",
+"w": 1.4
+},
+"w156960830": {
+"wall": "e2e4e4",
+"mat": "tiles",
+"frame": "3a3e42",
+"w": 1.2,
+"pitch": 2.4,
+"hi": 2.8,
+"ground": "shop",
+"gcol": "d4d6d6"
+},
+"w156960829": {
+"wall": "d8d2bc",
+"mat": "stone",
+"trim": 1,
+"w": 1.4,
+"ground": "stone",
+"gcol": "ccc6b0"
+},
+"w221908761": {
+"wall": "b8b4ac",
+"balcony": "iron",
+"every": 2,
+"w": 1.5
+},
+"w156960831": {
+"wall": "cca868",
+"w": 1.8,
+"ground": "shop",
+"gcol": "6a5238"
+},
+"w996681670": {
+"wall": "d8c67c",
+"trim": 1,
+"frame": "c05a40",
+"arches": 1,
+"ground": "stone",
+"gcol": "ccb970",
+"w": 1.4
+},
+"w996681668": {
+"wall": "d8c67c",
+"trim": 1,
+"frame": "c05a40",
+"arches": 1,
+"ground": "stone",
+"gcol": "ccb970",
+"w": 1.4
+},
+"w174327028": {
+"wall": "b8b4ae",
+"mat": "stone",
+"w": 2.0,
+"ground": "shop",
+"gcol": "a4a09a"
+},
+"w133736825": {
+"wall": "c4a878",
+"mat": "tiles",
+"w": 1.5,
+"ground": "shop",
+"gcol": "5a6a78"
+},
+"w133736821": {
+"wall": "c4a878",
+"mat": "tiles",
+"w": 1.5,
+"ground": "shop",
+"gcol": "5a6a78"
+},
+"w133736834": {
+"wall": "b8a07c",
+"mat": "tiles",
+"w": 1.6,
+"ground": "stone",
+"gcol": "c4a486"
+},
+"w133736833": {
+"wall": "d4cec0",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"w": 1.4
+},
+"w30861525": {
+"wall": "e2e0d8",
+"trim": 1,
+"arches": 1,
+"w": 1.3,
+"ground": "stone",
+"gcol": "d6d4cc"
+},
+"w30861526": {
+"wall": "e2e0d8",
+"trim": 1,
+"arches": 1,
+"w": 1.3,
+"ground": "stone",
+"gcol": "d6d4cc"
+},
+"w996675164": {
+"wall": "e2e0d8",
+"trim": 1,
+"arches": 1,
+"w": 1.3,
+"ground": "stone",
+"gcol": "d6d4cc"
+},
+"w996681677": {
+"wall": "dcdad2",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"w": 1.4
+},
+"w194448971": {
+"wall": "b8b0a4",
+"w": 2.0
+},
+"w194449016": {
+"wall": "a8a294",
+"w": 1.8,
+"ground": "shop",
+"gcol": "7a4236"
+},
+"r63662": {
+"wall": "cdb98c",
+"w": 1.4,
+"roof": "8a4a36"
+},
+"w365887341": {
+"wall": "a05a48",
+"mat": "brick",
+"w": 1.5,
+"trim": 1
+},
+"w1033873131": {
+"wall": "b08a5c",
+"mat": "brick",
+"arches": 1,
+"w": 1.6
+},
+"w365887342": {
+"wall": "b08a5c",
+"mat": "brick",
+"arches": 1,
+"w": 1.6
+},
+"w28131347": {
+"wall": "a9b098",
+"w": 1.6,
+"roof": "5a5650"
+},
+"w303472873": {
+"wall": "bcac8a",
+"w": 1.7
+},
+"w303482083": {
+"wall": "ccbd98",
+"w": 1.6
+},
+"w491822531": {
+"wall": "dcdcd8",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a"
+},
+"w30678633": {
+"wall": "dcdcd8",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a"
+},
+"w491822532": {
+"wall": "dcdcd8",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a"
+},
+"w995963837": {
+"wall": "c8c2c0",
+"w": 1.7
+},
+"w995963859": {
+"wall": "c8c2c0",
+"w": 1.7
+},
+"w30678649": {
+"wall": "c8c2c0",
+"w": 1.7
+},
+"w491303077": {
+"wall": "bcc8cc",
+"w": 1.5
+},
+"w152223407": {
+"wall": "bcc8cc",
+"w": 1.5
+},
+"w152223404": {
+"wall": "bcc8cc",
+"w": 1.5
+},
+"w30678563": {
+"wall": "dfe0dc",
+"w": 1.5
+},
+"w30678564": {
+"wall": "dfe0dc",
+"w": 1.5
+},
+"w152219257": {
+"wall": "cfcbbd",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3
+},
+"w152219258": {
+"wall": "cfcbbd",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3
+},
+"w152219260": {
+"wall": "cfcbbd",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3
+},
+"w152219261": {
+"wall": "cfcbbd",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3
+},
+"w152219262": {
+"wall": "cfcbbd",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3
+},
+"w303484983": {
+"wall": "e0e0de",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.4
+},
+"w152220002": {
+"wall": "dcd09c",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.4
+},
+"w152220001": {
+"wall": "cfc8ba",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.3
+},
+"w152220000": {
+"wall": "cfc8ba",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.3
+},
+"w152219999": {
+"wall": "cfc8ba",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.3
+},
+"w152219998": {
+"wall": "cfc8ba",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.3
+},
+"w151742954": {
+"wall": "cdc4ba",
+"balcony": "iron",
+"every": 2,
+"w": 1.6
+},
+"w151742956": {
+"wall": "dcd9b8",
+"frame": "8a5a30",
+"w": 1.6
+},
+"w151734276": {
+"wall": "c09478",
+"balcony": "solid",
+"bcol": "d0b8a4",
+"every": 2,
+"w": 1.7
+},
+"w151734269": {
+"wall": "c09478",
+"balcony": "solid",
+"bcol": "d0b8a4",
+"every": 2,
+"w": 1.7
+},
+"w854697562": {
+"wall": "7a6a58",
+"mat": "metal",
+"frame": "3a3a38",
+"w": 1.8
+},
+"w329594003": {
+"wall": "7a6a58",
+"mat": "metal",
+"frame": "3a3a38",
+"w": 1.8
+},
+"w25844922": {
+"wall": "3e4448",
+"mat": "metal",
+"frame": "5a6468",
+"w": 2.6,
+"lo": 0.2,
+"hi": 2.85,
+"ground": "shop",
+"gcol": "4a5256"
+},
+"w23555922": {
+"wall": "cec9b6",
+"frame": "5a5f5a",
+"w": 1.2,
+"pitch": 3.2,
+"trim": 1,
+"ground": "stone",
+"gcol": "c2bcab",
+"guess": 1
+},
+"w23589313": {
+"wall": "e7dabd",
+"trim": 1,
+"ground": "stone",
+"gcol": "d5cbb0",
+"w": 1.4,
+"guess": 1
+},
+"w24881925": {
+"wall": "babab1",
+"mat": "tiles",
+"frame": "a06d36",
+"w": 1.35,
+"pitch": 3.3,
+"trim": 1,
+"ground": "stone",
+"gcol": "bdb9ab",
+"guess": 1
+},
+"w24881928": {
+"wall": "dcd6bf",
+"trim": 1,
+"ground": "stone",
+"gcol": "d5cbb0",
+"w": 1.4,
+"guess": 1
+},
+"w24881929": {
+"wall": "c1bcaa",
+"frame": "5a5f5a",
+"w": 1.2,
+"pitch": 3.2,
+"trim": 1,
+"ground": "stone",
+"gcol": "c2bcab",
+"guess": 1
+},
+"w24881931": {
+"wall": "c0a88a",
+"trim": 1,
+"gcol": "a08868",
+"w": 1.1,
+"roof": "7c4432",
+"guess": 1
+},
+"w24881932": {
+"wall": "e0ded5",
+"trim": 1,
+"ground": "stone",
+"gcol": "e8e1d2",
+"w": 1.1,
+"roof": "a8543a",
+"guess": 1
+},
+"w24881935": {
+"wall": "bba47e",
+"trim": 1,
+"balcony": "iron",
+"every": 5,
+"gcol": "a08a68",
+"w": 1.2,
+"phase": 3,
+"guess": 1
+},
+"w24881936": {
+"wall": "cdb084",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"ground": "shop",
+"gcol": "b99a76",
+"w": 1.2,
+"roof": "9a4c34",
+"phase": 3,
+"guess": 1
+},
+"w24881938": {
+"wall": "eae7d8",
+"trim": 1,
+"ground": "stone",
+"gcol": "d0cdbf",
+"w": 1.3,
+"roof": "8d8f8c",
+"guess": 1
+},
+"w24881943": {
+"wall": "d1c6ac",
+"trim": 1,
+"gcol": "d5cbb0",
+"w": 1.4,
+"guess": 1
+},
+"w25886935": {
+"wall": "c3b086",
+"w": 1.4,
+"roof": "8a4a36",
+"guess": 1
+},
+"w25886937": {
+"wall": "985543",
+"mat": "brick",
+"w": 1.5,
+"trim": 1,
+"guess": 1
+},
+"w25897466": {
+"wall": "ab9d8b",
+"balcony": "solid",
+"bcol": "b4aa9a",
+"every": 3,
+"w": 1.7,
+"phase": 0,
+"guess": 1
+},
+"w27568848": {
+"wall": "e4e2d7",
+"trim": 1,
+"balcony": "iron",
+"every": 5,
+"gcol": "d0cabb",
+"w": 1.2,
+"phase": 4,
+"guess": 1
+},
+"w27568849": {
+"wall": "c0a69e",
+"gcol": "9c8478",
+"w": 1.3,
+"guess": 1
+},
+"w27568850": {
+"wall": "d2cec3",
+"trim": 1,
+"balcony": "iron",
+"every": 5,
+"gcol": "d0cabb",
+"w": 1.2,
+"phase": 3,
+"guess": 1
+},
+"w27568851": {
+"wall": "bdbcb6",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"gcol": "b4b0a8",
+"w": 1.4,
+"phase": 0,
+"guess": 1
+},
+"w27568852": {
+"wall": "c1beb8",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"gcol": "b4b0a8",
+"w": 1.4,
+"phase": 1,
+"guess": 1
+},
+"w27568853": {
+"wall": "ceccc5",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "c4bcb0",
+"w": 1.4,
+"phase": 2,
+"guess": 1
+},
+"w27568855": {
+"wall": "9ca3ad",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"ground": "stone",
+"gcol": "a6b2c3",
+"w": 1.4,
+"phase": 1,
+"guess": 1
+},
+"w27568856": {
+"wall": "a8b4c4",
+"trim": 1,
+"every": 4,
+"gcol": "a4a9b3",
+"w": 1.4,
+"guess": 1
+},
+"w27568857": {
+"wall": "a29b90",
+"mat": "stone",
+"trim": 1,
+"ground": "stone",
+"gcol": "9a8a7a",
+"w": 1.4,
+"guess": 1
+},
+"w27584341": {
+"wall": "c4bda6",
+"balcony": "solid",
+"bcol": "9a907e",
+"every": 2,
+"ground": "shop",
+"gcol": "2e6a3a",
+"w": 1.6,
+"phase": 0,
+"guess": 1
+},
+"w28079088": {
+"wall": "c6b394",
+"every": 1,
+"gcol": "c0a884",
+"w": 2.0,
+"guess": 1
+},
+"w28092630": {
+"wall": "ba9154",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"ground": "stone",
+"gcol": "c49654",
+"w": 1.1,
+"roof": "9a5038",
+"phase": 3,
+"guess": 1
+},
+"w28095143": {
+"wall": "eeeed6",
+"ground": "stone",
+"gcol": "eeeace",
+"w": 1.4,
+"guess": 1
+},
+"w28095144": {
+"wall": "c1baae",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "shop",
+"gcol": "b4b0a8",
+"w": 1.4,
+"phase": 2,
+"guess": 1
+},
+"w28095145": {
+"wall": "bab9b5",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"gcol": "b4b0a8",
+"w": 1.4,
+"phase": 2,
+"guess": 1
+},
+"w28095146": {
+"wall": "a99d88",
+"ground": "stone",
+"gcol": "a49a88",
+"w": 1.5,
+"guess": 1
+},
+"w28095147": {
+"wall": "a4adb9",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"ground": "stone",
+"gcol": "a1a8b3",
+"w": 1.4,
+"phase": 2,
+"guess": 1
+},
+"w28095151": {
+"wall": "d4cebb",
+"ground": "stone",
+"gcol": "c0b6a0",
+"w": 1.6,
+"guess": 1
+},
+"w28095152": {
+"wall": "9ca5b2",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"ground": "stone",
+"gcol": "9aa2ae",
+"w": 1.4,
+"phase": 3,
+"guess": 1
+},
+"w28095159": {
+"wall": "d5c9b1",
+"ground": "stone",
+"gcol": "c0b6a0",
+"w": 1.6,
+"guess": 1
+},
+"w28095161": {
+"wall": "d1b87f",
+"trim": 1,
+"ground": "stone",
+"gcol": "d3b67b",
+"w": 1.2,
+"guess": 1
+},
+"w28095162": {
+"wall": "e3d9c8",
+"trim": 1,
+"balcony": "iron",
+"every": 5,
+"gcol": "d0cabb",
+"w": 1.2,
+"phase": 3,
+"guess": 1
+},
+"w28095163": {
+"wall": "c5c0a7",
+"w": 1.6,
+"balcony": "iron",
+"every": 5,
+"phase": 0,
+"guess": 1
+},
+"w28095164": {
+"wall": "b3a390",
+"w": 1.7,
+"ground": "stone",
+"gcol": "9c9080",
+"guess": 1
+},
+"w28095166": {
+"wall": "ad9f8f",
+"w": 1.7,
+"gcol": "9c9080",
+"guess": 1
+},
+"w28095168": {
+"wall": "a2665b",
+"mat": "tiles",
+"w": 2.0,
+"balcony": "glass",
+"every": 2,
+"phase": 1,
+"guess": 1
+},
+"w28095169": {
+"wall": "9d9689",
+"w": 2.0,
+"guess": 1
+},
+"w28108437": {
+"wall": "caba8f",
+"w": 1.6,
+"guess": 1
+},
+"w28108463": {
+"wall": "b2a18d",
+"w": 1.7,
+"ground": "stone",
+"gcol": "9c9080",
+"guess": 1
+},
+"w28126423": {
+"wall": "d3caa1",
+"ground": "stone",
+"gcol": "d2cba4",
+"w": 1.3,
+"guess": 1
+},
+"w28126427": {
+"wall": "927854",
+"mat": "stone",
+"trim": 1,
+"ground": "stone",
+"gcol": "8d724d",
+"w": 1.3,
+"guess": 1
+},
+"w28126642": {
+"wall": "cdbfa2",
+"balcony": "solid",
+"bcol": "9a907e",
+"every": 2,
+"ground": "stone",
+"gcol": "c6bea7",
+"w": 1.6,
+"phase": 0,
+"guess": 1
+},
+"w28128494": {
+"wall": "d8d7d4",
+"trim": 1,
+"ground": "stone",
+"gcol": "d5d6d5",
+"w": 1.2,
+"guess": 1
+},
+"w28128497": {
+"wall": "d9c9aa",
+"balcony": "solid",
+"bcol": "9a907e",
+"every": 2,
+"ground": "stone",
+"gcol": "bfb69e",
+"w": 1.6,
+"phase": 1,
+"guess": 1
+},
+"w28131343": {
+"wall": "bfab85",
+"w": 1.7,
+"guess": 1
+},
+"w28131344": {
+"wall": "b9b8ba",
+"w": 1.7,
+"guess": 1
+},
+"w28131345": {
+"wall": "c7c3c4",
+"w": 1.7,
+"guess": 1
+},
+"w28131625": {
+"wall": "e7ebe9",
+"w": 1.5,
+"guess": 1
+},
+"w28391312": {
+"wall": "d3d2c0",
+"ground": "stone",
+"gcol": "eaead6",
+"w": 1.4,
+"guess": 1
+},
+"w28480945": {
+"wall": "d4d5cf",
+"trim": 1,
+"ground": "stone",
+"gcol": "ccc8bc",
+"w": 1.4,
+"guess": 1
+},
+"w28486535": {
+"wall": "dcd5c7",
+"trim": 1,
+"balcony": "iron",
+"every": 5,
+"gcol": "d0cabb",
+"w": 1.2,
+"phase": 4,
+"guess": 1
+},
+"w28486536": {
+"wall": "dddcd2",
+"trim": 1,
+"balcony": "iron",
+"every": 5,
+"gcol": "d0cabb",
+"w": 1.2,
+"phase": 0,
+"guess": 1
+},
+"w28486537": {
+"wall": "d8d7d4",
+"trim": 1,
+"ground": "shop",
+"gcol": "9a9690",
+"w": 1.3,
+"guess": 1
+},
+"w28486538": {
+"wall": "b9716d",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"ground": "shop",
+"gcol": "4a3030",
+"w": 1.3,
+"roof": "5a3c34",
+"phase": 3,
+"guess": 1
+},
+"w28486539": {
+"wall": "d1bfa1",
+"trim": 1,
+"gcol": "cdbda1",
+"w": 1.4,
+"guess": 1
+},
+"w28486540": {
+"wall": "b3ab98",
+"trim": 1,
+"gcol": "c3b69d",
+"w": 1.4,
+"guess": 1
+},
+"w28486541": {
+"wall": "c7cccf",
+"trim": 1,
+"gcol": "cbc9c5",
+"w": 1.3,
+"guess": 1
+},
+"w28486543": {
+"wall": "6c6155",
+"mat": "brick",
+"balcony": "french",
+"every": 2,
+"ground": "stone",
+"gcol": "766552",
+"w": 1.6,
+"frame": "b8c0c4",
+"guess": 1
+},
+"w28513080": {
+"wall": "bdb297",
+"mat": "stone",
+"trim": 1,
+"ground": "stone",
+"gcol": "d1be9a",
+"w": 1.8,
+"guess": 1
+},
+"w28513087": {
+"wall": "eeeedc",
+"ground": "stone",
+"gcol": "ddd6bd",
+"w": 1.4,
+"guess": 1
+},
+"w28513088": {
+"wall": "debf80",
+"trim": 1,
+"ground": "shop",
+"gcol": "c2a870",
+"w": 1.2,
+"guess": 1
+},
+"w28513089": {
+"wall": "d9bf84",
+"trim": 1,
+"every": 2,
+"gcol": "a88c5e",
+"w": 1.3,
+"guess": 1
+},
+"w28513091": {
+"wall": "d1bcb3",
+"trim": 1,
+"ground": "stone",
+"gcol": "d9c2b6",
+"w": 1.3,
+"guess": 1
+},
+"w28513092": {
+"wall": "d1b781",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"gcol": "cdb27c",
+"w": 1.3,
+"phase": 0,
+"guess": 1
+},
+"w28513096": {
+"wall": "e8ddc6",
+"trim": 1,
+"ground": "stone",
+"gcol": "b88c62",
+"w": 1.2,
+"guess": 1
+},
+"w28513097": {
+"wall": "e7d1c7",
+"trim": 1,
+"ground": "stone",
+"gcol": "d9c2b6",
+"w": 1.3,
+"guess": 1
+},
+"w28513098": {
+"wall": "e5e4e4",
+"trim": 1,
+"gcol": "cfcfcc",
+"w": 1.4,
+"guess": 1
+},
+"w28513099": {
+"wall": "ccb685",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"gcol": "cdb27c",
+"w": 1.3,
+"phase": 2,
+"guess": 1
+},
+"w28513104": {
+"wall": "c7a5aa",
+"trim": 1,
+"ground": "stone",
+"gcol": "c0989a",
+"w": 1.2,
+"guess": 1
+},
+"w28513105": {
+"wall": "d4bc85",
+"trim": 1,
+"ground": "stone",
+"gcol": "d5be87",
+"w": 1.2,
+"guess": 1
+},
+"w28513110": {
+"wall": "b9b9ae",
+"trim": 1,
+"gcol": "a8a89e",
+"w": 1.2,
+"guess": 1
+},
+"w28513121": {
+"wall": "d8b687",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"ground": "stone",
+"gcol": "d4b991",
+"w": 1.2,
+"roof": "9a4c34",
+"phase": 1,
+"guess": 1
+},
+"w28542685": {
+"wall": "dddfd9",
+"balcony": "iron",
+"every": 4,
+"w": 1.6,
+"phase": 2,
+"guess": 1
+},
+"w28542686": {
+"wall": "d0d4d5",
+"balcony": "iron",
+"every": 1,
+"ground": "shop",
+"gcol": "8a4a44",
+"w": 1.8,
+"phase": 0,
+"guess": 1
+},
+"w28675154": {
+"wall": "b9978f",
+"trim": 1,
+"gcol": "5a7a6c",
+"w": 1.3,
+"guess": 1
+},
+"w28693727": {
+"wall": "aea598",
+"balcony": "solid",
+"bcol": "b4aa9a",
+"every": 3,
+"w": 1.7,
+"phase": 2,
+"guess": 1
+},
+"w28693730": {
+"wall": "8e8c8a",
+"mat": "stone",
+"frame": "4a4e52",
+"w": 2.3,
+"pitch": 3.0,
+"ground": "shop",
+"gcol": "74767a",
+"guess": 1
+},
+"w28693731": {
+"wall": "c2af82",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "b4a076",
+"w": 1.4,
+"phase": 0,
+"guess": 1
+},
+"w28758745": {
+"wall": "d1cecf",
+"w": 1.7,
+"guess": 1
+},
+"w28758748": {
+"wall": "b7a07e",
+"balcony": "iron",
+"every": 1,
+"ground": "stone",
+"gcol": "cbb08a",
+"w": 2.0,
+"phase": 0,
+"guess": 1
+},
+"w28823140": {
+"wall": "c8a567",
+"w": 1.8,
+"ground": "stone",
+"gcol": "d6b16d",
+"guess": 1
+},
+"w28823856": {
+"wall": "eeecd9",
+"trim": 1,
+"balcony": "iron",
+"every": 5,
+"ground": "stone",
+"gcol": "d9d5c8",
+"w": 1.2,
+"phase": 2,
+"guess": 1
+},
+"w28841768": {
+"wall": "695d4f",
+"mat": "brick",
+"balcony": "french",
+"every": 2,
+"ground": "stone",
+"gcol": "6c5d4d",
+"w": 1.6,
+"frame": "b8c0c4",
+"guess": 1
+},
+"w28841770": {
+"wall": "d9cdb2",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"phase": 1,
+"guess": 1
+},
+"w28841771": {
+"wall": "d6d5c9",
+"balcony": "solid",
+"bcol": "e2dfd6",
+"every": 2,
+"w": 2.1,
+"ground": "stone",
+"gcol": "6f6a60",
+"phase": 1,
+"guess": 1
+},
+"w28841774": {
+"wall": "ceccb9",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"w": 1.7,
+"phase": 0,
+"guess": 1
+},
+"w28923906": {
+"wall": "d3a566",
+"trim": 1,
+"ground": "stone",
+"gcol": "cf9c5c",
+"w": 1.3,
+"guess": 1
+},
+"w28923908": {
+"wall": "a49f96",
+"mat": "stone",
+"trim": 1,
+"ground": "stone",
+"gcol": "9a8a7a",
+"w": 1.4,
+"guess": 1
+},
+"w28923909": {
+"wall": "e4e5d3",
+"ground": "shop",
+"gcol": "dcd8c4",
+"w": 1.4,
+"guess": 1
+},
+"w28937101": {
+"wall": "ccc5bb",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "shop",
+"gcol": "b4b0a8",
+"w": 1.4,
+"phase": 1,
+"guess": 1
+},
+"w29021425": {
+"wall": "c9b888",
+"trim": 1,
+"balcony": "iron",
+"every": 2,
+"ground": "stone",
+"gcol": "edd191",
+"w": 1.3,
+"phase": 0,
+"guess": 1
+},
+"w29021426": {
+"wall": "ddbe80",
+"trim": 1,
+"ground": "stone",
+"gcol": "cbb580",
+"w": 1.2,
+"guess": 1
+},
+"w29021428": {
+"wall": "eae6e3",
+"trim": 1,
+"ground": "stone",
+"gcol": "dfdad5",
+"w": 1.4,
+"guess": 1
+},
+"w29021431": {
+"wall": "beaf98",
+"ground": "stone",
+"gcol": "a49a88",
+"w": 1.5,
+"guess": 1
+},
+"w29021432": {
+"wall": "bdb395",
+"w": 1.6,
+"balcony": "iron",
+"every": 5,
+"phase": 4,
+"guess": 1
+},
+"w29021433": {
+"wall": "d5bc82",
+"trim": 1,
+"balcony": "iron",
+"every": 2,
+"ground": "stone",
+"gcol": "d5c38f",
+"w": 1.3,
+"phase": 1,
+"guess": 1
+},
+"w29041737": {
+"wall": "9fa8b5",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"gcol": "98a0ac",
+"w": 1.4,
+"phase": 0,
+"guess": 1
+},
+"w29042021": {
+"wall": "dbcca9",
+"w": 1.7,
+"guess": 1
+},
+"w29042022": {
+"wall": "dfc88e",
+"trim": 1,
+"balcony": "iron",
+"every": 2,
+"ground": "shop",
+"gcol": "a88c5e",
+"w": 1.3,
+"phase": 0,
+"guess": 1
+},
+"w29042024": {
+"wall": "bd7065",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"ground": "stone",
+"gcol": "c47770",
+"w": 1.3,
+"roof": "5a3c34",
+"phase": 2,
+"guess": 1
+},
+"w29042025": {
+"wall": "e5e5e3",
+"trim": 1,
+"ground": "shop",
+"gcol": "9a9690",
+"w": 1.3,
+"guess": 1
+},
+"w29042026": {
+"wall": "dfdfdc",
+"trim": 1,
+"ground": "shop",
+"gcol": "9a9690",
+"w": 1.3,
+"guess": 1
+},
+"w29042028": {
+"wall": "e1d7be",
+"trim": 1,
+"w": 1.4,
+"guess": 1
+},
+"w29092778": {
+"wall": "d3d4d0",
+"trim": 1,
+"w": 1.3,
+"ground": "stone",
+"gcol": "d6d4cc",
+"guess": 1
+},
+"w29092779": {
+"wall": "d8d8d1",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"w": 1.4,
+"phase": 3,
+"guess": 1
+},
+"w29975370": {
+"wall": "e6cf98",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"ground": "stone",
+"gcol": "d2b882",
+"w": 1.3,
+"phase": 2,
+"guess": 1
+},
+"w29975371": {
+"wall": "8b6d5b",
+"mat": "brick",
+"w": 1.5,
+"frame": "e8e2d6",
+"trim": 1,
+"guess": 1
+},
+"w29975616": {
+"wall": "af9e89",
+"balcony": "solid",
+"bcol": "b4aa9a",
+"every": 3,
+"w": 1.7,
+"phase": 2,
+"guess": 1
+},
+"w30108901": {
+"wall": "d6ccb6",
+"gcol": "c0b6a0",
+"w": 1.6,
+"guess": 1
+},
+"w30110937": {
+"wall": "bbaf90",
+"w": 1.6,
+"balcony": "iron",
+"every": 5,
+"phase": 1,
+"guess": 1
+},
+"w30110938": {
+"wall": "d0cdbd",
+"ground": "stone",
+"gcol": "c0b6a0",
+"w": 1.6,
+"guess": 1
+},
+"w30110939": {
+"wall": "b6ab95",
+"trim": 1,
+"ground": "stone",
+"gcol": "d3c2a5",
+"w": 1.4,
+"guess": 1
+},
+"w30241263": {
+"wall": "9c9386",
+"balcony": "solid",
+"bcol": "b4aa9a",
+"every": 3,
+"w": 1.7,
+"phase": 2,
+"guess": 1
+},
+"w30241307": {
+"wall": "b39169",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "a07e58",
+"w": 1.3,
+"phase": 0,
+"guess": 1
+},
+"w30241309": {
+"wall": "9e9385",
+"balcony": "solid",
+"bcol": "b4aa9a",
+"every": 3,
+"w": 1.7,
+"phase": 1,
+"guess": 1
+},
+"w30241321": {
+"wall": "9a8071",
+"balcony": "glass",
+"every": 2,
+"w": 1.7,
+"phase": 1,
+"guess": 1
+},
+"w30241322": {
+"wall": "d4dbdf",
+"mat": "tiles",
+"frame": "3a4044",
+"w": 2.4,
+"ground": "stone",
+"gcol": "d7dbdb",
+"guess": 1
+},
+"w30241324": {
+"wall": "927e74",
+"balcony": "glass",
+"every": 2,
+"w": 1.7,
+"phase": 0,
+"guess": 1
+},
+"w30241325": {
+"wall": "bba784",
+"mat": "stone",
+"trim": 1,
+"ground": "shop",
+"gcol": "b0a080",
+"w": 1.8,
+"guess": 1
+},
+"w30241326": {
+"wall": "81878d",
+"mat": "stone",
+"frame": "4a4e52",
+"w": 2.3,
+"pitch": 3.0,
+"ground": "shop",
+"gcol": "74767a",
+"guess": 1
+},
+"w30241330": {
+"wall": "bbb095",
+"mat": "stone",
+"trim": 1,
+"ground": "stone",
+"gcol": "b5ab91",
+"w": 1.8,
+"guess": 1
+},
+"w30241332": {
+"wall": "7e7f81",
+"mat": "stone",
+"frame": "4a4e52",
+"w": 2.3,
+"pitch": 3.0,
+"ground": "stone",
+"gcol": "878b90",
+"guess": 1
+},
+"w30241335": {
+"wall": "bdb094",
+"mat": "stone",
+"trim": 1,
+"ground": "shop",
+"gcol": "b0a080",
+"w": 1.8,
+"guess": 1
+},
+"w30241337": {
+"wall": "d2d3d3",
+"trim": 1,
+"ground": "stone",
+"gcol": "d0d2d3",
+"w": 1.2,
+"guess": 1
+},
+"w30241338": {
+"wall": "828385",
+"mat": "stone",
+"frame": "4a4e52",
+"w": 2.3,
+"pitch": 3.0,
+"ground": "stone",
+"gcol": "868d94",
+"guess": 1
+},
+"w30241346": {
+"wall": "9f865d",
+"trim": 1,
+"ground": "shop",
+"gcol": "8c7450",
+"w": 1.2,
+"guess": 1
+},
+"w30241350": {
+"wall": "898889",
+"mat": "stone",
+"frame": "4a4e52",
+"w": 2.3,
+"pitch": 3.0,
+"ground": "stone",
+"gcol": "818181",
+"guess": 1
+},
+"w30241351": {
+"wall": "a3895e",
+"trim": 1,
+"ground": "stone",
+"gcol": "9f875f",
+"w": 1.2,
+"guess": 1
+},
+"w30241352": {
+"wall": "d2c5a9",
+"balcony": "solid",
+"bcol": "9a907e",
+"every": 2,
+"ground": "stone",
+"gcol": "c7bea6",
+"w": 1.6,
+"phase": 0,
+"guess": 1
+},
+"w30258348": {
+"wall": "ae9e8a",
+"balcony": "solid",
+"bcol": "b4aa9a",
+"every": 3,
+"w": 1.7,
+"phase": 1,
+"guess": 1
+},
+"w30258351": {
+"wall": "b3a593",
+"balcony": "solid",
+"bcol": "b4aa9a",
+"every": 3,
+"w": 1.7,
+"phase": 2,
+"guess": 1
+},
+"w30258354": {
+"wall": "d6cdba",
+"frame": "7a5a40",
+"w": 1.8,
+"guess": 1
+},
+"w30258357": {
+"wall": "e3e7e8",
+"trim": 1,
+"every": 4,
+"gcol": "ccceca",
+"w": 1.2,
+"guess": 1
+},
+"w30258358": {
+"wall": "a39a8d",
+"balcony": "solid",
+"bcol": "b4aa9a",
+"every": 3,
+"w": 1.7,
+"phase": 0,
+"guess": 1
+},
+"w30258359": {
+"wall": "928077",
+"balcony": "glass",
+"every": 2,
+"w": 1.7,
+"phase": 1,
+"guess": 1
+},
+"w30258360": {
+"wall": "cab98d",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "b4a076",
+"w": 1.4,
+"phase": 2,
+"guess": 1
+},
+"w30258362": {
+"wall": "c2af81",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "b4a076",
+"w": 1.4,
+"phase": 0,
+"guess": 1
+},
+"w30258364": {
+"wall": "b0a392",
+"balcony": "solid",
+"bcol": "b4aa9a",
+"every": 3,
+"w": 1.7,
+"phase": 1,
+"guess": 1
+},
+"w30258366": {
+"wall": "9d7c5a",
+"mat": "stone",
+"frame": "2a3034",
+"w": 2.5,
+"lo": 0.12,
+"hi": 2.9,
+"pitch": 3.6,
+"gcol": "a17e5a",
+"guess": 1
+},
+"w30620654": {
+"wall": "898786",
+"mat": "stone",
+"frame": "4a4e52",
+"w": 2.3,
+"pitch": 3.0,
+"ground": "stone",
+"gcol": "827f7e",
+"guess": 1
+},
+"w30620655": {
+"wall": "e6e9e5",
+"trim": 1,
+"ground": "shop",
+"gcol": "d0cec6",
+"w": 1.2,
+"guess": 1
+},
+"w30620656": {
+"wall": "ac9e8f",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "8a7060",
+"w": 1.4,
+"phase": 1,
+"guess": 1
+},
+"w30620661": {
+"wall": "e1dbcf",
+"trim": 1,
+"ground": "stone",
+"gcol": "e3e5e0",
+"w": 1.2,
+"guess": 1
+},
+"w30620662": {
+"wall": "a4a9a0",
+"trim": 1,
+"gcol": "9a9e94",
+"w": 1.3,
+"guess": 1
+},
+"w30620671": {
+"wall": "d1d0c6",
+"trim": 1,
+"frame": "33373a",
+"w": 2.4,
+"hi": 2.7,
+"ground": "stone",
+"gcol": "c5c0b4",
+"guess": 1
+},
+"w30621647": {
+"wall": "dad7ce",
+"trim": 1,
+"w": 1.2,
+"guess": 1
+},
+"w30678537": {
+"wall": "ebeeee",
+"w": 1.5,
+"guess": 1
+},
+"w30678540": {
+"wall": "d7c69e",
+"w": 1.6,
+"guess": 1
+},
+"w30678541": {
+"wall": "ada184",
+"w": 1.7,
+"guess": 1
+},
+"w30678542": {
+"wall": "d6d3cc",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w30678543": {
+"wall": "d0cfd2",
+"w": 1.7,
+"guess": 1
+},
+"w30678544": {
+"wall": "cccfce",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w30678545": {
+"wall": "cfd2d0",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w30678546": {
+"wall": "cfd0ce",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w30678548": {
+"wall": "cac1bc",
+"w": 1.7,
+"guess": 1
+},
+"w30678550": {
+"wall": "bbb9ba",
+"w": 1.7,
+"guess": 1
+},
+"w30678551": {
+"wall": "c4c2c4",
+"w": 1.7,
+"guess": 1
+},
+"w30678552": {
+"wall": "d8cfca",
+"w": 1.7,
+"guess": 1
+},
+"w30678553": {
+"wall": "c2b18c",
+"w": 1.6,
+"guess": 1
+},
+"w30678554": {
+"wall": "eaeae5",
+"w": 1.5,
+"guess": 1
+},
+"w30678555": {
+"wall": "e6e7e3",
+"w": 1.5,
+"guess": 1
+},
+"w30678556": {
+"wall": "cfbe98",
+"w": 1.6,
+"guess": 1
+},
+"w30678558": {
+"wall": "cac6c6",
+"w": 1.7,
+"guess": 1
+},
+"w30678559": {
+"wall": "ced4d5",
+"w": 1.5,
+"guess": 1
+},
+"w30678560": {
+"wall": "d2ccca",
+"w": 1.7,
+"guess": 1
+},
+"w30678561": {
+"wall": "bdb191",
+"w": 1.6,
+"guess": 1
+},
+"w30678567": {
+"wall": "d8dad7",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w30678568": {
+"wall": "c4c2c4",
+"w": 1.7,
+"guess": 1
+},
+"w30678569": {
+"wall": "d4cecc",
+"w": 1.7,
+"guess": 1
+},
+"w30678570": {
+"wall": "cbc3be",
+"w": 1.7,
+"guess": 1
+},
+"w30678571": {
+"wall": "c5c1c0",
+"w": 1.7,
+"guess": 1
+},
+"w30678572": {
+"wall": "cbc0ba",
+"w": 1.7,
+"guess": 1
+},
+"w30678573": {
+"wall": "cdc7c4",
+"w": 1.7,
+"guess": 1
+},
+"w30678574": {
+"wall": "a4a88f",
+"w": 1.6,
+"roof": "5a5650",
+"guess": 1
+},
+"w30678575": {
+"wall": "e7eae8",
+"w": 1.5,
+"guess": 1
+},
+"w30678576": {
+"wall": "c6c5c8",
+"w": 1.7,
+"guess": 1
+},
+"w30678577": {
+"wall": "d9d6cf",
+"w": 1.5,
+"guess": 1
+},
+"w30678579": {
+"wall": "b7b5b6",
+"w": 1.7,
+"guess": 1
+},
+"w30678580": {
+"wall": "c2bebd",
+"w": 1.7,
+"guess": 1
+},
+"w30678581": {
+"wall": "e8e5dd",
+"w": 1.5,
+"guess": 1
+},
+"w30678582": {
+"wall": "dddedb",
+"w": 1.5,
+"guess": 1
+},
+"w30678583": {
+"wall": "d8cdc6",
+"w": 1.7,
+"guess": 1
+},
+"w30678590": {
+"wall": "dadbd7",
+"w": 1.5,
+"guess": 1
+},
+"w30678591": {
+"wall": "d4d3cd",
+"w": 1.5,
+"guess": 1
+},
+"w30678592": {
+"wall": "cfd2d1",
+"w": 1.5,
+"guess": 1
+},
+"w30678593": {
+"wall": "e9eded",
+"w": 1.5,
+"guess": 1
+},
+"w30678594": {
+"wall": "d3ccc9",
+"w": 1.7,
+"guess": 1
+},
+"w30678596": {
+"wall": "e3e9e9",
+"w": 1.5,
+"guess": 1
+},
+"w30678597": {
+"wall": "c1b8b3",
+"w": 1.7,
+"guess": 1
+},
+"w30678598": {
+"wall": "e9eae8",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w30678599": {
+"wall": "c7c2c0",
+"w": 1.7,
+"guess": 1
+},
+"w30678600": {
+"wall": "d6cecb",
+"w": 1.7,
+"guess": 1
+},
+"w30678601": {
+"wall": "dbdbd6",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w30678602": {
+"wall": "e1ddd4",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w30678603": {
+"wall": "e5e7e6",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w30678604": {
+"wall": "c1bbba",
+"w": 1.7,
+"guess": 1
+},
+"w30678605": {
+"wall": "c1bab7",
+"w": 1.7,
+"guess": 1
+},
+"w30678606": {
+"wall": "c4bebc",
+"w": 1.7,
+"guess": 1
+},
+"w30678607": {
+"wall": "cac2be",
+"w": 1.7,
+"guess": 1
+},
+"w30678608": {
+"wall": "aab097",
+"w": 1.6,
+"roof": "5a5650",
+"guess": 1
+},
+"w30678609": {
+"wall": "d1cfd2",
+"w": 1.7,
+"guess": 1
+},
+"w30678610": {
+"wall": "dedbd3",
+"w": 1.5,
+"guess": 1
+},
+"w30678611": {
+"wall": "cfd1cf",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w30678612": {
+"wall": "cfcdcf",
+"w": 1.7,
+"guess": 1
+},
+"w30678613": {
+"wall": "d0d4d4",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w30678614": {
+"wall": "dadcd8",
+"w": 1.5,
+"guess": 1
+},
+"w30678615": {
+"wall": "cfccce",
+"w": 1.7,
+"guess": 1
+},
+"w30678616": {
+"wall": "bbb4b1",
+"w": 1.7,
+"guess": 1
+},
+"w30678617": {
+"wall": "e5e1d9",
+"w": 1.5,
+"guess": 1
+},
+"w30678618": {
+"wall": "d4d3cd",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w30678619": {
+"wall": "dcdfde",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w30678620": {
+"wall": "cec8c7",
+"w": 1.7,
+"guess": 1
+},
+"w30678621": {
+"wall": "c2bdbb",
+"w": 1.7,
+"guess": 1
+},
+"w30678622": {
+"wall": "e0e1e0",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.4,
+"guess": 1
+},
+"w30678624": {
+"wall": "c2c0c3",
+"w": 1.7,
+"guess": 1
+},
+"w30678625": {
+"wall": "c6bdb8",
+"w": 1.7,
+"guess": 1
+},
+"w30678626": {
+"wall": "dfdbd3",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w30678627": {
+"wall": "c2bdbc",
+"w": 1.7,
+"guess": 1
+},
+"w30678628": {
+"wall": "cdcdc9",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w30678629": {
+"wall": "bfbab9",
+"w": 1.7,
+"guess": 1
+},
+"w30678630": {
+"wall": "bfb394",
+"w": 1.7,
+"guess": 1
+},
+"w30678632": {
+"wall": "d2cac5",
+"w": 1.7,
+"guess": 1
+},
+"w30678635": {
+"wall": "c4c2c4",
+"w": 1.7,
+"guess": 1
+},
+"w30678636": {
+"wall": "e1e1dd",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w30678637": {
+"wall": "dde0e0",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w30678638": {
+"wall": "e2e7e7",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w30678641": {
+"wall": "c7c2c1",
+"w": 1.7,
+"guess": 1
+},
+"w30678642": {
+"wall": "ece9e0",
+"w": 1.5,
+"guess": 1
+},
+"w30678643": {
+"wall": "e1e1db",
+"w": 1.5,
+"guess": 1
+},
+"w30678645": {
+"wall": "cfcdce",
+"w": 1.7,
+"guess": 1
+},
+"w30678646": {
+"wall": "c5bcb6",
+"w": 1.7,
+"guess": 1
+},
+"w30678647": {
+"wall": "ccc5c3",
+"w": 1.7,
+"guess": 1
+},
+"w30678648": {
+"wall": "d3cbc8",
+"w": 1.7,
+"guess": 1
+},
+"w30678650": {
+"wall": "d0ced0",
+"w": 1.7,
+"guess": 1
+},
+"w30678651": {
+"wall": "beb6b1",
+"w": 1.7,
+"guess": 1
+},
+"w30678652": {
+"wall": "dbc89d",
+"w": 1.6,
+"guess": 1
+},
+"w30678653": {
+"wall": "c5ba9a",
+"w": 1.6,
+"guess": 1
+},
+"w30678655": {
+"wall": "cabb96",
+"w": 1.6,
+"guess": 1
+},
+"w30678656": {
+"wall": "cfcdcf",
+"w": 1.7,
+"guess": 1
+},
+"w30678657": {
+"wall": "d5cfcd",
+"w": 1.7,
+"guess": 1
+},
+"w30678658": {
+"wall": "c3c0c0",
+"w": 1.7,
+"guess": 1
+},
+"w30678659": {
+"wall": "d7d7d2",
+"w": 1.5,
+"guess": 1
+},
+"w30768763": {
+"wall": "a8a7a2",
+"mat": "stone",
+"trim": 1,
+"ground": "stone",
+"gcol": "9a8a7a",
+"w": 1.4,
+"guess": 1
+},
+"w30780058": {
+"wall": "cbbb96",
+"w": 1.6,
+"guess": 1
+},
+"w30859466": {
+"wall": "d4d6d3",
+"trim": 1,
+"w": 1.3,
+"ground": "stone",
+"gcol": "d6d4cc",
+"guess": 1
+},
+"w30860202": {
+"wall": "e8e1d4",
+"trim": 1,
+"w": 1.3,
+"ground": "stone",
+"gcol": "d6d4cc",
+"guess": 1
+},
+"w30861520": {
+"wall": "d1d3d0",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"w": 1.4,
+"phase": 3,
+"guess": 1
+},
+"w30861524": {
+"wall": "eeece0",
+"trim": 1,
+"w": 1.3,
+"ground": "stone",
+"gcol": "d6d4cc",
+"guess": 1
+},
+"w30861528": {
+"wall": "d2d1cb",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"w": 1.4,
+"phase": 1,
+"guess": 1
+},
+"w30861531": {
+"wall": "c2c2bb",
+"mat": "tiles",
+"w": 2.1,
+"guess": 1
+},
+"w30861533": {
+"wall": "b5b1a8",
+"balcony": "iron",
+"every": 1,
+"ground": "stone",
+"gcol": "c3b7a6",
+"w": 1.7,
+"phase": 0,
+"guess": 1
+},
+"w30861536": {
+"wall": "bd9e6d",
+"mat": "tiles",
+"w": 1.5,
+"ground": "stone",
+"gcol": "c8ae7f",
+"guess": 1
+},
+"w30861537": {
+"wall": "eae4d8",
+"trim": 1,
+"w": 1.3,
+"ground": "stone",
+"gcol": "d6d4cc",
+"guess": 1
+},
+"w31400102": {
+"wall": "cdc6ad",
+"mat": "stone",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "b8ae94",
+"w": 1.3,
+"phase": 1,
+"guess": 1
+},
+"w31400104": {
+"wall": "cfcdc1",
+"trim": 1,
+"frame": "33373a",
+"w": 2.4,
+"hi": 2.7,
+"ground": "shop",
+"gcol": "a83a34",
+"guess": 1
+},
+"w31400109": {
+"wall": "ddcf96",
+"w": 1.4,
+"ground": "stone",
+"gcol": "b8b6ae",
+"guess": 1
+},
+"w31400111": {
+"wall": "dddad1",
+"trim": 1,
+"ground": "stone",
+"gcol": "8c8c8a",
+"w": 1.5,
+"guess": 1
+},
+"w31400113": {
+"wall": "d3d2cb",
+"trim": 1,
+"w": 1.3,
+"ground": "stone",
+"gcol": "d6d4cc",
+"guess": 1
+},
+"w31486836": {
+"wall": "dfd5c4",
+"trim": 1,
+"balcony": "iron",
+"every": 5,
+"ground": "stone",
+"gcol": "d3d2c8",
+"w": 1.2,
+"phase": 4,
+"guess": 1
+},
+"w31515539": {
+"wall": "cbcac7",
+"mat": "tiles",
+"frame": "3a4044",
+"w": 2.4,
+"ground": "stone",
+"gcol": "ced6da",
+"guess": 1
+},
+"w32760115": {
+"wall": "a99f7c",
+"w": 2.3,
+"guess": 1
+},
+"w32820414": {
+"wall": "e4e8e8",
+"w": 1.8,
+"guess": 1
+},
+"w33284339": {
+"wall": "daaf68",
+"w": 1.8,
+"ground": "stone",
+"gcol": "c7a76a",
+"guess": 1
+},
+"w34420058": {
+"wall": "c7bd99",
+"w": 1.6,
+"guess": 1
+},
+"w35014645": {
+"wall": "d2c693",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.4,
+"guess": 1
+},
+"w42489383": {
+"wall": "d9c8a2",
+"balcony": "iron",
+"every": 2,
+"phase": 0,
+"guess": 1
+},
+"w44721986": {
+"wall": "eeead5",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"phase": 2,
+"guess": 1
+},
+"w84219238": {
+"wall": "d5c69c",
+"w": 1.6,
+"guess": 1
+},
+"w84219243": {
+"wall": "dad9d7",
+"balcony": "iron",
+"every": 3,
+"phase": 2,
+"guess": 1
+},
+"w84219253": {
+"wall": "a66451",
+"mat": "tiles",
+"w": 2.0,
+"balcony": "glass",
+"every": 2,
+"phase": 1,
+"guess": 1
+},
+"w84219255": {
+"wall": "a6a196",
+"w": 2.0,
+"guess": 1
+},
+"w84219269": {
+"wall": "b5a378",
+"w": 2.3,
+"guess": 1
+},
+"w84219277": {
+"wall": "b5ce9f",
+"balcony": "iron",
+"every": 2,
+"phase": 1,
+"guess": 1
+},
+"w85892287": {
+"wall": "d8c6ab",
+"balcony": "iron",
+"every": 3,
+"w": 1.7,
+"phase": 0,
+"guess": 1
+},
+"w85892873": {
+"wall": "9a8e7a",
+"mat": "tiles",
+"w": 2.0,
+"guess": 1
+},
+"w88183941": {
+"wall": "938c7e",
+"mat": "tiles",
+"w": 2.0,
+"guess": 1
+},
+"w89173207": {
+"wall": "9e9382",
+"w": 2.3,
+"ground": "stone",
+"gcol": "aaa497",
+"guess": 1
+},
+"w89173208": {
+"wall": "e8e9e1",
+"balcony": "iron",
+"every": 4,
+"w": 1.6,
+"phase": 1,
+"guess": 1
+},
+"w89173213": {
+"wall": "c1c7cb",
+"balcony": "glass",
+"every": 1,
+"w": 1.8,
+"ground": "stone",
+"gcol": "ccd1d6",
+"phase": 0,
+"guess": 1
+},
+"w89173219": {
+"wall": "eee6cc",
+"trim": 1,
+"w": 1.4,
+"guess": 1
+},
+"w89173221": {
+"wall": "dcd6cd",
+"mat": "tiles",
+"frame": "2e3236",
+"balcony": "glass",
+"every": 2,
+"w": 1.9,
+"hi": 2.6,
+"ground": "stone",
+"gcol": "c2c0bc",
+"phase": 0,
+"guess": 1
+},
+"w89173222": {
+"wall": "d4d4ca",
+"balcony": "iron",
+"every": 2,
+"w": 1.7,
+"phase": 0,
+"guess": 1
+},
+"w89173225": {
+"wall": "eae6d9",
+"balcony": "iron",
+"every": 4,
+"w": 1.6,
+"phase": 2,
+"guess": 1
+},
+"w89173226": {
+"wall": "d5d4c9",
+"balcony": "iron",
+"every": 2,
+"w": 1.7,
+"phase": 0,
+"guess": 1
+},
+"w89173227": {
+"wall": "bbbcbc",
+"balcony": "solid",
+"bcol": "d4d8da",
+"every": 1,
+"w": 1.7,
+"ground": "stone",
+"gcol": "c3c2c2",
+"phase": 0,
+"guess": 1
+},
+"w89173231": {
+"wall": "d5d4d2",
+"balcony": "glass",
+"every": 1,
+"w": 1.8,
+"ground": "stone",
+"gcol": "d9dbdd",
+"phase": 0,
+"guess": 1
+},
+"w89173232": {
+"wall": "b1a085",
+"balcony": "iron",
+"every": 1,
+"ground": "stone",
+"gcol": "b8a07d",
+"w": 2.0,
+"phase": 0,
+"guess": 1
+},
+"w89173233": {
+"wall": "cfb36a",
+"every": 3,
+"ground": "stone",
+"gcol": "b89a5a",
+"w": 1.6,
+"guess": 1
+},
+"w89173234": {
+"wall": "d5d3cb",
+"trim": 1,
+"balcony": "iron",
+"every": 2,
+"ground": "stone",
+"gcol": "e8e5dc",
+"phase": 1,
+"guess": 1
+},
+"w89173237": {
+"wall": "885a4a",
+"mat": "brick",
+"balcony": "iron",
+"every": 4,
+"w": 1.5,
+"phase": 0,
+"guess": 1
+},
+"w89173241": {
+"wall": "d5d4d0",
+"mat": "tiles",
+"frame": "2e3236",
+"balcony": "glass",
+"every": 2,
+"w": 1.9,
+"hi": 2.6,
+"ground": "shop",
+"gcol": "3c4044",
+"phase": 0,
+"guess": 1
+},
+"w89173244": {
+"wall": "c1c3c3",
+"balcony": "glass",
+"every": 1,
+"w": 1.8,
+"ground": "stone",
+"gcol": "d8dbdd",
+"phase": 0,
+"guess": 1
+},
+"w89173246": {
+"wall": "e3d6b9",
+"trim": 1,
+"w": 1.4,
+"guess": 1
+},
+"w89173248": {
+"wall": "d6d3ce",
+"mat": "tiles",
+"frame": "2e3236",
+"balcony": "glass",
+"every": 2,
+"w": 1.9,
+"hi": 2.6,
+"ground": "stone",
+"gcol": "ded7ce",
+"phase": 1,
+"guess": 1
+},
+"w89173249": {
+"wall": "c4a257",
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "b89a5a",
+"w": 1.6,
+"phase": 2,
+"guess": 1
+},
+"w89173254": {
+"wall": "c4c2be",
+"balcony": "glass",
+"every": 1,
+"w": 1.8,
+"ground": "shop",
+"gcol": "a86a4c",
+"phase": 0,
+"guess": 1
+},
+"w89173258": {
+"wall": "8c5b49",
+"mat": "brick",
+"balcony": "iron",
+"every": 4,
+"w": 1.5,
+"phase": 2,
+"guess": 1
+},
+"w89173259": {
+"wall": "d5d6d6",
+"balcony": "glass",
+"every": 1,
+"w": 1.8,
+"ground": "shop",
+"gcol": "a86a4c",
+"phase": 0,
+"guess": 1
+},
+"w89173262": {
+"wall": "d5d1c9",
+"w": 1.7,
+"guess": 1
+},
+"w89173263": {
+"wall": "d8cbaf",
+"trim": 1,
+"w": 1.4,
+"guess": 1
+},
+"w89173264": {
+"wall": "ac9e8a",
+"w": 2.3,
+"ground": "stone",
+"gcol": "a29787",
+"guess": 1
+},
+"w89173266": {
+"wall": "b6aa95",
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "b2ad9f",
+"w": 1.9,
+"phase": 1,
+"guess": 1
+},
+"w89173267": {
+"wall": "895a49",
+"mat": "brick",
+"balcony": "iron",
+"every": 4,
+"w": 1.5,
+"phase": 1,
+"guess": 1
+},
+"w89173268": {
+"wall": "cebd9f",
+"w": 1.5,
+"ground": "shop",
+"gcol": "7a7468",
+"guess": 1
+},
+"w89173270": {
+"wall": "e1d9c7",
+"balcony": "iron",
+"every": 2,
+"w": 1.7,
+"phase": 0,
+"guess": 1
+},
+"w89173278": {
+"wall": "a4a29e",
+"mat": "tiles",
+"frame": "3a3e42",
+"balcony": "glass",
+"every": 2,
+"w": 1.8,
+"ground": "stone",
+"gcol": "a79f93",
+"phase": 0,
+"guess": 1
+},
+"w89173282": {
+"wall": "eeeee5",
+"balcony": "iron",
+"every": 2,
+"w": 1.7,
+"phase": 1,
+"guess": 1
+},
+"w89173284": {
+"wall": "c3c0b9",
+"mat": "tiles",
+"frame": "3a3e42",
+"balcony": "glass",
+"every": 2,
+"w": 2.0,
+"ground": "shop",
+"gcol": "4a4c4e",
+"phase": 1,
+"guess": 1
+},
+"w89173286": {
+"wall": "969186",
+"w": 2.3,
+"ground": "shop",
+"gcol": "8a8478",
+"guess": 1
+},
+"w89173288": {
+"wall": "e5dfcf",
+"balcony": "iron",
+"every": 2,
+"w": 1.7,
+"phase": 1,
+"guess": 1
+},
+"w89173294": {
+"wall": "c8c7c2",
+"mat": "tiles",
+"frame": "3a3e42",
+"balcony": "glass",
+"every": 2,
+"w": 2.0,
+"ground": "stone",
+"gcol": "d0cdc6",
+"phase": 0,
+"guess": 1
+},
+"w89173304": {
+"wall": "e0d8c7",
+"balcony": "iron",
+"every": 2,
+"w": 1.7,
+"phase": 0,
+"guess": 1
+},
+"w89173308": {
+"wall": "c7ccd0",
+"balcony": "glass",
+"every": 1,
+"w": 1.8,
+"ground": "stone",
+"gcol": "d9d7d4",
+"phase": 0,
+"guess": 1
+},
+"w89173310": {
+"wall": "dcd6c6",
+"balcony": "iron",
+"every": 2,
+"w": 1.7,
+"phase": 0,
+"guess": 1
+},
+"w89173315": {
+"wall": "935d46",
+"mat": "brick",
+"balcony": "iron",
+"every": 4,
+"w": 1.5,
+"phase": 3,
+"guess": 1
+},
+"w89173331": {
+"wall": "ccc7bf",
+"mat": "tiles",
+"frame": "2e3236",
+"balcony": "glass",
+"every": 2,
+"w": 1.9,
+"hi": 2.6,
+"ground": "stone",
+"gcol": "c9c6c2",
+"phase": 1,
+"guess": 1
+},
+"w89173340": {
+"wall": "d4d5cd",
+"balcony": "iron",
+"every": 2,
+"w": 1.7,
+"phase": 0,
+"guess": 1
+},
+"w89173344": {
+"wall": "c3c8cd",
+"balcony": "glass",
+"every": 1,
+"w": 1.8,
+"ground": "stone",
+"gcol": "d4d1cd",
+"phase": 0,
+"guess": 1
+},
+"w89173347": {
+"wall": "dfdfd5",
+"balcony": "iron",
+"every": 2,
+"w": 1.7,
+"phase": 1,
+"guess": 1
+},
+"w89173352": {
+"wall": "b29c7c",
+"balcony": "iron",
+"every": 1,
+"ground": "stone",
+"gcol": "b8a282",
+"w": 2.0,
+"phase": 0,
+"guess": 1
+},
+"w89173355": {
+"wall": "b7a479",
+"w": 2.3,
+"guess": 1
+},
+"w89173357": {
+"wall": "ccd0d3",
+"balcony": "glass",
+"every": 1,
+"w": 1.8,
+"ground": "stone",
+"gcol": "cdcece",
+"phase": 0,
+"guess": 1
+},
+"w89173362": {
+"wall": "e8e2cc",
+"trim": 1,
+"w": 1.4,
+"guess": 1
+},
+"w93781369": {
+"wall": "b47a5f",
+"mat": "brick",
+"trim": 1,
+"frame": "ece6da",
+"w": 1.3,
+"ground": "stone",
+"gcol": "cfc6b4",
+"roof": "6a7470",
+"guess": 1
+},
+"w96507704": {
+"wall": "d3c8b1",
+"balcony": "iron",
+"every": 1,
+"w": 1.9,
+"ground": "stone",
+"gcol": "c9bfa8",
+"phase": 0,
+"guess": 1
+},
+"w96507709": {
+"wall": "dbd6c3",
+"w": 2.1,
+"guess": 1
+},
+"w96507710": {
+"wall": "e5e6de",
+"w": 2.2,
+"ground": "stone",
+"gcol": "6b5148",
+"guess": 1
+},
+"w96507715": {
+"wall": "d4bf98",
+"frame": "e8e6de",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"phase": 2,
+"w": 1.35,
+"hi": 2.6,
+"ground": "stone",
+"gcol": "89735c",
+"guess": 1
+},
+"w96507718": {
+"wall": "dacbb2",
+"balcony": "iron",
+"every": 3,
+"w": 1.7,
+"phase": 2,
+"guess": 1
+},
+"w100280428": {
+"wall": "d7dadd",
+"trim": 1,
+"balcony": "iron",
+"every": 2,
+"ground": "stone",
+"gcol": "e2e8ee",
+"w": 1.5,
+"phase": 1,
+"guess": 1
+},
+"w100280429": {
+"wall": "d4c994",
+"w": 1.4,
+"ground": "stone",
+"gcol": "b8b6ae",
+"guess": 1
+},
+"w100280432": {
+"wall": "ddd0a0",
+"w": 1.4,
+"trim": 1,
+"guess": 1
+},
+"w101302499": {
+"wall": "c2a97e",
+"trim": 1,
+"balcony": "iron",
+"every": 2,
+"ground": "shop",
+"gcol": "8c7a5c",
+"w": 1.3,
+"phase": 1,
+"guess": 1
+},
+"w101302500": {
+"wall": "d6ce99",
+"w": 1.4,
+"ground": "stone",
+"gcol": "b8b6ae",
+"guess": 1
+},
+"w101302501": {
+"wall": "cdc9bf",
+"mat": "tiles",
+"w": 2.1,
+"guess": 1
+},
+"w101302502": {
+"wall": "d4c7b2",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "b4ac9c",
+"w": 1.3,
+"phase": 1,
+"guess": 1
+},
+"w101302507": {
+"wall": "c2b99c",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "aca082",
+"w": 1.4,
+"phase": 2,
+"guess": 1
+},
+"w101302508": {
+"wall": "cac7be",
+"trim": 1,
+"ground": "shop",
+"gcol": "c2baaa",
+"w": 1.4,
+"guess": 1
+},
+"w101302510": {
+"wall": "c3beb4",
+"trim": 1,
+"ground": "stone",
+"gcol": "cac7bf",
+"w": 1.4,
+"guess": 1
+},
+"w101303004": {
+"wall": "dccf96",
+"w": 1.4,
+"ground": "stone",
+"gcol": "b8b6ae",
+"guess": 1
+},
+"w101303005": {
+"wall": "d7d6cb",
+"frame": "7a5a40",
+"w": 1.8,
+"guess": 1
+},
+"w101303008": {
+"wall": "e1e3e4",
+"trim": 1,
+"balcony": "iron",
+"every": 2,
+"gcol": "c8caca",
+"w": 1.5,
+"phase": 0,
+"guess": 1
+},
+"w104535677": {
+"wall": "6f7374",
+"mat": "brick",
+"every": 2,
+"w": 1.6,
+"gcol": "6e767c",
+"guess": 1
+},
+"w110657709": {
+"wall": "cdc9ba",
+"frame": "5a3a2c",
+"balcony": "iron",
+"every": 3,
+"w": 1.5,
+"ground": "stone",
+"gcol": "c4bfae",
+"phase": 2,
+"guess": 1
+},
+"w112804701": {
+"wall": "b08d62",
+"mat": "brick",
+"w": 1.6,
+"guess": 1
+},
+"w113350707": {
+"wall": "bda584",
+"mat": "tiles",
+"frame": "3a4046",
+"balcony": "glass",
+"every": 2,
+"w": 2.4,
+"ground": "stone",
+"gcol": "a8967a",
+"phase": 0,
+"guess": 1
+},
+"w115393420": {
+"wall": "dfd8c5",
+"frame": "5a3a2c",
+"balcony": "iron",
+"every": 3,
+"w": 1.5,
+"ground": "stone",
+"gcol": "c4bfae",
+"phase": 1,
+"guess": 1
+},
+"w115393422": {
+"wall": "aea58c",
+"trim": 1,
+"balcony": "iron",
+"every": 2,
+"w": 1.4,
+"phase": 0,
+"guess": 1
+},
+"w115393429": {
+"wall": "b6a788",
+"trim": 1,
+"balcony": "iron",
+"every": 2,
+"w": 1.4,
+"phase": 0,
+"guess": 1
+},
+"w126811759": {
+"wall": "d2d1cb",
+"w": 1.5,
+"guess": 1
+},
+"w126995452": {
+"wall": "eeeeed",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.4,
+"guess": 1
+},
+"w126995453": {
+"wall": "d4cfcd",
+"w": 1.7,
+"guess": 1
+},
+"w126995454": {
+"wall": "d3cdbc",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w126996059": {
+"wall": "e7e9e6",
+"w": 1.5,
+"guess": 1
+},
+"w126996060": {
+"wall": "d9dee0",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.4,
+"guess": 1
+},
+"w126996061": {
+"wall": "d6d8d6",
+"w": 1.5,
+"guess": 1
+},
+"w126996062": {
+"wall": "c9c1bd",
+"w": 1.7,
+"guess": 1
+},
+"w126998447": {
+"wall": "d3d6d5",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w126998448": {
+"wall": "d7d1c3",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w126999179": {
+"wall": "d6d4ce",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w127002776": {
+"wall": "e4d7a0",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.4,
+"guess": 1
+},
+"w127002777": {
+"wall": "dfd099",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.4,
+"guess": 1
+},
+"w127002778": {
+"wall": "d6cb99",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.4,
+"guess": 1
+},
+"w127002779": {
+"wall": "d5d4d2",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.4,
+"guess": 1
+},
+"w127003383": {
+"wall": "d4d3c6",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w127003384": {
+"wall": "c3bdb0",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w127003385": {
+"wall": "dacf9c",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.4,
+"guess": 1
+},
+"w127003386": {
+"wall": "e0d6a2",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.4,
+"guess": 1
+},
+"w127003387": {
+"wall": "c4d2d7",
+"w": 1.5,
+"guess": 1
+},
+"w127003389": {
+"wall": "eeede7",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.4,
+"guess": 1
+},
+"w127003390": {
+"wall": "d1cbbf",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w127004102": {
+"wall": "e3d7a2",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.4,
+"guess": 1
+},
+"w127004103": {
+"wall": "bfbab0",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w127004104": {
+"wall": "dbd09c",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.4,
+"guess": 1
+},
+"w127004105": {
+"wall": "cfc8bb",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w127004106": {
+"wall": "e7e8e4",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w127717713": {
+"wall": "ceccba",
+"mat": "stone",
+"trim": 1,
+"w": 1.4,
+"ground": "stone",
+"gcol": "ccc6b0",
+"guess": 1
+},
+"w132089638": {
+"wall": "e5e5e1",
+"balcony": "solid",
+"bcol": "cfcfca",
+"every": 3,
+"w": 1.5,
+"phase": 1,
+"guess": 1
+},
+"w132089930": {
+"wall": "a76051",
+"mat": "brick",
+"w": 1.5,
+"trim": 1,
+"guess": 1
+},
+"w132089975": {
+"wall": "be935f",
+"mat": "brick",
+"w": 1.6,
+"guess": 1
+},
+"w132090278": {
+"wall": "d7d5ce",
+"balcony": "solid",
+"bcol": "cfcfca",
+"every": 3,
+"w": 1.5,
+"phase": 2,
+"guess": 1
+},
+"w133736820": {
+"wall": "e4ded3",
+"trim": 1,
+"w": 1.3,
+"ground": "stone",
+"gcol": "d6d4cc",
+"guess": 1
+},
+"w133736822": {
+"wall": "ae9776",
+"mat": "tiles",
+"w": 1.6,
+"ground": "stone",
+"gcol": "c4a486",
+"guess": 1
+},
+"w133736823": {
+"wall": "dece83",
+"trim": 1,
+"frame": "c05a40",
+"ground": "stone",
+"gcol": "ccb970",
+"w": 1.4,
+"guess": 1
+},
+"w133736824": {
+"wall": "d0cec3",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"w": 1.4,
+"phase": 0,
+"guess": 1
+},
+"w133736826": {
+"wall": "bba479",
+"mat": "tiles",
+"w": 1.5,
+"ground": "shop",
+"gcol": "5a6a78",
+"guess": 1
+},
+"w133736827": {
+"wall": "e0e2de",
+"trim": 1,
+"w": 1.3,
+"ground": "stone",
+"gcol": "d6d4cc",
+"guess": 1
+},
+"w133736829": {
+"wall": "dac87c",
+"trim": 1,
+"frame": "c05a40",
+"ground": "stone",
+"gcol": "ccb970",
+"w": 1.4,
+"guess": 1
+},
+"w133736830": {
+"wall": "c5aa7b",
+"mat": "tiles",
+"w": 1.5,
+"ground": "stone",
+"gcol": "c3a878",
+"guess": 1
+},
+"w133736831": {
+"wall": "e6d283",
+"trim": 1,
+"frame": "c05a40",
+"ground": "stone",
+"gcol": "ccb970",
+"w": 1.4,
+"guess": 1
+},
+"w133736832": {
+"wall": "d4ccbb",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"w": 1.4,
+"phase": 1,
+"guess": 1
+},
+"w133736836": {
+"wall": "cfcdc4",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"w": 1.4,
+"phase": 1,
+"guess": 1
+},
+"w136282502": {
+"wall": "cabd9e",
+"frame": "e8e6de",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"phase": 1,
+"w": 1.35,
+"hi": 2.6,
+"ground": "stone",
+"gcol": "89735c",
+"guess": 1
+},
+"w136291800": {
+"wall": "b8af98",
+"frame": "e8e6de",
+"w": 2.4,
+"pitch": 3.1,
+"guess": 1
+},
+"w136840337": {
+"wall": "d5c797",
+"w": 1.4,
+"trim": 1,
+"guess": 1
+},
+"w137314498": {
+"wall": "c1af83",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "b4a076",
+"w": 1.4,
+"phase": 2,
+"guess": 1
+},
+"w137314500": {
+"wall": "c2aa7b",
+"w": 2.0,
+"ground": "stone",
+"gcol": "a89268",
+"guess": 1
+},
+"w137314503": {
+"wall": "cbc7b9",
+"frame": "7a5a40",
+"w": 1.8,
+"guess": 1
+},
+"w141212156": {
+"wall": "acaead",
+"balcony": "glass",
+"every": 2,
+"w": 2.0,
+"hi": 2.35,
+"phase": 1,
+"guess": 1
+},
+"w141212158": {
+"wall": "c5c9ca",
+"balcony": "solid",
+"bcol": "cfcfca",
+"every": 3,
+"w": 1.5,
+"phase": 1,
+"guess": 1
+},
+"w141212161": {
+"wall": "dbd0b6",
+"balcony": "solid",
+"bcol": "c4bca4",
+"every": 3,
+"w": 1.6,
+"phase": 1,
+"guess": 1
+},
+"w141212163": {
+"wall": "a9a190",
+"balcony": "iron",
+"every": 2,
+"w": 2.0,
+"phase": 1,
+"guess": 1
+},
+"w141212168": {
+"wall": "b2b3b0",
+"balcony": "glass",
+"every": 2,
+"w": 2.0,
+"hi": 2.35,
+"phase": 0,
+"guess": 1
+},
+"w141212169": {
+"wall": "d0c8bc",
+"mat": "tiles",
+"frame": "2e3236",
+"w": 2.3,
+"balcony": "glass",
+"every": 2,
+"ground": "stone",
+"gcol": "c7c2b8",
+"phase": 0,
+"guess": 1
+},
+"w141212171": {
+"wall": "a5a090",
+"balcony": "iron",
+"every": 2,
+"w": 2.0,
+"phase": 0,
+"guess": 1
+},
+"w141212172": {
+"wall": "9f9a8d",
+"balcony": "iron",
+"every": 2,
+"w": 2.0,
+"phase": 0,
+"guess": 1
+},
+"w141212173": {
+"wall": "b5b4af",
+"balcony": "glass",
+"every": 2,
+"w": 2.0,
+"hi": 2.35,
+"phase": 1,
+"guess": 1
+},
+"w141212174": {
+"wall": "c0a36f",
+"balcony": "iron",
+"every": 3,
+"frame": "5a4030",
+"w": 1.6,
+"phase": 2,
+"guess": 1
+},
+"w141212175": {
+"wall": "bdbbaa",
+"balcony": "solid",
+"bcol": "c4bca4",
+"every": 3,
+"w": 1.6,
+"phase": 1,
+"guess": 1
+},
+"w141212176": {
+"wall": "d0d5d6",
+"balcony": "solid",
+"bcol": "cfcfca",
+"every": 3,
+"w": 1.5,
+"phase": 1,
+"guess": 1
+},
+"w141212177": {
+"wall": "9f9785",
+"balcony": "iron",
+"every": 2,
+"w": 2.0,
+"phase": 1,
+"guess": 1
+},
+"w141212178": {
+"wall": "e4e3de",
+"balcony": "solid",
+"bcol": "cfcfca",
+"every": 3,
+"w": 1.5,
+"phase": 2,
+"guess": 1
+},
+"w141212179": {
+"wall": "d7d2c2",
+"frame": "5a3a2c",
+"balcony": "iron",
+"every": 3,
+"w": 1.5,
+"ground": "stone",
+"gcol": "c4bfae",
+"phase": 1,
+"guess": 1
+},
+"w141212180": {
+"wall": "e7e3d2",
+"frame": "5a3a2c",
+"balcony": "iron",
+"every": 3,
+"w": 1.5,
+"ground": "stone",
+"gcol": "c4bfae",
+"phase": 0,
+"guess": 1
+},
+"w141212181": {
+"wall": "b0afab",
+"balcony": "glass",
+"every": 2,
+"w": 2.0,
+"hi": 2.35,
+"phase": 0,
+"guess": 1
+},
+"w141212182": {
+"wall": "dfdcce",
+"frame": "5a3a2c",
+"balcony": "iron",
+"every": 3,
+"w": 1.5,
+"ground": "stone",
+"gcol": "c4bfae",
+"phase": 0,
+"guess": 1
+},
+"w141212183": {
+"wall": "d1cabe",
+"mat": "tiles",
+"frame": "2e3236",
+"w": 2.3,
+"balcony": "glass",
+"every": 2,
+"ground": "shop",
+"gcol": "b4b0a8",
+"phase": 1,
+"guess": 1
+},
+"w141212185": {
+"wall": "b8b7b2",
+"mat": "tiles",
+"frame": "2e3236",
+"w": 2.3,
+"balcony": "glass",
+"every": 2,
+"ground": "stone",
+"gcol": "b7b7b2",
+"phase": 1,
+"guess": 1
+},
+"w141321115": {
+"wall": "b98d59",
+"mat": "brick",
+"w": 1.6,
+"guess": 1
+},
+"w141321116": {
+"wall": "cbc9bb",
+"w": 1.6,
+"guess": 1
+},
+"w142189275": {
+"wall": "d1cdc6",
+"balcony": "solid",
+"bcol": "cfcfca",
+"every": 3,
+"w": 1.5,
+"phase": 0,
+"guess": 1
+},
+"w142194730": {
+"wall": "dedbd3",
+"balcony": "solid",
+"bcol": "cfcfca",
+"every": 3,
+"w": 1.5,
+"phase": 2,
+"guess": 1
+},
+"w142194733": {
+"wall": "d6d9d7",
+"balcony": "solid",
+"bcol": "cfcfca",
+"every": 3,
+"w": 1.5,
+"phase": 2,
+"guess": 1
+},
+"w142194738": {
+"wall": "e3e5e4",
+"balcony": "solid",
+"bcol": "cfcfca",
+"every": 3,
+"w": 1.5,
+"phase": 0,
+"guess": 1
+},
+"w142194741": {
+"wall": "aab0b7",
+"w": 1.7,
+"ground": "shop",
+"gcol": "6a8a84",
+"guess": 1
+},
+"w145004960": {
+"wall": "ccc3a6",
+"trim": 1,
+"balcony": "french",
+"every": 2,
+"ground": "stone",
+"gcol": "cdc2a0",
+"w": 1.6,
+"guess": 1
+},
+"w145004961": {
+"wall": "dfd7b9",
+"trim": 1,
+"balcony": "french",
+"every": 2,
+"ground": "stone",
+"gcol": "cdc2a0",
+"w": 1.6,
+"guess": 1
+},
+"w145004962": {
+"wall": "e4e4d9",
+"w": 2.4,
+"guess": 1
+},
+"w145109134": {
+"wall": "e9e3d4",
+"w": 1.8,
+"ground": "stone",
+"gcol": "e8ddcb",
+"guess": 1
+},
+"w145110261": {
+"wall": "c1b8a8",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "b4ac9c",
+"w": 1.3,
+"phase": 0,
+"guess": 1
+},
+"w145110262": {
+"wall": "d6d1c7",
+"trim": 1,
+"ground": "stone",
+"gcol": "8c8c8a",
+"w": 1.5,
+"guess": 1
+},
+"w145110263": {
+"wall": "e1d6c5",
+"trim": 1,
+"ground": "stone",
+"gcol": "dfd7c8",
+"w": 1.4,
+"guess": 1
+},
+"w151600624": {
+"wall": "e2ddce",
+"balcony": "iron",
+"every": 2,
+"w": 1.6,
+"phase": 0,
+"guess": 1
+},
+"w151600625": {
+"wall": "c6b696",
+"trim": 1,
+"balcony": "iron",
+"every": 2,
+"w": 1.4,
+"phase": 1,
+"guess": 1
+},
+"w151600629": {
+"wall": "c6a975",
+"w": 1.7,
+"guess": 1
+},
+"w151600630": {
+"wall": "ada390",
+"balcony": "iron",
+"every": 2,
+"w": 2.0,
+"phase": 0,
+"guess": 1
+},
+"w151600632": {
+"wall": "a79f8e",
+"every": 2,
+"w": 2.0,
+"guess": 1
+},
+"w151600639": {
+"wall": "c8c4bc",
+"mat": "tiles",
+"frame": "2e3236",
+"w": 2.3,
+"balcony": "glass",
+"every": 2,
+"ground": "shop",
+"gcol": "b4b0a8",
+"phase": 1,
+"guess": 1
+},
+"w151600641": {
+"wall": "c0bdac",
+"balcony": "solid",
+"bcol": "c4bca4",
+"every": 3,
+"w": 1.6,
+"phase": 0,
+"guess": 1
+},
+"w151600643": {
+"wall": "c9af7d",
+"balcony": "iron",
+"every": 3,
+"frame": "5a4030",
+"w": 1.6,
+"phase": 0,
+"guess": 1
+},
+"w151600645": {
+"wall": "bdb6ab",
+"w": 2.0,
+"guess": 1
+},
+"w151600646": {
+"wall": "b5b4af",
+"mat": "tiles",
+"frame": "2e3236",
+"w": 2.3,
+"balcony": "glass",
+"every": 2,
+"ground": "stone",
+"gcol": "c3c3c0",
+"phase": 0,
+"guess": 1
+},
+"w151600647": {
+"wall": "bfa26d",
+"balcony": "iron",
+"every": 3,
+"frame": "5a4030",
+"w": 1.6,
+"phase": 0,
+"guess": 1
+},
+"w151600650": {
+"wall": "c0bcad",
+"w": 1.6,
+"guess": 1
+},
+"w151600656": {
+"wall": "c9b88e",
+"w": 1.9,
+"ground": "stone",
+"gcol": "b8a27c",
+"guess": 1
+},
+"w151600657": {
+"wall": "b5bdc5",
+"w": 1.7,
+"ground": "stone",
+"gcol": "adaeaf",
+"guess": 1
+},
+"w151600659": {
+"wall": "d0b27a",
+"balcony": "iron",
+"every": 3,
+"frame": "5a4030",
+"w": 1.6,
+"phase": 0,
+"guess": 1
+},
+"w151600661": {
+"wall": "c7c5b3",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"w": 1.3,
+"ground": "stone",
+"gcol": "c4bca4",
+"phase": 3,
+"guess": 1
+},
+"w151600662": {
+"wall": "b6bbbf",
+"w": 1.7,
+"ground": "stone",
+"gcol": "a7afb8",
+"guess": 1
+},
+"w151600664": {
+"wall": "bab8ab",
+"w": 1.6,
+"guess": 1
+},
+"w151600665": {
+"wall": "d1ccb8",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"w": 1.3,
+"ground": "stone",
+"gcol": "c4bca4",
+"phase": 3,
+"guess": 1
+},
+"w151734065": {
+"wall": "c6c6bc",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w151734066": {
+"wall": "cfc1b3",
+"balcony": "iron",
+"every": 2,
+"w": 1.6,
+"phase": 1,
+"guess": 1
+},
+"w151734268": {
+"wall": "d5d0ae",
+"frame": "8a5a30",
+"w": 1.6,
+"guess": 1
+},
+"w151734271": {
+"wall": "cc9d7e",
+"bcol": "d0b8a4",
+"every": 2,
+"w": 1.7,
+"guess": 1
+},
+"w151734272": {
+"wall": "cc9a79",
+"balcony": "solid",
+"bcol": "d0b8a4",
+"every": 2,
+"w": 1.7,
+"phase": 0,
+"guess": 1
+},
+"w151734273": {
+"wall": "c99d82",
+"balcony": "solid",
+"bcol": "d0b8a4",
+"every": 2,
+"w": 1.7,
+"phase": 0,
+"guess": 1
+},
+"w151735416": {
+"wall": "d8d8d4",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w151735418": {
+"wall": "d0c8b5",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152077999": {
+"wall": "eae9e4",
+"w": 1.8,
+"guess": 1
+},
+"w152094245": {
+"wall": "bba37f",
+"ground": "shop",
+"gcol": "8a7040",
+"w": 1.5,
+"guess": 1
+},
+"w152094256": {
+"wall": "cbb88b",
+"frame": "4a3a2c",
+"w": 2.3,
+"pitch": 6.2,
+"lo": 6.5,
+"hi": 13.8,
+"roof": "6a5a4c",
+"guess": 1
+},
+"w152095321": {
+"wall": "9f9787",
+"mat": "tiles",
+"frame": "2a2e30",
+"w": 2.2,
+"pitch": 2.8,
+"lo": 0.2,
+"hi": 2.9,
+"ground": "stone",
+"gcol": "a09788",
+"guess": 1
+},
+"w152100233": {
+"wall": "a19786",
+"frame": "efece4",
+"every": 3,
+"phase": 1,
+"w": 1.4,
+"guess": 1
+},
+"w152102252": {
+"wall": "bfb7ac",
+"balcony": "iron",
+"every": 3,
+"phase": 0,
+"guess": 1
+},
+"w152102253": {
+"wall": "e6e3dc",
+"trim": 1,
+"frame": "4a4440",
+"ground": "stone",
+"gcol": "cdcfcd",
+"w": 1.4,
+"guess": 1
+},
+"w152102255": {
+"wall": "bab1a2",
+"ground": "stone",
+"gcol": "9e9486",
+"w": 1.6,
+"guess": 1
+},
+"w152102258": {
+"wall": "bcb6ac",
+"balcony": "iron",
+"every": 3,
+"phase": 0,
+"guess": 1
+},
+"w152102260": {
+"wall": "908d91",
+"ground": "stone",
+"gcol": "858892",
+"w": 1.6,
+"guess": 1
+},
+"w152102261": {
+"wall": "d9ccb2",
+"w": 2.1,
+"guess": 1
+},
+"w152102265": {
+"wall": "b79e7d",
+"trim": 1,
+"ground": "stone",
+"gcol": "a89478",
+"w": 1.5,
+"guess": 1
+},
+"w152107774": {
+"wall": "c1ad83",
+"frame": "e8e6de",
+"w": 1.7,
+"ground": "stone",
+"gcol": "cfbd92",
+"guess": 1
+},
+"w152109675": {
+"wall": "adc99d",
+"balcony": "iron",
+"every": 2,
+"phase": 1,
+"guess": 1
+},
+"w152110660": {
+"wall": "ccc9bd",
+"balcony": "iron",
+"every": 2,
+"ground": "stone",
+"gcol": "c2c2c0",
+"phase": 0,
+"guess": 1
+},
+"w152110661": {
+"wall": "d5c899",
+"trim": 1,
+"ground": "stone",
+"gcol": "dbcc9b",
+"w": 1.6,
+"guess": 1
+},
+"w152110662": {
+"wall": "a59982",
+"w": 1.8,
+"guess": 1
+},
+"w152110663": {
+"wall": "d7be92",
+"ground": "stone",
+"gcol": "e0c89a",
+"w": 1.2,
+"guess": 1
+},
+"w152111044": {
+"wall": "d4c99a",
+"trim": 1,
+"ground": "stone",
+"gcol": "e1d7a8",
+"w": 1.6,
+"guess": 1
+},
+"w152113662": {
+"wall": "c4b7a1",
+"balcony": "iron",
+"every": 4,
+"w": 1.7,
+"phase": 0,
+"guess": 1
+},
+"w152113665": {
+"wall": "e1e3df",
+"trim": 1,
+"frame": "4a4440",
+"ground": "shop",
+"gcol": "cfccc4",
+"w": 1.4,
+"guess": 1
+},
+"w152113667": {
+"wall": "e5dec8",
+"trim": 1,
+"ground": "stone",
+"gcol": "c4bca4",
+"guess": 1
+},
+"w152114702": {
+"wall": "cecec8",
+"trim": 1,
+"w": 1.2,
+"guess": 1
+},
+"w152114704": {
+"wall": "ebe8dd",
+"trim": 1,
+"w": 1.2,
+"guess": 1
+},
+"w152118481": {
+"wall": "afa187",
+"w": 1.8,
+"guess": 1
+},
+"w152118490": {
+"wall": "d3cdc4",
+"trim": 1,
+"frame": "4a4440",
+"ground": "stone",
+"gcol": "dad4cb",
+"w": 1.4,
+"guess": 1
+},
+"w152118498": {
+"wall": "aea58f",
+"w": 1.8,
+"guess": 1
+},
+"w152120027": {
+"wall": "bfa471",
+"frame": "e8e6de",
+"balcony": "solid",
+"bcol": "b49d6e",
+"every": 2,
+"w": 1.7,
+"ground": "shop",
+"gcol": "7d7462",
+"phase": 1,
+"guess": 1
+},
+"w152120035": {
+"wall": "989492",
+"frame": "2c3032",
+"ground": "stone",
+"gcol": "8e8c8b",
+"pitch": 2.8,
+"guess": 1
+},
+"w152120043": {
+"wall": "cdbb98",
+"mat": "tiles",
+"ground": "stone",
+"gcol": "b9a88a",
+"guess": 1
+},
+"w152120045": {
+"wall": "dbd5ca",
+"frame": "e8e6de",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"phase": 2,
+"w": 1.35,
+"ground": "stone",
+"gcol": "cec8bd",
+"guess": 1
+},
+"w152121610": {
+"wall": "c8c5bc",
+"frame": "e8e6de",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"phase": 1,
+"w": 1.35,
+"ground": "shop",
+"gcol": "b9b7af",
+"guess": 1
+},
+"w152121613": {
+"wall": "cac4af",
+"w": 2.0,
+"guess": 1
+},
+"w152121615": {
+"wall": "d9d3be",
+"balcony": "iron",
+"every": 2,
+"gcol": "b5a58a",
+"ground": "stone",
+"phase": 0,
+"guess": 1
+},
+"w152121618": {
+"wall": "d3cab4",
+"balcony": "iron",
+"every": 2,
+"gcol": "b5a58a",
+"ground": "stone",
+"phase": 1,
+"guess": 1
+},
+"w152121625": {
+"wall": "cecab5",
+"w": 2.0,
+"guess": 1
+},
+"w152121845": {
+"wall": "d8d5c4",
+"mat": "tiles",
+"frame": "e8e6de",
+"w": 1.5,
+"pitch": 2.9,
+"ground": "stone",
+"gcol": "86493a",
+"guess": 1
+},
+"w152122364": {
+"wall": "ada697",
+"mat": "tiles",
+"frame": "3a3d40",
+"balcony": "glass",
+"every": 2,
+"w": 2.3,
+"hi": 2.7,
+"ground": "stone",
+"gcol": "b8b2a6",
+"phase": 1,
+"guess": 1
+},
+"w152181654": {
+"wall": "d2d2c9",
+"w": 2.2,
+"ground": "stone",
+"gcol": "6b5148",
+"guess": 1
+},
+"w152185657": {
+"wall": "d9cdb2",
+"mat": "stone",
+"trim": 1,
+"ground": "stone",
+"gcol": "c9c0a6",
+"w": 1.4,
+"guess": 1
+},
+"w152185658": {
+"wall": "c1b9a8",
+"mat": "tiles",
+"w": 2.0,
+"ground": "stone",
+"gcol": "c2b8a2",
+"guess": 1
+},
+"w152186091": {
+"wall": "d9c8a6",
+"trim": 1,
+"ground": "stone",
+"gcol": "d2bb94",
+"w": 1.2,
+"guess": 1
+},
+"w152191375": {
+"wall": "a49988",
+"w": 2.0,
+"guess": 1
+},
+"w152193503": {
+"wall": "dcdfe2",
+"w": 1.7,
+"ground": "stone",
+"gcol": "8c8884",
+"guess": 1
+},
+"w152196961": {
+"wall": "747065",
+"every": 1,
+"w": 1.6,
+"guess": 1
+},
+"w152196962": {
+"wall": "aea389",
+"trim": 1,
+"balcony": "iron",
+"every": 2,
+"w": 1.4,
+"phase": 0,
+"guess": 1
+},
+"w152197818": {
+"wall": "ddd6c5",
+"balcony": "iron",
+"every": 2,
+"w": 1.6,
+"phase": 0,
+"guess": 1
+},
+"w152197823": {
+"wall": "998c7a",
+"w": 1.7,
+"guess": 1
+},
+"w152197825": {
+"wall": "dad5c5",
+"frame": "5a3a2c",
+"balcony": "iron",
+"every": 3,
+"w": 1.5,
+"ground": "stone",
+"gcol": "c4bfae",
+"phase": 2,
+"guess": 1
+},
+"w152198414": {
+"wall": "d1c197",
+"w": 1.9,
+"ground": "stone",
+"gcol": "b8a27c",
+"guess": 1
+},
+"w152198416": {
+"wall": "8a7e6f",
+"w": 1.7,
+"guess": 1
+},
+"w152198417": {
+"wall": "8e8476",
+"w": 1.7,
+"guess": 1
+},
+"w152199056": {
+"wall": "d4ccba",
+"frame": "5a3a2c",
+"balcony": "iron",
+"every": 3,
+"w": 1.5,
+"ground": "stone",
+"gcol": "c4bfae",
+"phase": 1,
+"guess": 1
+},
+"w152199058": {
+"wall": "d0cdbd",
+"w": 1.6,
+"guess": 1
+},
+"w152199059": {
+"wall": "c0c0b4",
+"w": 1.6,
+"guess": 1
+},
+"w152199061": {
+"wall": "c9c3b4",
+"balcony": "iron",
+"every": 2,
+"w": 1.6,
+"phase": 1,
+"guess": 1
+},
+"w152199062": {
+"wall": "c0c1b6",
+"w": 1.6,
+"guess": 1
+},
+"w152199063": {
+"wall": "d5c79e",
+"w": 1.9,
+"ground": "stone",
+"gcol": "b8a27c",
+"guess": 1
+},
+"w152201089": {
+"wall": "c4c1c3",
+"balcony": "iron",
+"every": 2,
+"w": 1.6,
+"phase": 0,
+"guess": 1
+},
+"w152201092": {
+"wall": "d5d0d0",
+"balcony": "iron",
+"every": 2,
+"w": 1.6,
+"phase": 1,
+"guess": 1
+},
+"w152201093": {
+"wall": "a29a8b",
+"w": 1.8,
+"guess": 1
+},
+"w152201299": {
+"wall": "c9c1ab",
+"balcony": "solid",
+"bcol": "c4bca4",
+"every": 3,
+"w": 1.6,
+"phase": 1,
+"guess": 1
+},
+"w152201301": {
+"wall": "c7c8c4",
+"mat": "tiles",
+"frame": "2e3236",
+"w": 2.3,
+"balcony": "glass",
+"every": 2,
+"ground": "stone",
+"gcol": "b8b5ae",
+"phase": 0,
+"guess": 1
+},
+"w152202522": {
+"wall": "b8babc",
+"w": 1.7,
+"ground": "stone",
+"gcol": "acb4bd",
+"guess": 1
+},
+"w152202523": {
+"wall": "8c8173",
+"w": 1.7,
+"guess": 1
+},
+"w152206832": {
+"wall": "a05c4f",
+"mat": "brick",
+"w": 1.5,
+"trim": 1,
+"guess": 1
+},
+"w152206833": {
+"wall": "c6b899",
+"trim": 1,
+"balcony": "iron",
+"every": 2,
+"w": 1.4,
+"phase": 0,
+"guess": 1
+},
+"w152206840": {
+"wall": "915346",
+"mat": "brick",
+"w": 1.5,
+"trim": 1,
+"guess": 1
+},
+"w152217888": {
+"wall": "d9d3c2",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152217891": {
+"wall": "d6cebd",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152217892": {
+"wall": "cdcdc3",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152217893": {
+"wall": "d7cdbd",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152217897": {
+"wall": "e5e5e3",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.4,
+"guess": 1
+},
+"w152217901": {
+"wall": "e5e4e1",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.4,
+"guess": 1
+},
+"w152218229": {
+"wall": "d5cebd",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152219256": {
+"wall": "d2cfc1",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152219259": {
+"wall": "cac7b9",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152219263": {
+"wall": "dcd3c0",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152219264": {
+"wall": "c3c0b4",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152219265": {
+"wall": "cdc4b5",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152219266": {
+"wall": "cdcac0",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152220003": {
+"wall": "d7cfbf",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152220005": {
+"wall": "ddd4a2",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.4,
+"guess": 1
+},
+"w152220007": {
+"wall": "dad8d5",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.4,
+"guess": 1
+},
+"w152220008": {
+"wall": "e2e0db",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.4,
+"guess": 1
+},
+"w152220468": {
+"wall": "d8d1c1",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152220469": {
+"wall": "c3c2b6",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152220470": {
+"wall": "d4ccba",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152220471": {
+"wall": "d2cdbe",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152220472": {
+"wall": "c1bbae",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152220473": {
+"wall": "c0beb5",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152220474": {
+"wall": "ddd2c0",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152220475": {
+"wall": "d9d5ca",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152220476": {
+"wall": "d2c28d",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.4,
+"guess": 1
+},
+"w152220615": {
+"wall": "d8cfbc",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152220616": {
+"wall": "d8d6d3",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.4,
+"guess": 1
+},
+"w152220617": {
+"wall": "d8d5c8",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152220618": {
+"wall": "d2cec3",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152220619": {
+"wall": "e5d8a2",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.4,
+"guess": 1
+},
+"w152220620": {
+"wall": "c1beb5",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152221001": {
+"wall": "deddda",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.4,
+"guess": 1
+},
+"w152223393": {
+"wall": "c0c0b6",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152223395": {
+"wall": "c4bcab",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152223398": {
+"wall": "d9d1be",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152223401": {
+"wall": "c6d5db",
+"w": 1.5,
+"guess": 1
+},
+"w152223410": {
+"wall": "c4d1d6",
+"w": 1.5,
+"guess": 1
+},
+"w152223414": {
+"wall": "c4c4b9",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152223419": {
+"wall": "c7d4d8",
+"w": 1.5,
+"guess": 1
+},
+"w152223421": {
+"wall": "d6cdba",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152223424": {
+"wall": "c6d2d6",
+"w": 1.5,
+"guess": 1
+},
+"w152223425": {
+"wall": "c4bfb2",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152223429": {
+"wall": "b0c0c8",
+"w": 1.5,
+"guess": 1
+},
+"w152224770": {
+"wall": "d1cab9",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152224775": {
+"wall": "dbd7c8",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152224784": {
+"wall": "c1c1b7",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152224786": {
+"wall": "cecbbf",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152224787": {
+"wall": "cec5bb",
+"every": 2,
+"w": 1.6,
+"guess": 1
+},
+"w152224788": {
+"wall": "d8d1c1",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152224792": {
+"wall": "bac6ca",
+"w": 1.5,
+"guess": 1
+},
+"w152224795": {
+"wall": "c0ccd1",
+"w": 1.5,
+"guess": 1
+},
+"w152224798": {
+"wall": "d8d5c9",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152224803": {
+"wall": "d0d0c6",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152224805": {
+"wall": "cbc8bb",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152229591": {
+"wall": "c1cfd5",
+"w": 1.5,
+"guess": 1
+},
+"w152229599": {
+"wall": "cecec4",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152229605": {
+"wall": "cfcdc0",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152229611": {
+"wall": "c6beb6",
+"balcony": "iron",
+"every": 2,
+"w": 1.6,
+"phase": 1,
+"guess": 1
+},
+"w152229613": {
+"wall": "d1cfc3",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152229620": {
+"wall": "cfc7b5",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152229636": {
+"wall": "c2c1b7",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152234105": {
+"wall": "bfbcb2",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152234106": {
+"wall": "ddd7c6",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152234107": {
+"wall": "ccc8b9",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152234112": {
+"wall": "c7c1b2",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152234113": {
+"wall": "cfc7b5",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152234114": {
+"wall": "d9d1be",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w152319601": {
+"wall": "dbdbbc",
+"frame": "8a5a30",
+"w": 1.6,
+"guess": 1
+},
+"w152330561": {
+"wall": "c3baaf",
+"balcony": "iron",
+"every": 2,
+"w": 1.6,
+"phase": 0,
+"guess": 1
+},
+"w152330564": {
+"wall": "dddaba",
+"frame": "8a5a30",
+"w": 1.6,
+"guess": 1
+},
+"w152335006": {
+"wall": "d4cbc0",
+"every": 2,
+"w": 1.6,
+"guess": 1
+},
+"w153588939": {
+"wall": "dbd3a6",
+"w": 1.4,
+"trim": 1,
+"guess": 1
+},
+"w153588947": {
+"wall": "d9cfb8",
+"w": 1.8,
+"balcony": "iron",
+"every": 3,
+"phase": 0,
+"guess": 1
+},
+"w153588952": {
+"wall": "bdae8e",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "aca082",
+"w": 1.4,
+"phase": 1,
+"guess": 1
+},
+"w154718759": {
+"wall": "b5b29c",
+"w": 1.6,
+"balcony": "iron",
+"every": 5,
+"phase": 3,
+"guess": 1
+},
+"w156955689": {
+"wall": "a09782",
+"trim": 1,
+"every": 5,
+"ground": "stone",
+"gcol": "a79980",
+"w": 1.3,
+"guess": 1
+},
+"w156955693": {
+"wall": "b8a687",
+"trim": 1,
+"balcony": "iron",
+"every": 5,
+"gcol": "988c76",
+"w": 1.3,
+"phase": 0,
+"guess": 1
+},
+"w156955695": {
+"wall": "a19781",
+"trim": 1,
+"every": 5,
+"gcol": "988c76",
+"w": 1.3,
+"guess": 1
+},
+"w156956329": {
+"wall": "dfd7c5",
+"frame": "7a5a40",
+"w": 1.8,
+"guess": 1
+},
+"w156956331": {
+"wall": "92989e",
+"w": 1.8,
+"ground": "stone",
+"gcol": "999b9d",
+"guess": 1
+},
+"w156956336": {
+"wall": "c6bfaf",
+"frame": "7a5a40",
+"w": 1.8,
+"guess": 1
+},
+"w156956338": {
+"wall": "6b7175",
+"mat": "brick",
+"balcony": "iron",
+"every": 2,
+"w": 1.6,
+"ground": "stone",
+"gcol": "717270",
+"phase": 0,
+"guess": 1
+},
+"w156959306": {
+"wall": "c9c6b4",
+"mat": "stone",
+"trim": 1,
+"w": 1.4,
+"ground": "stone",
+"gcol": "ccc6b0",
+"guess": 1
+},
+"w156959307": {
+"wall": "b4b1a9",
+"balcony": "iron",
+"every": 2,
+"w": 1.5,
+"phase": 1,
+"guess": 1
+},
+"w156959309": {
+"wall": "d7d7d7",
+"w": 2.1,
+"ground": "stone",
+"gcol": "e0e0e0",
+"guess": 1
+},
+"w156960836": {
+"wall": "c7b796",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"w": 1.5,
+"phase": 0,
+"guess": 1
+},
+"w156960837": {
+"wall": "c4b696",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"w": 1.5,
+"phase": 0,
+"guess": 1
+},
+"w156960838": {
+"wall": "eeeeee",
+"mat": "tiles",
+"frame": "3a3e42",
+"w": 1.2,
+"pitch": 2.4,
+"hi": 2.8,
+"ground": "stone",
+"gcol": "eceeee",
+"guess": 1
+},
+"w156960839": {
+"wall": "b3ab91",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"w": 1.5,
+"phase": 2,
+"guess": 1
+},
+"w157243952": {
+"wall": "ded7bd",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"w": 1.7,
+"phase": 1,
+"guess": 1
+},
+"w157249691": {
+"wall": "d9d3c0",
+"trim": 1,
+"w": 1.4,
+"guess": 1
+},
+"w164123919": {
+"wall": "c3bfbe",
+"w": 1.7,
+"guess": 1
+},
+"w166105051": {
+"wall": "c5bfb1",
+"trim": 1,
+"frame": "33373a",
+"w": 2.4,
+"hi": 2.7,
+"gcol": "a83a34",
+"guess": 1
+},
+"w166107187": {
+"wall": "d0c4a7",
+"mat": "stone",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "b8ae94",
+"w": 1.3,
+"phase": 1,
+"guess": 1
+},
+"w168987584": {
+"wall": "c1af8e",
+"mat": "stone",
+"trim": 1,
+"ground": "shop",
+"gcol": "b0a080",
+"w": 1.8,
+"guess": 1
+},
+"w188482008": {
+"wall": "dcdad6",
+"mat": "tiles",
+"frame": "66382a",
+"balcony": "glass",
+"every": 2,
+"w": 2.2,
+"hi": 2.7,
+"ground": "shop",
+"gcol": "2b2c2e",
+"phase": 0,
+"guess": 1
+},
+"w194448927": {
+"wall": "dee0dd",
+"roof": "7a4234",
+"w": 1.4,
+"guess": 1
+},
+"w194448929": {
+"wall": "bea682",
+"mat": "tiles",
+"w": 1.6,
+"ground": "stone",
+"gcol": "c4a486",
+"guess": 1
+},
+"w194448932": {
+"wall": "e6e1d6",
+"roof": "7a4234",
+"w": 1.4,
+"guess": 1
+},
+"w194448938": {
+"wall": "d2c9b2",
+"w": 1.8,
+"balcony": "iron",
+"every": 3,
+"phase": 1,
+"guess": 1
+},
+"w194448939": {
+"wall": "cabd7a",
+"trim": 1,
+"frame": "c05a40",
+"ground": "stone",
+"gcol": "ccb970",
+"w": 1.4,
+"guess": 1
+},
+"w194448941": {
+"wall": "ccc9b6",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"w": 1.3,
+"ground": "stone",
+"gcol": "c4bca4",
+"phase": 1,
+"guess": 1
+},
+"w194448942": {
+"wall": "dbd8cf",
+"roof": "7a4234",
+"w": 1.4,
+"guess": 1
+},
+"w194448943": {
+"wall": "d0c9ac",
+"trim": 1,
+"balcony": "french",
+"every": 2,
+"ground": "stone",
+"gcol": "cdc2a0",
+"w": 1.6,
+"guess": 1
+},
+"w194448944": {
+"wall": "cfcbc1",
+"roof": "7a4234",
+"w": 1.4,
+"guess": 1
+},
+"w194448945": {
+"wall": "c7c8bc",
+"w": 1.6,
+"guess": 1
+},
+"w194448946": {
+"wall": "d0cec7",
+"roof": "7a4234",
+"w": 1.4,
+"guess": 1
+},
+"w194448947": {
+"wall": "7b7364",
+"balcony": "iron",
+"every": 1,
+"w": 1.6,
+"phase": 0,
+"guess": 1
+},
+"w194448948": {
+"wall": "d0d2c7",
+"w": 1.6,
+"guess": 1
+},
+"w194448949": {
+"wall": "beb4a7",
+"w": 2.0,
+"guess": 1
+},
+"w194448950": {
+"wall": "b6b0a6",
+"w": 2.0,
+"guess": 1
+},
+"w194448951": {
+"wall": "e6e8e3",
+"roof": "7a4234",
+"w": 1.4,
+"guess": 1
+},
+"w194448952": {
+"wall": "ddc491",
+"w": 1.4,
+"roof": "8a4a36",
+"guess": 1
+},
+"w194448966": {
+"wall": "bfb9af",
+"mat": "tiles",
+"frame": "2e3236",
+"w": 2.3,
+"balcony": "glass",
+"every": 2,
+"ground": "shop",
+"gcol": "b4b0a8",
+"phase": 1,
+"guess": 1
+},
+"w194448967": {
+"wall": "b8905f",
+"mat": "brick",
+"w": 1.6,
+"guess": 1
+},
+"w194448968": {
+"wall": "c8b78d",
+"w": 1.4,
+"roof": "8a4a36",
+"guess": 1
+},
+"w194448970": {
+"wall": "ccba8f",
+"w": 1.4,
+"roof": "8a4a36",
+"guess": 1
+},
+"w194448972": {
+"wall": "975443",
+"mat": "brick",
+"w": 1.5,
+"trim": 1,
+"guess": 1
+},
+"w194448973": {
+"wall": "a6aeb7",
+"w": 1.7,
+"ground": "shop",
+"gcol": "6a8a84",
+"guess": 1
+},
+"w194448974": {
+"wall": "cbc1a7",
+"roof": "7a4234",
+"w": 1.2,
+"guess": 1
+},
+"w194448975": {
+"wall": "d6dbdc",
+"balcony": "solid",
+"bcol": "cfcfca",
+"every": 3,
+"w": 1.5,
+"phase": 0,
+"guess": 1
+},
+"w194448976": {
+"wall": "827c72",
+"w": 1.7,
+"guess": 1
+},
+"w194448977": {
+"wall": "918d84",
+"w": 1.7,
+"guess": 1
+},
+"w194448978": {
+"wall": "d6bb87",
+"w": 1.7,
+"guess": 1
+},
+"w194448979": {
+"wall": "d7ccaf",
+"roof": "7a4234",
+"w": 1.2,
+"guess": 1
+},
+"w194448981": {
+"wall": "c4bfa9",
+"roof": "7a4234",
+"w": 1.2,
+"guess": 1
+},
+"w194448983": {
+"wall": "d8d4ca",
+"trim": 1,
+"every": 4,
+"w": 1.4,
+"guess": 1
+},
+"w194448984": {
+"wall": "d5d4ce",
+"trim": 1,
+"w": 1.3,
+"gcol": "d6d4cc",
+"guess": 1
+},
+"w194448987": {
+"wall": "b59e74",
+"mat": "tiles",
+"w": 1.5,
+"ground": "shop",
+"gcol": "5a6a78",
+"guess": 1
+},
+"w194448988": {
+"wall": "e1ded5",
+"roof": "7a4234",
+"w": 1.4,
+"guess": 1
+},
+"w194448989": {
+"wall": "945444",
+"mat": "brick",
+"w": 1.5,
+"trim": 1,
+"guess": 1
+},
+"w194448991": {
+"wall": "dbb97d",
+"w": 1.7,
+"guess": 1
+},
+"w194448996": {
+"wall": "cab182",
+"mat": "tiles",
+"w": 1.5,
+"ground": "stone",
+"gcol": "bc9d6c",
+"guess": 1
+},
+"w194448999": {
+"wall": "d2ccc0",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"w": 1.4,
+"phase": 2,
+"guess": 1
+},
+"w194449001": {
+"wall": "e0ded7",
+"roof": "7a4234",
+"w": 1.4,
+"guess": 1
+},
+"w194449002": {
+"wall": "eeebe1",
+"trim": 1,
+"w": 1.3,
+"ground": "stone",
+"gcol": "d6d4cc",
+"guess": 1
+},
+"w194449003": {
+"wall": "d1caba",
+"balcony": "iron",
+"every": 2,
+"w": 1.6,
+"phase": 1,
+"guess": 1
+},
+"w194449004": {
+"wall": "bdad85",
+"w": 1.4,
+"roof": "8a4a36",
+"guess": 1
+},
+"w194449007": {
+"wall": "e9e2d6",
+"roof": "7a4234",
+"w": 1.4,
+"guess": 1
+},
+"w194449009": {
+"wall": "d8d2c2",
+"balcony": "iron",
+"every": 2,
+"w": 1.6,
+"phase": 1,
+"guess": 1
+},
+"w194449014": {
+"wall": "dedcd4",
+"roof": "7a4234",
+"w": 1.4,
+"guess": 1
+},
+"w194523286": {
+"wall": "c9c6b9",
+"balcony": "iron",
+"every": 2,
+"w": 1.6,
+"phase": 0,
+"guess": 1
+},
+"w198690673": {
+"wall": "d0cabf",
+"trim": 1,
+"ground": "shop",
+"gcol": "c2baaa",
+"w": 1.4,
+"guess": 1
+},
+"w198690677": {
+"wall": "e2e1df",
+"trim": 1,
+"balcony": "iron",
+"every": 2,
+"ground": "shop",
+"gcol": "c8caca",
+"w": 1.5,
+"phase": 0,
+"guess": 1
+},
+"w198690681": {
+"wall": "ded09e",
+"w": 1.4,
+"trim": 1,
+"guess": 1
+},
+"w198690685": {
+"wall": "cac494",
+"w": 1.4,
+"ground": "stone",
+"gcol": "b8b6ae",
+"guess": 1
+},
+"w198690686": {
+"wall": "b49e76",
+"trim": 1,
+"balcony": "iron",
+"every": 2,
+"ground": "stone",
+"gcol": "c0aa83",
+"w": 1.3,
+"phase": 0,
+"guess": 1
+},
+"w198690688": {
+"wall": "dee2e5",
+"trim": 1,
+"balcony": "iron",
+"every": 2,
+"ground": "shop",
+"gcol": "c8caca",
+"w": 1.5,
+"phase": 0,
+"guess": 1
+},
+"w198690689": {
+"wall": "d2c9ab",
+"trim": 1,
+"balcony": "french",
+"every": 2,
+"ground": "stone",
+"gcol": "cdc2a0",
+"w": 1.6,
+"guess": 1
+},
+"w198690691": {
+"wall": "b9a77c",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "b4a076",
+"w": 1.4,
+"phase": 1,
+"guess": 1
+},
+"w198690693": {
+"wall": "b5a17b",
+"trim": 1,
+"every": 2,
+"ground": "stone",
+"gcol": "c0ad87",
+"w": 1.3,
+"guess": 1
+},
+"w209563897": {
+"wall": "8b8378",
+"w": 1.7,
+"guess": 1
+},
+"w213204888": {
+"wall": "dedbd4",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "c8c6be",
+"w": 1.4,
+"phase": 2,
+"guess": 1
+},
+"w213204889": {
+"wall": "e5dfd5",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "c8c6be",
+"w": 1.4,
+"phase": 0,
+"guess": 1
+},
+"w215764963": {
+"wall": "a79b8b",
+"bcol": "b4aa9a",
+"every": 3,
+"w": 1.7,
+"guess": 1
+},
+"w221908565": {
+"wall": "d1c179",
+"trim": 1,
+"frame": "c05a40",
+"ground": "stone",
+"gcol": "ccb970",
+"w": 1.4,
+"guess": 1
+},
+"w221950431": {
+"wall": "837f73",
+"mat": "tiles",
+"w": 2.0,
+"guess": 1
+},
+"w221950530": {
+"wall": "b09d81",
+"mat": "tiles",
+"frame": "3a4046",
+"every": 2,
+"w": 2.4,
+"gcol": "a8967a",
+"guess": 1
+},
+"w224618565": {
+"wall": "d6d3c9",
+"trim": 1,
+"w": 1.2,
+"guess": 1
+},
+"w224618569": {
+"wall": "d3cdc1",
+"trim": 1,
+"w": 1.2,
+"guess": 1
+},
+"w224618570": {
+"wall": "decaa2",
+"w": 1.7,
+"guess": 1
+},
+"w224618804": {
+"wall": "e3af69",
+"trim": 1,
+"gcol": "cf9c5c",
+"w": 1.3,
+"guess": 1
+},
+"w224620634": {
+"wall": "8c8476",
+"w": 2.0,
+"ground": "stone",
+"gcol": "8e877a",
+"guess": 1
+},
+"w224620651": {
+"wall": "e5e5dc",
+"trim": 1,
+"balcony": "iron",
+"every": 5,
+"gcol": "d0cabb",
+"w": 1.2,
+"phase": 0,
+"guess": 1
+},
+"w224624276": {
+"wall": "cfcbbb",
+"trim": 1,
+"every": 5,
+"gcol": "c2baa6",
+"w": 1.3,
+"guess": 1
+},
+"w225659595": {
+"wall": "d8d2be",
+"frame": "5a5f5a",
+"w": 1.2,
+"pitch": 3.2,
+"trim": 1,
+"ground": "stone",
+"gcol": "c2bcab",
+"guess": 1
+},
+"w225662326": {
+"wall": "cdc8bc",
+"trim": 1,
+"w": 1.3,
+"ground": "stone",
+"gcol": "c8c4b8",
+"guess": 1
+},
+"w229170140": {
+"wall": "8f9099",
+"ground": "stone",
+"gcol": "858892",
+"w": 1.6,
+"guess": 1
+},
+"w238305668": {
+"wall": "cac4b6",
+"trim": 1,
+"every": 2,
+"gcol": "c4c0b2",
+"guess": 1
+},
+"w238305671": {
+"wall": "979083",
+"mat": "tiles",
+"w": 2.0,
+"guess": 1
+},
+"w238305674": {
+"wall": "a19073",
+"w": 2.0,
+"gcol": "9a8d76",
+"guess": 1
+},
+"w238767037": {
+"wall": "937853",
+"mat": "stone",
+"trim": 1,
+"ground": "stone",
+"gcol": "90744f",
+"w": 1.3,
+"guess": 1
+},
+"w239967044": {
+"wall": "dae1e7",
+"trim": 1,
+"ground": "stone",
+"gcol": "e5e2de",
+"w": 1.2,
+"guess": 1
+},
+"w239967047": {
+"wall": "9f835d",
+"mat": "stone",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"ground": "stone",
+"gcol": "b09269",
+"w": 1.3,
+"phase": 0,
+"guess": 1
+},
+"w242697478": {
+"wall": "b5a898",
+"balcony": "iron",
+"every": 1,
+"ground": "stone",
+"gcol": "b1ada5",
+"w": 1.7,
+"phase": 0,
+"guess": 1
+},
+"w244712456": {
+"wall": "b9afa0",
+"frame": "23282b",
+"w": 3.1,
+"pitch": 3.6,
+"lo": 0.5,
+"hi": 2.75,
+"ground": "same",
+"guess": 1
+},
+"w249942652": {
+"wall": "e1ddd0",
+"balcony": "iron",
+"every": 2,
+"w": 1.7,
+"phase": 1,
+"guess": 1
+},
+"w253988034": {
+"wall": "d5d7d1",
+"balcony": "iron",
+"every": 4,
+"w": 1.6,
+"phase": 1,
+"guess": 1
+},
+"w253992185": {
+"wall": "b9a273",
+"balcony": "iron",
+"every": 3,
+"frame": "5a4030",
+"w": 1.6,
+"phase": 1,
+"guess": 1
+},
+"w253992186": {
+"wall": "a69d8b",
+"balcony": "iron",
+"every": 2,
+"w": 2.0,
+"phase": 0,
+"guess": 1
+},
+"w253992187": {
+"wall": "9e9481",
+"balcony": "iron",
+"every": 2,
+"w": 2.0,
+"phase": 0,
+"guess": 1
+},
+"w253992189": {
+"wall": "bfbfbb",
+"mat": "tiles",
+"frame": "2e3236",
+"w": 2.3,
+"every": 2,
+"gcol": "b4b0a8",
+"guess": 1
+},
+"w254346615": {
+"wall": "d4d2c6",
+"balcony": "iron",
+"every": 2,
+"w": 1.7,
+"phase": 0,
+"guess": 1
+},
+"w264887904": {
+"wall": "a28057",
+"mat": "brick",
+"w": 1.6,
+"guess": 1
+},
+"w264888709": {
+"wall": "d7d4cc",
+"bcol": "cfcfca",
+"every": 3,
+"w": 1.5,
+"guess": 1
+},
+"w264888710": {
+"wall": "c9ae7b",
+"balcony": "iron",
+"every": 3,
+"frame": "5a4030",
+"w": 1.6,
+"phase": 1,
+"guess": 1
+},
+"w265416590": {
+"wall": "8b8373",
+"mat": "tiles",
+"w": 2.0,
+"guess": 1
+},
+"w266047749": {
+"wall": "e4e2dd",
+"balcony": "solid",
+"bcol": "cfcfca",
+"every": 3,
+"w": 1.5,
+"phase": 2,
+"guess": 1
+},
+"w266047752": {
+"wall": "948f82",
+"balcony": "iron",
+"every": 2,
+"w": 2.0,
+"phase": 0,
+"guess": 1
+},
+"w266047754": {
+"wall": "aca493",
+"w": 1.8,
+"guess": 1
+},
+"w266047765": {
+"wall": "878075",
+"w": 1.7,
+"guess": 1
+},
+"w266047768": {
+"wall": "7e7260",
+"every": 1,
+"w": 1.6,
+"guess": 1
+},
+"w266107044": {
+"wall": "e1d9c7",
+"balcony": "iron",
+"every": 2,
+"w": 1.6,
+"phase": 1,
+"guess": 1
+},
+"w266238049": {
+"wall": "c3c1bd",
+"mat": "tiles",
+"frame": "2e3236",
+"balcony": "glass",
+"every": 2,
+"w": 1.9,
+"hi": 2.6,
+"ground": "stone",
+"gcol": "d7d5d0",
+"phase": 0,
+"guess": 1
+},
+"w266238051": {
+"wall": "a9a49c",
+"w": 2.0,
+"guess": 1
+},
+"w266238056": {
+"wall": "d8cfb0",
+"trim": 1,
+"balcony": "french",
+"every": 2,
+"ground": "stone",
+"gcol": "cdc2a0",
+"w": 1.6,
+"guess": 1
+},
+"w266238057": {
+"wall": "e7dfb2",
+"w": 1.4,
+"trim": 1,
+"guess": 1
+},
+"w266238060": {
+"wall": "d2cdbb",
+"w": 1.8,
+"balcony": "iron",
+"every": 3,
+"phase": 1,
+"guess": 1
+},
+"w266238082": {
+"wall": "dac290",
+"w": 1.4,
+"roof": "8a4a36",
+"guess": 1
+},
+"w266238085": {
+"wall": "dcd7cb",
+"roof": "7a4234",
+"w": 1.4,
+"guess": 1
+},
+"w266238088": {
+"wall": "d2ceb8",
+"roof": "7a4234",
+"w": 1.2,
+"guess": 1
+},
+"w266238095": {
+"wall": "e7dfcc",
+"balcony": "iron",
+"every": 2,
+"w": 1.6,
+"phase": 0,
+"guess": 1
+},
+"w271646258": {
+"wall": "beb08f",
+"mat": "tiles",
+"w": 2.3,
+"ground": "stone",
+"gcol": "b3a688",
+"guess": 1
+},
+"w278175967": {
+"wall": "c5bdb8",
+"w": 1.7,
+"guess": 1
+},
+"w278203567": {
+"wall": "c3bfb1",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w278203568": {
+"wall": "d9d9d7",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.4,
+"guess": 1
+},
+"w278203569": {
+"wall": "d5d2c4",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w278207658": {
+"wall": "c9c2b1",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w278212326": {
+"wall": "d4d2c6",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w288880103": {
+"wall": "c7ac7e",
+"trim": 1,
+"every": 2,
+"gcol": "8c7a5c",
+"w": 1.3,
+"guess": 1
+},
+"w288880106": {
+"wall": "c7c5c6",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"w": 1.4,
+"phase": 0,
+"guess": 1
+},
+"w288888433": {
+"wall": "c3bbac",
+"trim": 1,
+"frame": "33373a",
+"w": 2.4,
+"hi": 2.7,
+"gcol": "a83a34",
+"guess": 1
+},
+"w290513575": {
+"wall": "e2e6e4",
+"w": 1.5,
+"guess": 1
+},
+"w291923750": {
+"wall": "d2d3c9",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w293975273": {
+"wall": "e1dbca",
+"balcony": "solid",
+"bcol": "e2dfd6",
+"every": 2,
+"w": 2.1,
+"ground": "stone",
+"gcol": "6f6a60",
+"phase": 1,
+"guess": 1
+},
+"w293975274": {
+"wall": "ded8bf",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"w": 1.7,
+"phase": 3,
+"guess": 1
+},
+"w295433992": {
+"wall": "bab8ba",
+"w": 1.7,
+"guess": 1
+},
+"w295433993": {
+"wall": "d1d5d5",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w295433994": {
+"wall": "cacdcd",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w295472120": {
+"wall": "ab9870",
+"w": 2.0,
+"gcol": "a89268",
+"guess": 1
+},
+"w295476157": {
+"wall": "d8d5c8",
+"frame": "7a5a40",
+"w": 1.8,
+"guess": 1
+},
+"w295480001": {
+"wall": "dfdecb",
+"mat": "stone",
+"trim": 1,
+"w": 1.4,
+"gcol": "ccc6b0",
+"guess": 1
+},
+"w295480002": {
+"wall": "c2b08b",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"w": 1.5,
+"phase": 1,
+"guess": 1
+},
+"w295480003": {
+"wall": "c5ab7a",
+"w": 2.0,
+"ground": "stone",
+"gcol": "a89268",
+"guess": 1
+},
+"w295481110": {
+"wall": "a48363",
+"mat": "stone",
+"frame": "2a3034",
+"w": 2.5,
+"lo": 0.12,
+"hi": 2.9,
+"pitch": 3.6,
+"ground": "stone",
+"gcol": "9f8060",
+"guess": 1
+},
+"w295481948": {
+"wall": "959ca3",
+"w": 1.8,
+"ground": "stone",
+"gcol": "9da2a7",
+"guess": 1
+},
+"w295484610": {
+"wall": "a28262",
+"mat": "stone",
+"frame": "2a3034",
+"w": 2.5,
+"lo": 0.12,
+"hi": 2.9,
+"pitch": 3.6,
+"ground": "stone",
+"gcol": "a78562",
+"guess": 1
+},
+"w295484612": {
+"wall": "baa885",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"w": 1.5,
+"phase": 2,
+"guess": 1
+},
+"w295484615": {
+"wall": "eeeeee",
+"trim": 1,
+"every": 2,
+"ground": "stone",
+"gcol": "eeedea",
+"w": 1.5,
+"guess": 1
+},
+"w295640561": {
+"wall": "a7977b",
+"trim": 1,
+"balcony": "iron",
+"every": 5,
+"ground": "shop",
+"gcol": "988c76",
+"w": 1.3,
+"phase": 1,
+"guess": 1
+},
+"w295640563": {
+"wall": "aea79d",
+"balcony": "iron",
+"every": 1,
+"ground": "stone",
+"gcol": "b2ada3",
+"w": 1.7,
+"phase": 0,
+"guess": 1
+},
+"w295640564": {
+"wall": "baad8e",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"w": 1.5,
+"phase": 2,
+"guess": 1
+},
+"w295640565": {
+"wall": "dfe5ea",
+"trim": 1,
+"balcony": "iron",
+"every": 2,
+"ground": "stone",
+"gcol": "e9ebed",
+"w": 1.5,
+"phase": 0,
+"guess": 1
+},
+"w295640566": {
+"wall": "e3e4e5",
+"trim": 1,
+"every": 2,
+"gcol": "d1d5d8",
+"w": 1.5,
+"guess": 1
+},
+"w295640567": {
+"wall": "d7d9d9",
+"mat": "tiles",
+"frame": "3a3e42",
+"w": 1.2,
+"pitch": 2.4,
+"hi": 2.8,
+"ground": "shop",
+"gcol": "d4d6d6",
+"guess": 1
+},
+"w295812266": {
+"wall": "7d7f82",
+"mat": "stone",
+"frame": "4a4e52",
+"w": 2.3,
+"pitch": 3.0,
+"ground": "stone",
+"gcol": "8c8e92",
+"guess": 1
+},
+"w296002508": {
+"wall": "caa9a5",
+"trim": 1,
+"ground": "stone",
+"gcol": "cea9a1",
+"w": 1.3,
+"guess": 1
+},
+"w303472872": {
+"wall": "b3a586",
+"w": 1.7,
+"guess": 1
+},
+"w303472874": {
+"wall": "bdb6b2",
+"w": 1.7,
+"guess": 1
+},
+"w303472875": {
+"wall": "c7b794",
+"w": 1.7,
+"guess": 1
+},
+"w303473257": {
+"wall": "b5a584",
+"w": 1.7,
+"guess": 1
+},
+"w303482085": {
+"wall": "c4b997",
+"w": 1.6,
+"guess": 1
+},
+"w303482091": {
+"wall": "c9c2bf",
+"w": 1.7,
+"guess": 1
+},
+"w303482093": {
+"wall": "c8b68f",
+"w": 1.6,
+"guess": 1
+},
+"w303482095": {
+"wall": "d4cac5",
+"w": 1.7,
+"guess": 1
+},
+"w303482097": {
+"wall": "d5c49d",
+"w": 1.6,
+"guess": 1
+},
+"w303483832": {
+"wall": "d5cdc9",
+"w": 1.7,
+"guess": 1
+},
+"w303483833": {
+"wall": "c4bdaf",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w303625253": {
+"wall": "d7d4ca",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w303625254": {
+"wall": "c4cccc",
+"w": 1.5,
+"guess": 1
+},
+"w303625762": {
+"wall": "c3c2c5",
+"w": 1.7,
+"guess": 1
+},
+"w309913016": {
+"wall": "e6dba6",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.4,
+"guess": 1
+},
+"w320113262": {
+"wall": "ebeae3",
+"trim": 1,
+"ground": "shop",
+"gcol": "d0cec6",
+"w": 1.2,
+"guess": 1
+},
+"w320113263": {
+"wall": "ccc1a4",
+"mat": "stone",
+"trim": 1,
+"every": 3,
+"gcol": "b8ae94",
+"w": 1.3,
+"guess": 1
+},
+"w320113264": {
+"wall": "d6c8a8",
+"mat": "stone",
+"trim": 1,
+"every": 3,
+"gcol": "b8ae94",
+"w": 1.3,
+"guess": 1
+},
+"w320113270": {
+"wall": "afb7b0",
+"trim": 1,
+"ground": "stone",
+"gcol": "bfc0b2",
+"w": 1.3,
+"guess": 1
+},
+"w320113271": {
+"wall": "cfc5a6",
+"trim": 1,
+"gcol": "b8ac8e",
+"w": 1.3,
+"guess": 1
+},
+"w320582554": {
+"wall": "e0ddd0",
+"mat": "stone",
+"trim": 1,
+"gcol": "c4bca8",
+"w": 1.3,
+"guess": 1
+},
+"w320582555": {
+"wall": "e9e1cb",
+"trim": 1,
+"ground": "stone",
+"gcol": "9e9684",
+"w": 1.5,
+"guess": 1
+},
+"w320582556": {
+"wall": "d9d2c6",
+"trim": 1,
+"w": 1.2,
+"guess": 1
+},
+"w320582557": {
+"wall": "b89c71",
+"mat": "stone",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "b09a74",
+"w": 1.3,
+"phase": 2,
+"guess": 1
+},
+"w320592660": {
+"wall": "d3c8ad",
+"trim": 1,
+"gcol": "d5cbb0",
+"w": 1.4,
+"guess": 1
+},
+"w324334231": {
+"wall": "bdbaa2",
+"w": 1.6,
+"every": 5,
+"guess": 1
+},
+"w327005426": {
+"wall": "cea165",
+"trim": 1,
+"gcol": "cf9c5c",
+"w": 1.3,
+"guess": 1
+},
+"w328377424": {
+"wall": "cbbc9a",
+"w": 1.7,
+"guess": 1
+},
+"w329593998": {
+"wall": "e2e3e0",
+"balcony": "solid",
+"bcol": "cfcfca",
+"every": 3,
+"w": 1.5,
+"phase": 2,
+"guess": 1
+},
+"w329593999": {
+"wall": "cbc6b2",
+"balcony": "solid",
+"bcol": "c4bca4",
+"every": 3,
+"w": 1.6,
+"phase": 2,
+"guess": 1
+},
+"w329594000": {
+"wall": "979284",
+"balcony": "iron",
+"every": 2,
+"w": 2.0,
+"phase": 0,
+"guess": 1
+},
+"w329594002": {
+"wall": "cdc9b7",
+"balcony": "solid",
+"bcol": "c4bca4",
+"every": 3,
+"w": 1.6,
+"phase": 1,
+"guess": 1
+},
+"w331948054": {
+"wall": "8d877e",
+"bcol": "a8a196",
+"every": 4,
+"w": 2.4,
+"hi": 2.4,
+"guess": 1
+},
+"w331948055": {
+"wall": "d2c49a",
+"w": 1.6,
+"guess": 1
+},
+"w331948809": {
+"wall": "d4d1cb",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w331948810": {
+"wall": "c6c0bd",
+"w": 1.7,
+"guess": 1
+},
+"w331950453": {
+"wall": "b2a693",
+"every": 3,
+"gcol": "bfb8a8",
+"w": 1.9,
+"guess": 1
+},
+"w331950458": {
+"wall": "9e9487",
+"mat": "tiles",
+"gcol": "b39c74",
+"w": 1.8,
+"guess": 1
+},
+"w331950462": {
+"wall": "cbbe96",
+"w": 1.6,
+"guess": 1
+},
+"w331951390": {
+"wall": "dad1c2",
+"trim": 1,
+"every": 2,
+"gcol": "b8b2a8",
+"guess": 1
+},
+"w334201249": {
+"wall": "aab2bd",
+"trim": 1,
+"every": 4,
+"gcol": "a4a9b1",
+"w": 1.4,
+"guess": 1
+},
+"w334617256": {
+"wall": "d1cdc0",
+"trim": 1,
+"frame": "33373a",
+"w": 2.4,
+"hi": 2.7,
+"gcol": "cbc8be",
+"guess": 1
+},
+"w335802435": {
+"wall": "dad6ce",
+"balcony": "iron",
+"every": 1,
+"ground": "stone",
+"gcol": "d5d2cc",
+"w": 1.8,
+"phase": 0,
+"guess": 1
+},
+"w335802436": {
+"wall": "dbdbd4",
+"trim": 1,
+"balcony": "iron",
+"every": 2,
+"ground": "shop",
+"gcol": "b8b2a8",
+"phase": 0,
+"guess": 1
+},
+"w335802437": {
+"wall": "d6c2a0",
+"w": 1.5,
+"ground": "shop",
+"gcol": "7a7468",
+"guess": 1
+},
+"w337660565": {
+"wall": "d8cebc",
+"trim": 1,
+"gcol": "c4bdae",
+"w": 1.4,
+"guess": 1
+},
+"w341809534": {
+"wall": "d3b788",
+"trim": 1,
+"every": 4,
+"w": 1.7,
+"gcol": "b09a74",
+"guess": 1
+},
+"w341809536": {
+"wall": "876f4e",
+"mat": "stone",
+"trim": 1,
+"gcol": "94754d",
+"w": 1.3,
+"guess": 1
+},
+"w341813019": {
+"wall": "cfd2d4",
+"trim": 1,
+"gcol": "e1e3e4",
+"w": 1.2,
+"guess": 1
+},
+"w365887343": {
+"wall": "b68e5e",
+"mat": "brick",
+"w": 1.6,
+"guess": 1
+},
+"w367587737": {
+"wall": "8f8d8c",
+"mat": "stone",
+"frame": "4a4e52",
+"w": 2.3,
+"pitch": 3.0,
+"ground": "stone",
+"gcol": "7d7f82",
+"guess": 1
+},
+"w368614098": {
+"wall": "ccbf9f",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"w": 1.5,
+"phase": 2,
+"guess": 1
+},
+"w368627472": {
+"wall": "cbbc78",
+"trim": 1,
+"frame": "c05a40",
+"gcol": "ccb970",
+"w": 1.4,
+"guess": 1
+},
+"w380811351": {
+"wall": "cbc6b9",
+"trim": 1,
+"ground": "stone",
+"gcol": "c4bdae",
+"w": 1.4,
+"guess": 1
+},
+"w390507318": {
+"wall": "b18958",
+"mat": "brick",
+"w": 1.6,
+"guess": 1
+},
+"w397730200": {
+"wall": "d7d6ce",
+"trim": 1,
+"w": 1.2,
+"guess": 1
+},
+"w397730541": {
+"wall": "af7254",
+"mat": "brick",
+"trim": 1,
+"frame": "ece6da",
+"w": 1.3,
+"ground": "stone",
+"gcol": "cfc6b4",
+"roof": "6a7470",
+"guess": 1
+},
+"w400935100": {
+"wall": "9f8962",
+"frame": "e8e6de",
+"w": 1.6,
+"ground": "stone",
+"gcol": "bda878",
+"guess": 1
+},
+"w414858777": {
+"wall": "d2b78e",
+"trim": 1,
+"ground": "shop",
+"gcol": "b99a76",
+"w": 1.2,
+"roof": "9a4c34",
+"guess": 1
+},
+"w415150798": {
+"wall": "e9d4cb",
+"trim": 1,
+"gcol": "cbb8b0",
+"w": 1.3,
+"guess": 1
+},
+"w422341753": {
+"wall": "bea88c",
+"trim": 1,
+"gcol": "a08868",
+"w": 1.1,
+"roof": "7c4432",
+"guess": 1
+},
+"w423432575": {
+"wall": "c2bbb3",
+"every": 2,
+"w": 1.6,
+"guess": 1
+},
+"w423432576": {
+"wall": "c2cfd4",
+"w": 1.5,
+"guess": 1
+},
+"w423432578": {
+"wall": "cbc9bd",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w423432579": {
+"wall": "c0bdb1",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w423432580": {
+"wall": "c4bcac",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w423432581": {
+"wall": "cfcabb",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w423432583": {
+"wall": "d9cdc0",
+"every": 2,
+"w": 1.6,
+"guess": 1
+},
+"w434681557": {
+"wall": "cecac1",
+"mat": "tiles",
+"frame": "2a2e31",
+"w": 1.5,
+"pitch": 2.9,
+"lo": 0.1,
+"hi": 2.7,
+"ground": "shop",
+"gcol": "3a3e42",
+"guess": 1
+},
+"w436175182": {
+"wall": "a75d4a",
+"mat": "brick",
+"w": 1.5,
+"trim": 1,
+"guess": 1
+},
+"w438036603": {
+"wall": "928b7d",
+"mat": "tiles",
+"w": 2.0,
+"guess": 1
+},
+"w460520236": {
+"wall": "a9a9a5",
+"mat": "tiles",
+"frame": "3a3e42",
+"balcony": "glass",
+"every": 2,
+"w": 1.8,
+"ground": "stone",
+"gcol": "a49c91",
+"phase": 1,
+"guess": 1
+},
+"w462254182": {
+"wall": "dfd8c9",
+"w": 1.8,
+"ground": "stone",
+"gcol": "ede2cf",
+"guess": 1
+},
+"w462903133": {
+"wall": "d6ccba",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"w": 1.4,
+"phase": 2,
+"guess": 1
+},
+"w489117788": {
+"wall": "dfded8",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w489591505": {
+"wall": "dedbd3",
+"w": 1.5,
+"guess": 1
+},
+"w491260984": {
+"wall": "d6d7d6",
+"mat": "tiles",
+"frame": "3a3e42",
+"w": 1.2,
+"pitch": 2.4,
+"hi": 2.8,
+"ground": "stone",
+"gcol": "d7dadb",
+"guess": 1
+},
+"w491260985": {
+"wall": "b3b2ad",
+"balcony": "iron",
+"every": 2,
+"w": 1.5,
+"phase": 1,
+"guess": 1
+},
+"w491260986": {
+"wall": "d7d4c2",
+"mat": "stone",
+"trim": 1,
+"w": 1.4,
+"ground": "stone",
+"gcol": "ccc6b0",
+"guess": 1
+},
+"w491260987": {
+"wall": "adada9",
+"balcony": "iron",
+"every": 2,
+"w": 1.5,
+"phase": 1,
+"guess": 1
+},
+"w491365248": {
+"wall": "cbcbc0",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w491605274": {
+"wall": "d5d8d7",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w491605275": {
+"wall": "d6ccbb",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w491613099": {
+"wall": "cdcabe",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w491613100": {
+"wall": "bfc0b7",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w491613101": {
+"wall": "b4c1c6",
+"w": 1.5,
+"guess": 1
+},
+"w491613102": {
+"wall": "d6cdbc",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w491822529": {
+"wall": "cfc6c1",
+"w": 1.7,
+"guess": 1
+},
+"w491822530": {
+"wall": "dadedd",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w491826240": {
+"wall": "dbd7cf",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w491826243": {
+"wall": "e5e0d8",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w491828842": {
+"wall": "b8aa8b",
+"w": 1.7,
+"guess": 1
+},
+"w491828843": {
+"wall": "d5cac3",
+"w": 1.7,
+"guess": 1
+},
+"w503280907": {
+"wall": "c3c0b9",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "d5cdc0",
+"w": 1.4,
+"phase": 1,
+"guess": 1
+},
+"w503369311": {
+"wall": "b8ad8e",
+"w": 1.6,
+"balcony": "iron",
+"every": 5,
+"phase": 1,
+"guess": 1
+},
+"w503374430": {
+"wall": "d4cdb9",
+"ground": "stone",
+"gcol": "c0b6a0",
+"w": 1.6,
+"guess": 1
+},
+"w503826349": {
+"wall": "c2bdbd",
+"w": 1.7,
+"guess": 1
+},
+"w505193644": {
+"wall": "88887f",
+"mat": "stone",
+"frame": "2f6b52",
+"w": 2.3,
+"pitch": 3.4,
+"lo": 0.7,
+"hi": 2.7,
+"every": 1,
+"roof": "5f7a40",
+"guess": 1
+},
+"w539638030": {
+"wall": "beb8aa",
+"mat": "tiles",
+"w": 2.0,
+"ground": "stone",
+"gcol": "c2b8a2",
+"guess": 1
+},
+"w569641141": {
+"wall": "c8ac7c",
+"mat": "tiles",
+"w": 1.5,
+"gcol": "b9a175",
+"guess": 1
+},
+"w589204906": {
+"wall": "bbb8b8",
+"w": 1.7,
+"guess": 1
+},
+"w589204912": {
+"wall": "ccc6c3",
+"w": 1.7,
+"guess": 1
+},
+"w589900430": {
+"wall": "c0a37c",
+"bcol": "c49a5e",
+"every": 2,
+"ground": "stone",
+"gcol": "c48a6a",
+"w": 1.8,
+"guess": 1
+},
+"w589900431": {
+"wall": "aca281",
+"w": 2.3,
+"guess": 1
+},
+"w603531954": {
+"wall": "dec58d",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"ground": "stone",
+"gcol": "dfc995",
+"w": 1.3,
+"phase": 2,
+"guess": 1
+},
+"w603532839": {
+"wall": "d4bd89",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"ground": "stone",
+"gcol": "dcc189",
+"w": 1.3,
+"phase": 3,
+"guess": 1
+},
+"w610028875": {
+"wall": "9e9889",
+"every": 2,
+"w": 2.0,
+"guess": 1
+},
+"w610028876": {
+"wall": "d8d9d6",
+"balcony": "solid",
+"bcol": "cfcfca",
+"every": 3,
+"w": 1.5,
+"phase": 2,
+"guess": 1
+},
+"w630543978": {
+"wall": "cdc8ba",
+"frame": "7a5a40",
+"w": 1.8,
+"guess": 1
+},
+"w630543981": {
+"wall": "dde4eb",
+"w": 2.1,
+"gcol": "dad7d4",
+"guess": 1
+},
+"w630543988": {
+"wall": "b7a689",
+"trim": 1,
+"balcony": "iron",
+"every": 5,
+"ground": "stone",
+"gcol": "ada48e",
+"w": 1.3,
+"phase": 1,
+"guess": 1
+},
+"w630543992": {
+"wall": "e2ded1",
+"trim": 1,
+"balcony": "iron",
+"every": 1,
+"ground": "stone",
+"gcol": "d0ccc0",
+"w": 1.4,
+"phase": 0,
+"guess": 1
+},
+"w630543995": {
+"wall": "d8d3c9",
+"trim": 1,
+"ground": "stone",
+"gcol": "ccc8bc",
+"w": 1.4,
+"guess": 1
+},
+"w630543997": {
+"wall": "cfc9bc",
+"trim": 1,
+"gcol": "c4bdae",
+"w": 1.4,
+"guess": 1
+},
+"w630544000": {
+"wall": "d1d3d1",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"ground": "stone",
+"gcol": "ccceca",
+"w": 1.2,
+"phase": 0,
+"guess": 1
+},
+"w630544010": {
+"wall": "ebe7da",
+"trim": 1,
+"every": 2,
+"gcol": "c8c4b4",
+"w": 1.4,
+"guess": 1
+},
+"w630544011": {
+"wall": "ded6c3",
+"frame": "7a5a40",
+"w": 1.8,
+"guess": 1
+},
+"w630544017": {
+"wall": "cecbcc",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"w": 1.4,
+"phase": 2,
+"guess": 1
+},
+"w630544025": {
+"wall": "c0a676",
+"w": 2.0,
+"ground": "stone",
+"gcol": "a89268",
+"guess": 1
+},
+"w630544027": {
+"wall": "687177",
+"mat": "brick",
+"balcony": "iron",
+"every": 2,
+"w": 1.6,
+"ground": "shop",
+"gcol": "c8c8c4",
+"phase": 1,
+"guess": 1
+},
+"w674918693": {
+"wall": "c9d1d1",
+"w": 1.5,
+"guess": 1
+},
+"w674918695": {
+"wall": "e4e2c0",
+"frame": "8a5a30",
+"w": 1.6,
+"guess": 1
+},
+"w675017280": {
+"wall": "bdbcb3",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w675636564": {
+"wall": "d5d8d8",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w675636566": {
+"wall": "d1d0cc",
+"frame": "7a4a2c",
+"w": 2.3,
+"roof": "7a5a4a",
+"guess": 1
+},
+"w682861416": {
+"wall": "dddcd7",
+"w": 1.5,
+"guess": 1
+},
+"w687598505": {
+"wall": "bfb6ac",
+"mat": "stone",
+"w": 2.0,
+"gcol": "c0bbb3",
+"guess": 1
+},
+"w687598508": {
+"wall": "c8c6b6",
+"mat": "stone",
+"trim": 1,
+"w": 1.4,
+"gcol": "ccc6b0",
+"guess": 1
+},
+"w687598509": {
+"wall": "d7c77e",
+"trim": 1,
+"frame": "c05a40",
+"gcol": "ccb970",
+"w": 1.4,
+"guess": 1
+},
+"w687615852": {
+"wall": "a5a29b",
+"balcony": "iron",
+"every": 1,
+"ground": "shop",
+"gcol": "8c7c68",
+"w": 1.7,
+"phase": 0,
+"guess": 1
+},
+"w687615853": {
+"wall": "c5b694",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"w": 1.5,
+"phase": 1,
+"guess": 1
+},
+"w687615854": {
+"wall": "b1aca2",
+"balcony": "iron",
+"every": 1,
+"ground": "stone",
+"gcol": "b0a699",
+"w": 1.7,
+"phase": 0,
+"guess": 1
+},
+"w687615855": {
+"wall": "afa9a0",
+"every": 1,
+"gcol": "bab4aa",
+"w": 1.7,
+"guess": 1
+},
+"w697616741": {
+"wall": "dfd19f",
+"w": 1.4,
+"trim": 1,
+"guess": 1
+},
+"w699843299": {
+"wall": "cdaf7f",
+"mat": "stone",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "b09a74",
+"w": 1.3,
+"phase": 2,
+"guess": 1
+},
+"w700054745": {
+"wall": "eae7df",
+"balcony": "solid",
+"bcol": "cfcfca",
+"every": 3,
+"w": 1.5,
+"phase": 2,
+"guess": 1
+},
+"w708076028": {
+"wall": "b1aea1",
+"trim": 1,
+"gcol": "a8a89e",
+"w": 1.2,
+"guess": 1
+},
+"w709565795": {
+"wall": "bc9990",
+"trim": 1,
+"ground": "shop",
+"gcol": "5a7a6c",
+"w": 1.3,
+"guess": 1
+},
+"w709565796": {
+"wall": "b4aa98",
+"ground": "stone",
+"gcol": "a49a88",
+"w": 1.5,
+"guess": 1
+},
+"w709565797": {
+"wall": "b6af96",
+"w": 1.6,
+"every": 5,
+"guess": 1
+},
+"w732211408": {
+"wall": "c5c0bf",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"w": 1.4,
+"phase": 0,
+"guess": 1
+},
+"w732211409": {
+"wall": "cac7c8",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"w": 1.4,
+"phase": 2,
+"guess": 1
+},
+"w732211412": {
+"wall": "cccbc3",
+"trim": 1,
+"balcony": "iron",
+"every": 1,
+"ground": "stone",
+"gcol": "d0ccc0",
+"w": 1.4,
+"phase": 0,
+"guess": 1
+},
+"w732211413": {
+"wall": "e0dedd",
+"w": 2.1,
+"ground": "stone",
+"gcol": "dcdcdc",
+"guess": 1
+},
+"w732211414": {
+"wall": "d2d2cd",
+"trim": 1,
+"ground": "stone",
+"gcol": "ccc8bc",
+"w": 1.4,
+"guess": 1
+},
+"w732211415": {
+"wall": "c1c0b6",
+"trim": 1,
+"gcol": "c4bdae",
+"w": 1.4,
+"guess": 1
+},
+"w732211417": {
+"wall": "d8d3c5",
+"trim": 1,
+"ground": "stone",
+"gcol": "c4bdae",
+"w": 1.4,
+"guess": 1
+},
+"w732211418": {
+"wall": "d2ccbf",
+"trim": 1,
+"balcony": "iron",
+"every": 1,
+"ground": "stone",
+"gcol": "d0ccc0",
+"w": 1.4,
+"phase": 0,
+"guess": 1
+},
+"w741133024": {
+"wall": "aa987d",
+"trim": 1,
+"ground": "stone",
+"gcol": "a89478",
+"w": 1.5,
+"guess": 1
+},
+"w741133025": {
+"wall": "b8a589",
+"trim": 1,
+"ground": "stone",
+"gcol": "a89478",
+"w": 1.5,
+"guess": 1
+},
+"w741133028": {
+"wall": "cfd1cf",
+"every": 2,
+"guess": 1
+},
+"w741133033": {
+"wall": "9195a1",
+"gcol": "858892",
+"w": 1.6,
+"guess": 1
+},
+"w741133035": {
+"wall": "d4d6d5",
+"balcony": "iron",
+"every": 2,
+"phase": 1,
+"guess": 1
+},
+"w766770844": {
+"wall": "c1bdad",
+"mat": "tiles",
+"frame": "e8e6de",
+"w": 1.5,
+"pitch": 2.9,
+"ground": "stone",
+"gcol": "86493a",
+"guess": 1
+},
+"w771334052": {
+"wall": "c9bd9f",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "aca082",
+"w": 1.4,
+"phase": 2,
+"guess": 1
+},
+"w771565832": {
+"wall": "dbcdb0",
+"trim": 1,
+"ground": "stone",
+"gcol": "c8bda3",
+"w": 1.3,
+"guess": 1
+},
+"w771565833": {
+"wall": "eeebd2",
+"gcol": "dcdac7",
+"w": 1.4,
+"guess": 1
+},
+"w775009095": {
+"wall": "d4d1c4",
+"trim": 1,
+"ground": "stone",
+"gcol": "d0cdbf",
+"w": 1.3,
+"roof": "8d8f8c",
+"guess": 1
+},
+"w795475776": {
+"wall": "a17c57",
+"mat": "stone",
+"frame": "2a3034",
+"w": 2.5,
+"lo": 0.12,
+"hi": 2.9,
+"pitch": 3.6,
+"ground": "shop",
+"gcol": "a07c58",
+"guess": 1
+},
+"w795838398": {
+"wall": "9a877e",
+"balcony": "glass",
+"every": 2,
+"w": 1.7,
+"phase": 1,
+"guess": 1
+},
+"w818770858": {
+"wall": "d7d5cc",
+"trim": 1,
+"balcony": "iron",
+"every": 5,
+"ground": "stone",
+"gcol": "d7d5cc",
+"w": 1.2,
+"phase": 1,
+"guess": 1
+},
+"w831256445": {
+"wall": "c4766e",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"ground": "shop",
+"gcol": "4a3030",
+"w": 1.3,
+"roof": "5a3c34",
+"phase": 3,
+"guess": 1
+},
+"w831256446": {
+"wall": "dfdcd4",
+"w": 1.4,
+"pitch": 2.4,
+"ground": "shop",
+"gcol": "d8d8d4",
+"guess": 1
+},
+"w854682317": {
+"wall": "b68b57",
+"mat": "brick",
+"w": 1.6,
+"guess": 1
+},
+"w854697561": {
+"wall": "b68f5f",
+"mat": "brick",
+"w": 1.6,
+"guess": 1
+},
+"w854700016": {
+"wall": "a55f51",
+"mat": "brick",
+"w": 1.5,
+"trim": 1,
+"guess": 1
+},
+"w854702595": {
+"wall": "aba494",
+"every": 2,
+"w": 2.0,
+"guess": 1
+},
+"w859455676": {
+"wall": "cec5ad",
+"trim": 1,
+"ground": "stone",
+"gcol": "d5cbb0",
+"w": 1.4,
+"guess": 1
+},
+"w865418148": {
+"wall": "af9e83",
+"mat": "tiles",
+"frame": "663824",
+"w": 1.2,
+"pitch": 3.2,
+"every": 2,
+"ground": "stone",
+"gcol": "a4957c",
+"guess": 1
+},
+"w867800021": {
+"wall": "8c8a84",
+"mat": "tiles",
+"frame": "33363a",
+"balcony": "long",
+"w": 2.2,
+"hi": 2.65,
+"ground": "shop",
+"gcol": "4b4a4a",
+"guess": 1
+},
+"w871928412": {
+"wall": "d2d2c7",
+"trim": 1,
+"ground": "stone",
+"gcol": "d0cdbf",
+"w": 1.3,
+"roof": "8d8f8c",
+"guess": 1
+},
+"w886788993": {
+"wall": "e0ded4",
+"balcony": "iron",
+"every": 4,
+"w": 1.6,
+"phase": 0,
+"guess": 1
+},
+"w886788994": {
+"wall": "ebe7d8",
+"every": 2,
+"w": 1.7,
+"guess": 1
+},
+"w886788997": {
+"wall": "dddad5",
+"balcony": "glass",
+"every": 1,
+"w": 1.8,
+"ground": "shop",
+"gcol": "a86a4c",
+"phase": 0,
+"guess": 1
+},
+"w886788998": {
+"wall": "dcddd5",
+"balcony": "iron",
+"every": 4,
+"w": 1.6,
+"phase": 1,
+"guess": 1
+},
+"w888765994": {
+"wall": "e4dfd2",
+"every": 4,
+"w": 1.6,
+"guess": 1
+},
+"w905953048": {
+"wall": "e5ddb2",
+"gcol": "d1ceaa",
+"w": 1.3,
+"guess": 1
+},
+"w905953051": {
+"wall": "bbb19f",
+"ground": "stone",
+"gcol": "a49a88",
+"w": 1.5,
+"guess": 1
+},
+"w905975461": {
+"wall": "cec6b2",
+"ground": "stone",
+"gcol": "c0b6a0",
+"w": 1.6,
+"guess": 1
+},
+"w905975462": {
+"wall": "a0a5ad",
+"trim": 1,
+"every": 4,
+"gcol": "a6aab2",
+"w": 1.4,
+"guess": 1
+},
+"w905975463": {
+"wall": "eeeed9",
+"gcol": "d4d4c3",
+"w": 1.4,
+"guess": 1
+},
+"w905975464": {
+"wall": "b3a99b",
+"mat": "stone",
+"trim": 1,
+"ground": "stone",
+"gcol": "9a8a7a",
+"w": 1.4,
+"guess": 1
+},
+"w905975465": {
+"wall": "ada89f",
+"mat": "stone",
+"trim": 1,
+"ground": "stone",
+"gcol": "9a8a7a",
+"w": 1.4,
+"guess": 1
+},
+"w907159612": {
+"wall": "ccb178",
+"trim": 1,
+"gcol": "dfc080",
+"w": 1.2,
+"guess": 1
+},
+"w907159613": {
+"wall": "bb7471",
+"trim": 1,
+"every": 4,
+"gcol": "4a3030",
+"w": 1.3,
+"roof": "5a3c34",
+"guess": 1
+},
+"w907159618": {
+"wall": "cdc6ba",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "beb6ab",
+"w": 1.4,
+"phase": 1,
+"guess": 1
+},
+"w907159620": {
+"wall": "cbc6b5",
+"gcol": "c0b6a0",
+"w": 1.6,
+"guess": 1
+},
+"w907159621": {
+"wall": "c5beac",
+"gcol": "c0b6a0",
+"w": 1.6,
+"guess": 1
+},
+"w907159623": {
+"wall": "ada28f",
+"gcol": "a49a88",
+"w": 1.5,
+"guess": 1
+},
+"w907159624": {
+"wall": "aea38f",
+"gcol": "a49a88",
+"w": 1.5,
+"guess": 1
+},
+"w907159625": {
+"wall": "aa9f8c",
+"gcol": "a49a88",
+"w": 1.5,
+"guess": 1
+},
+"w907159626": {
+"wall": "afa695",
+"gcol": "a49a88",
+"w": 1.5,
+"guess": 1
+},
+"w907159627": {
+"wall": "d6cdbf",
+"trim": 1,
+"every": 3,
+"gcol": "d3cbbf",
+"w": 1.4,
+"guess": 1
+},
+"w907159628": {
+"wall": "b8af9d",
+"gcol": "a49a88",
+"w": 1.5,
+"guess": 1
+},
+"w907160749": {
+"wall": "b1b5bd",
+"trim": 1,
+"every": 4,
+"gcol": "adb2ba",
+"w": 1.4,
+"guess": 1
+},
+"w916011571": {
+"wall": "eeeeee",
+"mat": "tiles",
+"frame": "3a3e42",
+"w": 1.2,
+"pitch": 2.4,
+"hi": 2.8,
+"gcol": "d4d6d6",
+"guess": 1
+},
+"w946162688": {
+"wall": "a9a496",
+"ground": "stone",
+"gcol": "a49a88",
+"w": 1.5,
+"guess": 1
+},
+"w961445220": {
+"wall": "d2b57f",
+"w": 1.7,
+"guess": 1
+},
+"w964367371": {
+"wall": "cfc6a8",
+"trim": 1,
+"balcony": "french",
+"every": 2,
+"ground": "stone",
+"gcol": "cdc2a0",
+"w": 1.6,
+"guess": 1
+},
+"w964367372": {
+"wall": "c5c6c2",
+"trim": 1,
+"ground": "stone",
+"gcol": "8c8c8a",
+"w": 1.5,
+"guess": 1
+},
+"w964367373": {
+"wall": "dcd0a1",
+"w": 1.4,
+"trim": 1,
+"guess": 1
+},
+"w964367376": {
+"wall": "e5dab8",
+"trim": 1,
+"balcony": "french",
+"every": 2,
+"ground": "stone",
+"gcol": "cdc2a0",
+"w": 1.6,
+"guess": 1
+},
+"w964367377": {
+"wall": "cdc8af",
+"trim": 1,
+"balcony": "french",
+"every": 2,
+"ground": "stone",
+"gcol": "cdc2a0",
+"w": 1.6,
+"guess": 1
+},
+"w964367379": {
+"wall": "d4ceba",
+"w": 1.8,
+"balcony": "iron",
+"every": 3,
+"phase": 1,
+"guess": 1
+},
+"w964367380": {
+"wall": "d6ccad",
+"trim": 1,
+"balcony": "french",
+"every": 2,
+"ground": "stone",
+"gcol": "cdc2a0",
+"w": 1.6,
+"guess": 1
+},
+"w964367381": {
+"wall": "cecab9",
+"w": 1.8,
+"balcony": "iron",
+"every": 3,
+"phase": 0,
+"guess": 1
+},
+"w964367382": {
+"wall": "c8c7b8",
+"w": 1.8,
+"every": 3,
+"guess": 1
+},
+"w964367386": {
+"wall": "ccc9b9",
+"w": 1.8,
+"every": 3,
+"guess": 1
+},
+"w964367387": {
+"wall": "8e8575",
+"mat": "tiles",
+"w": 2.0,
+"guess": 1
+},
+"w964367388": {
+"wall": "ebdeac",
+"w": 1.4,
+"trim": 1,
+"guess": 1
+},
+"w964367390": {
+"wall": "d8cfb8",
+"w": 1.8,
+"balcony": "iron",
+"every": 3,
+"phase": 1,
+"guess": 1
+},
+"w964367391": {
+"wall": "dad4bd",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w964367404": {
+"wall": "daceac",
+"trim": 1,
+"every": 2,
+"ground": "stone",
+"gcol": "cdc2a0",
+"w": 1.6,
+"guess": 1
+},
+"w964367409": {
+"wall": "dfd4b1",
+"trim": 1,
+"every": 2,
+"ground": "stone",
+"gcol": "cdc2a0",
+"w": 1.6,
+"guess": 1
+},
+"w964367410": {
+"wall": "e5d7a4",
+"w": 1.4,
+"trim": 1,
+"guess": 1
+},
+"w964367412": {
+"wall": "e0d6b5",
+"trim": 1,
+"every": 2,
+"gcol": "cdc2a0",
+"w": 1.6,
+"guess": 1
+},
+"w964367413": {
+"wall": "e1dbae",
+"w": 1.4,
+"trim": 1,
+"guess": 1
+},
+"w964367414": {
+"wall": "d3c6a3",
+"trim": 1,
+"balcony": "french",
+"every": 2,
+"ground": "stone",
+"gcol": "cdc2a0",
+"w": 1.6,
+"guess": 1
+},
+"w964367415": {
+"wall": "c5c2b2",
+"w": 1.8,
+"balcony": "iron",
+"every": 3,
+"phase": 0,
+"guess": 1
+},
+"w964367417": {
+"wall": "c8c1ae",
+"w": 1.8,
+"balcony": "iron",
+"every": 3,
+"phase": 2,
+"guess": 1
+},
+"w964367418": {
+"wall": "cacece",
+"mat": "tiles",
+"frame": "3c4a50",
+"w": 2.7,
+"hi": 2.8,
+"ground": "shop",
+"gcol": "5a6a70",
+"guess": 1
+},
+"w964367430": {
+"wall": "cec6aa",
+"trim": 1,
+"balcony": "french",
+"every": 2,
+"ground": "stone",
+"gcol": "cdc2a0",
+"w": 1.6,
+"guess": 1
+},
+"w964367432": {
+"wall": "d5cdae",
+"trim": 1,
+"balcony": "french",
+"every": 2,
+"ground": "stone",
+"gcol": "cdc2a0",
+"w": 1.6,
+"guess": 1
+},
+"w964367433": {
+"wall": "d8d7c6",
+"w": 1.8,
+"balcony": "iron",
+"every": 3,
+"phase": 1,
+"guess": 1
+},
+"w964367438": {
+"wall": "ccc5b1",
+"w": 1.8,
+"every": 3,
+"guess": 1
+},
+"w964367439": {
+"wall": "c5c3b0",
+"roof": "7a4234",
+"w": 1.2,
+"guess": 1
+},
+"w964367458": {
+"wall": "eae4cc",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w964367459": {
+"wall": "c2c1b3",
+"w": 1.8,
+"balcony": "iron",
+"every": 3,
+"phase": 0,
+"guess": 1
+},
+"w964367460": {
+"wall": "cecbba",
+"w": 1.8,
+"balcony": "iron",
+"every": 3,
+"phase": 0,
+"guess": 1
+},
+"w964367462": {
+"wall": "d1ccb5",
+"roof": "7a4234",
+"w": 1.2,
+"guess": 1
+},
+"w964367464": {
+"wall": "cac9bb",
+"w": 1.8,
+"balcony": "iron",
+"every": 3,
+"phase": 0,
+"guess": 1
+},
+"w964367467": {
+"wall": "d0cbb0",
+"trim": 1,
+"balcony": "french",
+"every": 2,
+"ground": "stone",
+"gcol": "cdc2a0",
+"w": 1.6,
+"guess": 1
+},
+"w964383653": {
+"wall": "d1c8ae",
+"roof": "7a4234",
+"w": 1.2,
+"guess": 1
+},
+"w964383655": {
+"wall": "d5dbdd",
+"mat": "tiles",
+"frame": "3c4a50",
+"w": 2.7,
+"hi": 2.8,
+"ground": "stone",
+"gcol": "cdd2d4",
+"guess": 1
+},
+"w964383658": {
+"wall": "e4dcc3",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w964383661": {
+"wall": "d7dbda",
+"mat": "tiles",
+"frame": "3c4a50",
+"w": 2.7,
+"hi": 2.8,
+"ground": "stone",
+"gcol": "d6d4ce",
+"guess": 1
+},
+"w964387196": {
+"wall": "d0cec4",
+"w": 2.4,
+"guess": 1
+},
+"w964387198": {
+"wall": "b2ab93",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "aca082",
+"w": 1.4,
+"phase": 1,
+"guess": 1
+},
+"w964387200": {
+"wall": "e1decc",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w964387201": {
+"wall": "e6dfc8",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w964387202": {
+"wall": "d8d9d0",
+"w": 2.4,
+"guess": 1
+},
+"w964387204": {
+"wall": "b0b4b9",
+"balcony": "glass",
+"every": 1,
+"w": 1.9,
+"ground": "stone",
+"gcol": "bec4c9",
+"phase": 0,
+"guess": 1
+},
+"w964391282": {
+"wall": "d4d6d2",
+"roof": "7a4234",
+"w": 1.4,
+"guess": 1
+},
+"w964391283": {
+"wall": "d7d6d0",
+"trim": 1,
+"w": 1.3,
+"gcol": "d6d4cc",
+"guess": 1
+},
+"w964391288": {
+"wall": "e9e9e3",
+"trim": 1,
+"w": 1.3,
+"gcol": "d6d4cc",
+"guess": 1
+},
+"w964391289": {
+"wall": "dfe0db",
+"trim": 1,
+"w": 1.3,
+"gcol": "d6d4cc",
+"guess": 1
+},
+"w988306377": {
+"wall": "858484",
+"mat": "stone",
+"frame": "4a4e52",
+"w": 2.3,
+"pitch": 3.0,
+"ground": "stone",
+"gcol": "83807f",
+"guess": 1
+},
+"w989722098": {
+"wall": "d0cabe",
+"trim": 1,
+"ground": "stone",
+"gcol": "d0ccc3",
+"w": 1.4,
+"guess": 1
+},
+"w995963832": {
+"wall": "b7a888",
+"w": 1.7,
+"guess": 1
+},
+"w995963848": {
+"wall": "cbd0d0",
+"w": 1.5,
+"guess": 1
+},
+"w996675149": {
+"wall": "dddbd4",
+"trim": 1,
+"w": 1.3,
+"ground": "stone",
+"gcol": "d6d4cc",
+"guess": 1
+},
+"w996675165": {
+"wall": "d0d3d0",
+"trim": 1,
+"w": 1.3,
+"gcol": "d6d4cc",
+"guess": 1
+},
+"w996681641": {
+"wall": "d1cbbe",
+"trim": 1,
+"gcol": "c4bdae",
+"w": 1.4,
+"guess": 1
+},
+"w996681646": {
+"wall": "ba9d6e",
+"mat": "tiles",
+"w": 1.5,
+"gcol": "c2a270",
+"guess": 1
+},
+"w996681647": {
+"wall": "eae8e7",
+"frame": "3a3e42",
+"balcony": "glass",
+"every": 2,
+"w": 1.9,
+"ground": "stone",
+"gcol": "caced1",
+"phase": 1,
+"guess": 1
+},
+"w996681648": {
+"wall": "dcdeda",
+"trim": 1,
+"w": 1.3,
+"gcol": "d6d4cc",
+"guess": 1
+},
+"w996681649": {
+"wall": "ccd1d7",
+"frame": "3a3e42",
+"every": 2,
+"w": 1.9,
+"gcol": "8a8c8e",
+"guess": 1
+},
+"w996681650": {
+"wall": "ac9c71",
+"w": 1.6,
+"guess": 1
+},
+"w996681663": {
+"wall": "c6b876",
+"trim": 1,
+"frame": "c05a40",
+"ground": "stone",
+"gcol": "ccb970",
+"w": 1.4,
+"guess": 1
+},
+"w996681665": {
+"wall": "c6a978",
+"mat": "tiles",
+"w": 1.5,
+"ground": "stone",
+"gcol": "c1a371",
+"guess": 1
+},
+"w996681667": {
+"wall": "baa073",
+"mat": "tiles",
+"w": 1.5,
+"ground": "shop",
+"gcol": "5a6a78",
+"guess": 1
+},
+"w996681672": {
+"wall": "a3a19a",
+"balcony": "iron",
+"every": 1,
+"ground": "shop",
+"gcol": "8c7c68",
+"w": 1.7,
+"phase": 0,
+"guess": 1
+},
+"w996681674": {
+"wall": "e5e0d6",
+"trim": 1,
+"w": 1.3,
+"gcol": "d6d4cc",
+"guess": 1
+},
+"w996688454": {
+"wall": "eae3d3",
+"trim": 1,
+"every": 1,
+"gcol": "d0ccc0",
+"w": 1.4,
+"guess": 1
+},
+"w996688458": {
+"wall": "e4ddcd",
+"trim": 1,
+"every": 1,
+"gcol": "d0ccc0",
+"w": 1.4,
+"guess": 1
+},
+"w996688459": {
+"wall": "b5ae95",
+"trim": 1,
+"every": 3,
+"gcol": "aca082",
+"w": 1.4,
+"guess": 1
+},
+"w996688460": {
+"wall": "c9ba99",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "aca082",
+"w": 1.4,
+"phase": 1,
+"guess": 1
+},
+"w996688464": {
+"wall": "d2d0c9",
+"trim": 1,
+"gcol": "ccc8bc",
+"w": 1.4,
+"guess": 1
+},
+"w996688465": {
+"wall": "c9c5b9",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "bfb8a8",
+"w": 1.5,
+"phase": 2,
+"guess": 1
+},
+"w996688470": {
+"wall": "d8cdba",
+"trim": 1,
+"gcol": "c4bdae",
+"w": 1.4,
+"guess": 1
+},
+"w996693075": {
+"wall": "e1d8be",
+"mat": "stone",
+"trim": 1,
+"w": 1.4,
+"ground": "stone",
+"gcol": "ccc6b0",
+"guess": 1
+},
+"w996693076": {
+"wall": "d1ab69",
+"w": 1.8,
+"ground": "stone",
+"gcol": "d6b06c",
+"guess": 1
+},
+"w996693077": {
+"wall": "ad9979",
+"mat": "tiles",
+"w": 1.6,
+"ground": "stone",
+"gcol": "c4a486",
+"guess": 1
+},
+"w996693078": {
+"wall": "d9d6c3",
+"mat": "stone",
+"trim": 1,
+"w": 1.4,
+"gcol": "ccc6b0",
+"guess": 1
+},
+"w996705610": {
+"wall": "c2c5c4",
+"trim": 1,
+"every": 3,
+"gcol": "c8c6be",
+"w": 1.4,
+"guess": 1
+},
+"w996705614": {
+"wall": "d2d5d5",
+"mat": "tiles",
+"frame": "3a3e42",
+"w": 1.2,
+"pitch": 2.4,
+"hi": 2.8,
+"ground": "stone",
+"gcol": "e4e4e2",
+"guess": 1
+},
+"w996705618": {
+"wall": "d9dbd9",
+"trim": 1,
+"every": 3,
+"ground": "stone",
+"gcol": "c8c6be",
+"w": 1.4,
+"guess": 1
+},
+"w996705620": {
+"wall": "aeaeab",
+"every": 2,
+"w": 1.5,
+"guess": 1
+},
+"w996705621": {
+"wall": "d4cec5",
+"trim": 1,
+"every": 3,
+"gcol": "c8c6be",
+"w": 1.4,
+"guess": 1
+},
+"w996705622": {
+"wall": "9b917b",
+"trim": 1,
+"balcony": "iron",
+"every": 5,
+"gcol": "988c76",
+"w": 1.3,
+"phase": 3,
+"guess": 1
+},
+"w996705624": {
+"wall": "b7b2aa",
+"balcony": "iron",
+"every": 1,
+"ground": "stone",
+"gcol": "bbb3a6",
+"w": 1.7,
+"phase": 0,
+"guess": 1
+},
+"w997925446": {
+"wall": "d4cdb6",
+"mat": "stone",
+"trim": 1,
+"w": 1.4,
+"ground": "stone",
+"gcol": "ccc6b0",
+"guess": 1
+},
+"w998253015": {
+"wall": "d4d5cb",
+"every": 2,
+"w": 1.6,
+"guess": 1
+},
+"w1003702499": {
+"wall": "d7d1bf",
+"trim": 1,
+"every": 5,
+"gcol": "c2baa6",
+"w": 1.3,
+"guess": 1
+},
+"w1009592847": {
+"wall": "a07e5d",
+"mat": "stone",
+"frame": "2a3034",
+"w": 2.5,
+"lo": 0.12,
+"hi": 2.9,
+"pitch": 3.6,
+"gcol": "a68462",
+"guess": 1
+},
+"w1009592848": {
+"wall": "eceeee",
+"trim": 1,
+"every": 2,
+"gcol": "e9eeee",
+"w": 1.5,
+"guess": 1
+},
+"w1026192111": {
+"wall": "b8a073",
+"w": 2.0,
+"ground": "stone",
+"gcol": "a89268",
+"guess": 1
+},
+"w1026192112": {
+"wall": "cdcfce",
+"trim": 1,
+"every": 4,
+"gcol": "ccceca",
+"w": 1.2,
+"guess": 1
+},
+"w1026192114": {
+"wall": "dbd9d5",
+"trim": 1,
+"every": 2,
+"gcol": "e1e6eb",
+"w": 1.5,
+"guess": 1
+},
+"w1026192123": {
+"wall": "b1a88e",
+"trim": 1,
+"every": 3,
+"w": 1.5,
+"guess": 1
+},
+"w1026192124": {
+"wall": "e2e4e5",
+"trim": 1,
+"every": 2,
+"gcol": "dae1e6",
+"w": 1.5,
+"guess": 1
+},
+"w1026192134": {
+"wall": "cfc09e",
+"trim": 1,
+"every": 3,
+"w": 1.5,
+"guess": 1
+},
+"w1026198697": {
+"wall": "dddedf",
+"trim": 1,
+"every": 2,
+"gcol": "c8caca",
+"w": 1.5,
+"guess": 1
+},
+"w1026198698": {
+"wall": "d0d3d0",
+"trim": 1,
+"ground": "stone",
+"gcol": "ccc8bc",
+"w": 1.4,
+"guess": 1
+},
+"w1026198700": {
+"wall": "d4d4d5",
+"frame": "3a3e42",
+"every": 2,
+"w": 1.9,
+"gcol": "e3e5e7",
+"guess": 1
+},
+"w1026199099": {
+"wall": "d9d3c1",
+"frame": "7a5a40",
+"w": 1.8,
+"guess": 1
+},
+"w1026211406": {
+"wall": "eee9da",
+"trim": 1,
+"every": 2,
+"gcol": "c8c4b4",
+"w": 1.4,
+"guess": 1
+},
+"w1026211409": {
+"wall": "dad9d3",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"ground": "stone",
+"gcol": "ccceca",
+"w": 1.2,
+"phase": 1,
+"guess": 1
+},
+"w1026211411": {
+"wall": "c9c5b7",
+"trim": 1,
+"every": 3,
+"gcol": "bfb8a8",
+"w": 1.5,
+"guess": 1
+},
+"w1026211413": {
+"wall": "b8a178",
+"trim": 1,
+"every": 2,
+"gcol": "c7af83",
+"w": 1.3,
+"guess": 1
+},
+"w1026211416": {
+"wall": "c3bfb5",
+"trim": 1,
+"ground": "stone",
+"gcol": "dcd3c4",
+"w": 1.4,
+"guess": 1
+},
+"w1026211421": {
+"wall": "c4beb2",
+"trim": 1,
+"ground": "stone",
+"gcol": "ddd5c8",
+"w": 1.4,
+"guess": 1
+},
+"w1026211422": {
+"wall": "e6e5df",
+"trim": 1,
+"every": 4,
+"gcol": "ccceca",
+"w": 1.2,
+"guess": 1
+},
+"w1026211423": {
+"wall": "cbc2b2",
+"trim": 1,
+"ground": "stone",
+"gcol": "c4bdae",
+"w": 1.4,
+"guess": 1
+},
+"w1026211425": {
+"wall": "c9c7ba",
+"frame": "7a5a40",
+"w": 1.8,
+"guess": 1
+},
+"w1026211427": {
+"wall": "bfaa83",
+"trim": 1,
+"every": 2,
+"gcol": "c1a77a",
+"w": 1.3,
+"guess": 1
+},
+"w1026211428": {
+"wall": "c7c3b5",
+"frame": "7a5a40",
+"w": 1.8,
+"guess": 1
+},
+"w1026379497": {
+"wall": "a69a83",
+"trim": 1,
+"every": 5,
+"gcol": "b1a287",
+"w": 1.3,
+"guess": 1
+},
+"w1026379498": {
+"wall": "e7e9ea",
+"trim": 1,
+"every": 2,
+"gcol": "d5d4d3",
+"w": 1.5,
+"guess": 1
+},
+"w1026379500": {
+"wall": "ab9c82",
+"trim": 1,
+"balcony": "iron",
+"every": 5,
+"ground": "stone",
+"gcol": "a2967f",
+"w": 1.3,
+"phase": 2,
+"guess": 1
+},
+"w1026379506": {
+"wall": "b1986a",
+"w": 2.0,
+"gcol": "a89268",
+"guess": 1
+},
+"w1026379507": {
+"wall": "e2e7eb",
+"trim": 1,
+"every": 2,
+"gcol": "c8caca",
+"w": 1.5,
+"guess": 1
+},
+"w1026379509": {
+"wall": "b9a579",
+"trim": 1,
+"every": 3,
+"gcol": "b4a076",
+"w": 1.4,
+"guess": 1
+},
+"w1026379510": {
+"wall": "cbb98c",
+"trim": 1,
+"every": 3,
+"gcol": "b4a076",
+"w": 1.4,
+"guess": 1
+},
+"w1026395508": {
+"wall": "a59989",
+"balcony": "solid",
+"bcol": "b4aa9a",
+"every": 3,
+"w": 1.7,
+"phase": 2,
+"guess": 1
+},
+"w1026402026": {
+"wall": "a99f92",
+"balcony": "solid",
+"bcol": "b4aa9a",
+"every": 3,
+"w": 1.7,
+"phase": 0,
+"guess": 1
+},
+"w1026407881": {
+"wall": "dadfe2",
+"trim": 1,
+"ground": "stone",
+"gcol": "dedbd7",
+"w": 1.2,
+"guess": 1
+},
+"w1026418146": {
+"wall": "7c8081",
+"mat": "brick",
+"balcony": "iron",
+"every": 2,
+"w": 1.6,
+"ground": "stone",
+"gcol": "777673",
+"phase": 0,
+"guess": 1
+},
+"w1026532552": {
+"wall": "cacbc8",
+"trim": 1,
+"ground": "stone",
+"gcol": "8c8c8a",
+"w": 1.5,
+"guess": 1
+},
+"w1026532553": {
+"wall": "d6d8d6",
+"trim": 1,
+"ground": "stone",
+"gcol": "8c8c8a",
+"w": 1.5,
+"guess": 1
+},
+"w1026532554": {
+"wall": "ccc1af",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "b4ac9c",
+"w": 1.3,
+"phase": 1,
+"guess": 1
+},
+"w1026532555": {
+"wall": "e8e3cd",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w1026532556": {
+"wall": "d6dbdb",
+"trim": 1,
+"ground": "stone",
+"gcol": "8c8c8a",
+"w": 1.5,
+"guess": 1
+},
+"w1026537742": {
+"wall": "aeb6af",
+"trim": 1,
+"gcol": "9a9e94",
+"w": 1.3,
+"guess": 1
+},
+"w1026537744": {
+"wall": "c3c1b6",
+"trim": 1,
+"frame": "33373a",
+"w": 2.4,
+"hi": 2.7,
+"gcol": "dad1c0",
+"guess": 1
+},
+"w1026537745": {
+"wall": "ddd8ce",
+"trim": 1,
+"gcol": "e3e5e1",
+"w": 1.2,
+"guess": 1
+},
+"w1026537748": {
+"wall": "b5b7ab",
+"trim": 1,
+"ground": "stone",
+"gcol": "a3a9a3",
+"w": 1.3,
+"guess": 1
+},
+"w1026543020": {
+"wall": "cac8b9",
+"trim": 1,
+"every": 5,
+"gcol": "c2baa6",
+"w": 1.3,
+"guess": 1
+},
+"w1026629016": {
+"wall": "c4bbab",
+"trim": 1,
+"frame": "33373a",
+"w": 2.4,
+"hi": 2.7,
+"ground": "stone",
+"gcol": "d3cec0",
+"guess": 1
+},
+"w1026716616": {
+"wall": "dfd6c7",
+"trim": 1,
+"w": 1.2,
+"guess": 1
+},
+"w1026719847": {
+"wall": "bea683",
+"mat": "tiles",
+"frame": "3a4046",
+"balcony": "glass",
+"every": 2,
+"w": 2.4,
+"ground": "stone",
+"gcol": "a8967a",
+"phase": 0,
+"guess": 1
+},
+"w1026719848": {
+"wall": "c6bea5",
+"mat": "stone",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "b8ae94",
+"w": 1.3,
+"phase": 0,
+"guess": 1
+},
+"w1026719852": {
+"wall": "c1a987",
+"mat": "tiles",
+"frame": "3a4046",
+"balcony": "glass",
+"every": 2,
+"w": 2.4,
+"ground": "stone",
+"gcol": "a8967a",
+"phase": 1,
+"guess": 1
+},
+"w1026730947": {
+"wall": "c4c7c5",
+"trim": 1,
+"ground": "stone",
+"gcol": "8c8c8a",
+"w": 1.5,
+"guess": 1
+},
+"w1026730948": {
+"wall": "e3e2db",
+"trim": 1,
+"gcol": "d0cec6",
+"w": 1.2,
+"guess": 1
+},
+"w1026730949": {
+"wall": "d0cbbe",
+"trim": 1,
+"frame": "33373a",
+"w": 2.4,
+"hi": 2.7,
+"gcol": "c4c5be",
+"guess": 1
+},
+"w1026730950": {
+"wall": "d2d6d5",
+"trim": 1,
+"gcol": "8c8c8a",
+"w": 1.5,
+"guess": 1
+},
+"w1026841160": {
+"wall": "b0aca4",
+"mat": "tiles",
+"frame": "3a3e42",
+"every": 2,
+"w": 1.8,
+"gcol": "8a4e3c",
+"guess": 1
+},
+"w1030970103": {
+"wall": "c5b39d",
+"w": 1.7,
+"gcol": "9c9080",
+"guess": 1
+},
+"w1030970104": {
+"wall": "bfb09e",
+"w": 1.7,
+"ground": "stone",
+"gcol": "9c9080",
+"guess": 1
+},
+"w1031296471": {
+"wall": "dac791",
+"trim": 1,
+"balcony": "iron",
+"every": 2,
+"ground": "shop",
+"gcol": "a88c5e",
+"w": 1.3,
+"phase": 0,
+"guess": 1
+},
+"w1031296473": {
+"wall": "aca89c",
+"trim": 1,
+"w": 1.5,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "a9a190",
+"phase": 1,
+"guess": 1
+},
+"w1031296474": {
+"wall": "d3cfb8",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"w": 1.7,
+"phase": 2,
+"guess": 1
+},
+"w1033873130": {
+"wall": "a38159",
+"mat": "brick",
+"w": 1.6,
+"guess": 1
+},
+"w1033873132": {
+"wall": "cab17f",
+"w": 1.7,
+"guess": 1
+},
+"w1039415425": {
+"wall": "ceb281",
+"mat": "tiles",
+"w": 1.5,
+"ground": "shop",
+"gcol": "5a6a78",
+"guess": 1
+},
+"w1039736351": {
+"wall": "dcdbcf",
+"frame": "5a3a2c",
+"balcony": "iron",
+"every": 3,
+"w": 1.5,
+"ground": "stone",
+"gcol": "c4bfae",
+"phase": 2,
+"guess": 1
+},
+"w1042970783": {
+"wall": "dbd6cd",
+"w": 1.8,
+"guess": 1
+},
+"w1042970792": {
+"wall": "99988c",
+"mat": "stone",
+"frame": "2f6b52",
+"w": 2.3,
+"pitch": 3.4,
+"lo": 0.7,
+"hi": 2.7,
+"every": 1,
+"roof": "5f7a40",
+"guess": 1
+},
+"w1042970793": {
+"wall": "828885",
+"mat": "stone",
+"frame": "2f6b52",
+"w": 2.3,
+"pitch": 3.4,
+"lo": 0.7,
+"hi": 2.7,
+"every": 1,
+"roof": "5f7a40",
+"guess": 1
+},
+"w1042970794": {
+"wall": "d6d2c4",
+"frame": "3a3f40",
+"w": 1.3,
+"balcony": "glass",
+"every": 3,
+"ground": "stone",
+"gcol": "a5a196",
+"phase": 1,
+"guess": 1
+},
+"w1042970795": {
+"wall": "6a6d6e",
+"mat": "tiles",
+"frame": "2e3336",
+"w": 2.6,
+"pitch": 3.6,
+"ground": "stone",
+"gcol": "696f74",
+"guess": 1
+},
+"w1042970797": {
+"wall": "92948c",
+"mat": "stone",
+"frame": "2f6b52",
+"w": 2.3,
+"pitch": 3.4,
+"lo": 0.7,
+"hi": 2.7,
+"every": 1,
+"roof": "5f7a40",
+"guess": 1
+},
+"w1042970798": {
+"wall": "d8d7cc",
+"frame": "3a3f40",
+"w": 1.3,
+"balcony": "glass",
+"every": 3,
+"ground": "stone",
+"gcol": "a5a196",
+"phase": 0,
+"guess": 1
+},
+"w1042970799": {
+"wall": "ccc6b7",
+"frame": "3a3f40",
+"w": 1.3,
+"balcony": "glass",
+"every": 3,
+"ground": "stone",
+"gcol": "a5a196",
+"phase": 2,
+"guess": 1
+},
+"w1042970800": {
+"wall": "d5d1c4",
+"frame": "3a3f40",
+"w": 1.3,
+"balcony": "glass",
+"every": 3,
+"ground": "stone",
+"gcol": "a5a196",
+"phase": 2,
+"guess": 1
+},
+"w1042979729": {
+"wall": "d2cabb",
+"mat": "tiles",
+"trim": 1,
+"ground": "stone",
+"gcol": "d8c6b0",
+"guess": 1
+},
+"w1043077177": {
+"wall": "6d7277",
+"mat": "tiles",
+"frame": "2e3336",
+"w": 2.6,
+"pitch": 3.6,
+"gcol": "75787b",
+"guess": 1
+},
+"w1043077181": {
+"wall": "636262",
+"frame": "2c3032",
+"ground": "stone",
+"gcol": "5f6368",
+"pitch": 2.8,
+"guess": 1
+},
+"w1055536800": {
+"wall": "cfbb91",
+"frame": "e8e6de",
+"w": 2.2,
+"pitch": 3.2,
+"every": 2,
+"ground": "shop",
+"gcol": "877f70",
+"guess": 1
+},
+"w1055536803": {
+"wall": "c8b17b",
+"balcony": "iron",
+"every": 3,
+"gcol": "bdb2a0",
+"ground": "stone",
+"w": 1.7,
+"phase": 0,
+"guess": 1
+},
+"w1055536804": {
+"wall": "a49a8b",
+"frame": "6a5a4a",
+"w": 1.2,
+"ground": "stone",
+"gcol": "84654e",
+"guess": 1
+},
+"w1055536806": {
+"wall": "a19075",
+"gcol": "8a7040",
+"w": 1.5,
+"guess": 1
+},
+"w1055536816": {
+"wall": "988368",
+"bcol": "8d8070",
+"every": 2,
+"w": 1.6,
+"guess": 1
+},
+"w1055536817": {
+"wall": "b4b6b4",
+"frame": "3a4148",
+"w": 1.7,
+"ground": "stone",
+"gcol": "bdc3c4",
+"guess": 1
+},
+"w1055538864": {
+"wall": "e0dccf",
+"balcony": "iron",
+"every": 2,
+"ground": "stone",
+"gcol": "c2c2c0",
+"phase": 0,
+"guess": 1
+},
+"w1055538865": {
+"wall": "8a7f70",
+"frame": "e8e6de",
+"w": 1.5,
+"ground": "stone",
+"gcol": "857765",
+"guess": 1
+},
+"w1055540865": {
+"wall": "b3a286",
+"every": 1,
+"gcol": "c2ab88",
+"w": 2.0,
+"guess": 1
+},
+"w1055541976": {
+"wall": "8b867d",
+"bcol": "a8a196",
+"every": 4,
+"w": 2.4,
+"hi": 2.4,
+"guess": 1
+},
+"w1055542409": {
+"wall": "988f7e",
+"mat": "tiles",
+"w": 2.0,
+"guess": 1
+},
+"w1055691154": {
+"wall": "9e9582",
+"mat": "tiles",
+"frame": "663824",
+"w": 1.2,
+"pitch": 3.2,
+"every": 2,
+"ground": "stone",
+"gcol": "a4957c",
+"guess": 1
+},
+"w1055704852": {
+"wall": "dbd8cb",
+"every": 2,
+"guess": 1
+},
+"w1065558622": {
+"wall": "a75e4c",
+"mat": "brick",
+"w": 1.5,
+"trim": 1,
+"guess": 1
+},
+"w1092420751": {
+"wall": "afaaa1",
+"w": 2.0,
+"guess": 1
+},
+"w1092847111": {
+"wall": "807b6e",
+"mat": "tiles",
+"w": 2.0,
+"guess": 1
+},
+"w1092847113": {
+"wall": "deb763",
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "b89a5a",
+"w": 1.6,
+"phase": 2,
+"guess": 1
+},
+"w1092872433": {
+"wall": "ede5d2",
+"balcony": "iron",
+"every": 2,
+"w": 1.7,
+"phase": 0,
+"guess": 1
+},
+"w1092872434": {
+"wall": "bdab7e",
+"w": 2.3,
+"guess": 1
+},
+"w1092872436": {
+"wall": "ebeadf",
+"balcony": "iron",
+"every": 2,
+"w": 1.7,
+"phase": 1,
+"guess": 1
+},
+"w1092902612": {
+"wall": "e7dfd1",
+"trim": 1,
+"w": 1.2,
+"guess": 1
+},
+"w1092902614": {
+"wall": "dbc69d",
+"w": 1.7,
+"guess": 1
+},
+"w1092912008": {
+"wall": "b89a8b",
+"ground": "stone",
+"gcol": "b9a199",
+"w": 1.3,
+"guess": 1
+},
+"w1092912011": {
+"wall": "cfa367",
+"trim": 1,
+"gcol": "cf9c5c",
+"w": 1.3,
+"guess": 1
+},
+"w1092912012": {
+"wall": "a49581",
+"trim": 1,
+"w": 1.5,
+"ground": "stone",
+"gcol": "8e8474",
+"guess": 1
+},
+"w1092912014": {
+"wall": "e2e2dc",
+"trim": 1,
+"w": 1.2,
+"guess": 1
+},
+"w1092912016": {
+"wall": "e5dbca",
+"trim": 1,
+"every": 5,
+"gcol": "d0cabb",
+"w": 1.2,
+"guess": 1
+},
+"w1092912019": {
+"wall": "937854",
+"mat": "stone",
+"trim": 1,
+"ground": "shop",
+"gcol": "cdb27c",
+"w": 1.3,
+"guess": 1
+},
+"w1092920582": {
+"wall": "b97c60",
+"mat": "brick",
+"trim": 1,
+"frame": "ece6da",
+"w": 1.3,
+"ground": "stone",
+"gcol": "cfc6b4",
+"roof": "6a7470",
+"guess": 1
+},
+"w1092920583": {
+"wall": "d6d2c9",
+"frame": "e8e6de",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"phase": 0,
+"w": 1.35,
+"ground": "stone",
+"gcol": "d0cabf",
+"guess": 1
+},
+"w1092926279": {
+"wall": "d8dcde",
+"trim": 1,
+"ground": "shop",
+"gcol": "9a9690",
+"w": 1.3,
+"guess": 1
+},
+"w1092926311": {
+"wall": "dcd5c2",
+"trim": 1,
+"gcol": "9e9684",
+"w": 1.5,
+"guess": 1
+},
+"w1092947932": {
+"wall": "ceb780",
+"trim": 1,
+"gcol": "e3c281",
+"w": 1.2,
+"guess": 1
+},
+"w1092947935": {
+"wall": "c4bfb0",
+"trim": 1,
+"gcol": "a8a89e",
+"w": 1.2,
+"guess": 1
+},
+"w1093110590": {
+"wall": "e4d7b9",
+"trim": 1,
+"ground": "stone",
+"gcol": "d5cbb0",
+"w": 1.4,
+"guess": 1
+},
+"w1093110591": {
+"wall": "dfd9c4",
+"trim": 1,
+"ground": "stone",
+"gcol": "d5cbb0",
+"w": 1.4,
+"guess": 1
+},
+"w1093110597": {
+"wall": "ded8c1",
+"trim": 1,
+"gcol": "d5cbb0",
+"w": 1.4,
+"guess": 1
+},
+"w1093130376": {
+"wall": "ccc9bf",
+"trim": 1,
+"w": 1.3,
+"gcol": "c8c4b8",
+"guess": 1
+},
+"w1093130377": {
+"wall": "d3d2c6",
+"trim": 1,
+"gcol": "d0cdbf",
+"w": 1.3,
+"roof": "8d8f8c",
+"guess": 1
+},
+"w1093130379": {
+"wall": "bdb5a9",
+"mat": "tiles",
+"balcony": "glass",
+"every": 2,
+"w": 2.1,
+"ground": "stone",
+"gcol": "8d877d",
+"phase": 1,
+"guess": 1
+},
+"w1093130381": {
+"wall": "dcd8ca",
+"trim": 1,
+"ground": "stone",
+"gcol": "d0cdbf",
+"w": 1.3,
+"roof": "8d8f8c",
+"guess": 1
+},
+"w1093130385": {
+"wall": "ebe7d7",
+"trim": 1,
+"gcol": "d0cdbf",
+"w": 1.3,
+"roof": "8d8f8c",
+"guess": 1
+},
+"w1093130386": {
+"wall": "d0cbb6",
+"trim": 1,
+"gcol": "d5cbb0",
+"w": 1.4,
+"guess": 1
+},
+"w1093161799": {
+"wall": "d6d2be",
+"frame": "5a5f5a",
+"w": 1.2,
+"pitch": 3.2,
+"trim": 1,
+"ground": "stone",
+"gcol": "c2bcab",
+"guess": 1
+},
+"w1093165141": {
+"wall": "e5e6e4",
+"w": 1.5,
+"ground": "stone",
+"gcol": "c4b8a0",
+"guess": 1
+},
+"w1093170444": {
+"wall": "beb190",
+"mat": "tiles",
+"w": 2.3,
+"ground": "stone",
+"gcol": "b3a688",
+"guess": 1
+},
+"w1093170446": {
+"wall": "cdc5b4",
+"mat": "tiles",
+"w": 2.0,
+"gcol": "c2b8a2",
+"guess": 1
+},
+"w1109034648": {
+"wall": "acaba6",
+"w": 1.0,
+"frame": "4a4d4f",
+"guess": 1
+},
+"w1124868351": {
+"wall": "d3c39d",
+"w": 1.6,
+"guess": 1
+},
+"w1154811527": {
+"wall": "d5cab9",
+"roof": "a85a3c",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w1154811528": {
+"wall": "d8d2c1",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w1154981900": {
+"wall": "c2bfb2",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w1154981902": {
+"wall": "cccabd",
+"roof": "9a4a34",
+"trim": 1,
+"w": 1.3,
+"guess": 1
+},
+"w1192417840": {
+"wall": "aaa79f",
+"mat": "tiles",
+"frame": "d8d6ce",
+"w": 1.3,
+"trim": 1,
+"ground": "stone",
+"gcol": "96928a",
+"guess": 1
+},
+"w1206364622": {
+"wall": "a6a6a6",
+"w": 1.6,
+"guess": 1
+},
+"w1208168937": {
+"wall": "c7b086",
+"ground": "shop",
+"gcol": "4e4a44",
+"w": 1.2,
+"guess": 1
+},
+"w1208325903": {
+"wall": "eeecdd",
+"balcony": "iron",
+"every": 2,
+"w": 1.7,
+"phase": 1,
+"guess": 1
+},
+"w1220123349": {
+"wall": "ac8657",
+"mat": "brick",
+"w": 1.6,
+"guess": 1
+},
+"w1220123350": {
+"wall": "a18059",
+"mat": "brick",
+"w": 1.6,
+"guess": 1
+},
+"w1237524681": {
+"wall": "cccbbf",
+"frame": "5a3a2c",
+"balcony": "iron",
+"every": 3,
+"w": 1.5,
+"ground": "stone",
+"gcol": "c4bfae",
+"phase": 1,
+"guess": 1
+},
+"w1241752579": {
+"wall": "eae7de",
+"trim": 1,
+"w": 1.3,
+"gcol": "d6d4cc",
+"guess": 1
+},
+"w1266166089": {
+"wall": "d6d2c6",
+"trim": 1,
+"ground": "stone",
+"gcol": "d7d0c0",
+"w": 1.1,
+"roof": "a8543a",
+"guess": 1
+},
+"w1412624940": {
+"wall": "dbdad5",
+"bcol": "cfcfca",
+"every": 3,
+"w": 1.5,
+"guess": 1
+},
+"w1412624941": {
+"wall": "a85f4d",
+"mat": "brick",
+"w": 1.5,
+"trim": 1,
+"guess": 1
+},
+"w1472717887": {
+"wall": "cdb787",
+"w": 1.4,
+"roof": "8a4a36",
+"guess": 1
+},
+"w1481569586": {
+"wall": "d9dee3",
+"w": 1.7,
+"ground": "stone",
+"gcol": "8c8884",
+"guess": 1
+},
+"w1481569587": {
+"wall": "c0af8d",
+"trim": 1,
+"balcony": "iron",
+"every": 2,
+"w": 1.4,
+"phase": 0,
+"guess": 1
+},
+"w1481569588": {
+"wall": "dfdac3",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"w": 1.3,
+"ground": "stone",
+"gcol": "c4bca4",
+"phase": 3,
+"guess": 1
+},
+"w1481569589": {
+"wall": "e4d7b3",
+"trim": 1,
+"balcony": "french",
+"every": 2,
+"ground": "stone",
+"gcol": "cdc2a0",
+"w": 1.6,
+"guess": 1
+},
+"w1502079208": {
+"wall": "d6c9a1",
+"w": 1.9,
+"ground": "stone",
+"gcol": "b8a27c",
+"guess": 1
+},
+"w1512197864": {
+"wall": "a7a095",
+"w": 1.7,
+"ground": "stone",
+"gcol": "9c9080",
+"guess": 1
+},
+"w1529205395": {
+"wall": "d0c6b5",
+"trim": 1,
+"gcol": "b06a62",
+"guess": 1
+},
+"w1566437390": {
+"wall": "cfc8c5",
+"w": 1.7,
+"guess": 1
+},
+"w1566437391": {
+"wall": "c3b491",
+"w": 1.7,
+"guess": 1
+},
+"w1566437392": {
+"wall": "cfbd96",
+"w": 1.6,
+"guess": 1
+},
+"w1585927942": {
+"wall": "d6b66a",
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "b89a5a",
+"w": 1.6,
+"phase": 2,
+"guess": 1
+},
+"w1585927943": {
+"wall": "dbdace",
+"balcony": "iron",
+"every": 2,
+"w": 1.6,
+"phase": 1,
+"guess": 1
+},
+"w1590808948": {
+"wall": "c1b599",
+"mat": "stone",
+"trim": 1,
+"ground": "shop",
+"gcol": "b0a080",
+"w": 1.8,
+"guess": 1
+},
+"r63663": {
+"wall": "babdb5",
+"w": 1.6,
+"guess": 1
+},
+"r108001": {
+"wall": "dac8a5",
+"trim": 1,
+"ground": "stone",
+"gcol": "d2bb94",
+"w": 1.2,
+"guess": 1
+},
+"r1390127": {
+"wall": "8b877d",
+"w": 2.0,
+"ground": "shop",
+"gcol": "6e675c",
+"guess": 1
+},
+"r1503421": {
+"wall": "ab9a78",
+"trim": 1,
+"balcony": "iron",
+"every": 2,
+"ground": "shop",
+"gcol": "8c7a5c",
+"w": 1.3,
+"phase": 0,
+"guess": 1
+},
+"r2070903": {
+"wall": "e1d6c5",
+"trim": 1,
+"ground": "shop",
+"gcol": "c2baaa",
+"w": 1.4,
+"guess": 1
+},
+"r2070905": {
+"wall": "b7ad92",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "aca082",
+"w": 1.4,
+"phase": 1,
+"guess": 1
+},
+"r2070906": {
+"wall": "c0b5a2",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "b4ac9c",
+"w": 1.3,
+"phase": 0,
+"guess": 1
+},
+"r2070916": {
+"wall": "ada790",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "aca082",
+"w": 1.4,
+"phase": 0,
+"guess": 1
+},
+"r2070917": {
+"wall": "c3b799",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "aca082",
+"w": 1.4,
+"phase": 0,
+"guess": 1
+},
+"r2250401": {
+"wall": "a49682",
+"trim": 1,
+"w": 1.5,
+"ground": "stone",
+"gcol": "8e8474",
+"guess": 1
+},
+"r2617355": {
+"wall": "e7e6e1",
+"mat": "tiles",
+"frame": "3c4a50",
+"w": 2.7,
+"hi": 2.8,
+"ground": "stone",
+"gcol": "dcdedc",
+"guess": 1
+},
+"r2934366": {
+"wall": "dad1c0",
+"trim": 1,
+"ground": "stone",
+"gcol": "c4bdae",
+"w": 1.4,
+"guess": 1
+},
+"r2934371": {
+"wall": "bba071",
+"mat": "tiles",
+"w": 1.5,
+"ground": "shop",
+"gcol": "5a6a78",
+"guess": 1
+},
+"r2983897": {
+"wall": "bc9f9c",
+"trim": 1,
+"ground": "shop",
+"gcol": "5a7a6c",
+"w": 1.3,
+"guess": 1
+},
+"r2983909": {
+"wall": "c4a495",
+"ground": "stone",
+"gcol": "af958a",
+"w": 1.3,
+"guess": 1
+},
+"r2983910": {
+"wall": "988e7d",
+"trim": 1,
+"w": 1.5,
+"ground": "stone",
+"gcol": "8e8474",
+"guess": 1
+},
+"r2983924": {
+"wall": "dbd1b7",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "c4bca4",
+"w": 1.4,
+"phase": 0,
+"guess": 1
+},
+"r2983925": {
+"wall": "9f988a",
+"trim": 1,
+"w": 1.5,
+"ground": "stone",
+"gcol": "8e8474",
+"guess": 1
+},
+"r3928811": {
+"wall": "a8835e",
+"mat": "stone",
+"frame": "2a3034",
+"w": 2.5,
+"lo": 0.12,
+"hi": 2.9,
+"pitch": 3.6,
+"ground": "stone",
+"gcol": "9f7e5d",
+"guess": 1
+},
+"r3928812": {
+"wall": "8b9298",
+"w": 1.8,
+"ground": "stone",
+"gcol": "a7a6a6",
+"guess": 1
+},
+"r3934390": {
+"wall": "a78660",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "a07e58",
+"w": 1.3,
+"phase": 1,
+"guess": 1
+},
+"r4453741": {
+"wall": "b5a28d",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "8a7060",
+"w": 1.4,
+"phase": 0,
+"guess": 1
+},
+"r8771347": {
+"wall": "d9dad7",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"ground": "stone",
+"gcol": "ccceca",
+"w": 1.2,
+"phase": 0,
+"guess": 1
+},
+"r11030523": {
+"wall": "a4998a",
+"balcony": "solid",
+"bcol": "b4aa9a",
+"every": 3,
+"w": 1.7,
+"phase": 0,
+"guess": 1
+},
+"r12300865": {
+"wall": "8b7454",
+"mat": "stone",
+"trim": 1,
+"ground": "stone",
+"gcol": "9a7c53",
+"w": 1.3,
+"guess": 1
+},
+"r12316969": {
+"wall": "e9e3cb",
+"ground": "stone",
+"gcol": "d8d2bb",
+"w": 1.4,
+"guess": 1
+},
+"r12316970": {
+"wall": "eee9dc",
+"trim": 1,
+"balcony": "iron",
+"every": 5,
+"ground": "shop",
+"gcol": "d0cabb",
+"w": 1.2,
+"phase": 4,
+"guess": 1
+},
+"r12966425": {
+"wall": "cfd3d3",
+"mat": "tiles",
+"frame": "3c4a50",
+"w": 2.7,
+"hi": 2.8,
+"ground": "stone",
+"gcol": "e1e4e3",
+"guess": 1
+},
+"r13740559": {
+"wall": "d1cfc9",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "c8c6be",
+"w": 1.4,
+"phase": 0,
+"guess": 1
+},
+"r13740560": {
+"wall": "d0bb8b",
+"trim": 1,
+"balcony": "iron",
+"every": 3,
+"ground": "stone",
+"gcol": "b4a076",
+"w": 1.4,
+"phase": 1,
+"guess": 1
+},
+"r13743479": {
+"wall": "6e7375",
+"mat": "brick",
+"balcony": "iron",
+"every": 2,
+"w": 1.6,
+"ground": "stone",
+"gcol": "71716e",
+"phase": 1,
+"guess": 1
+},
+"r13743480": {
+"wall": "beb39a",
+"balcony": "solid",
+"bcol": "9a907e",
+"every": 2,
+"ground": "stone",
+"gcol": "c9b99a",
+"w": 1.6,
+"phase": 0,
+"guess": 1
+},
+"r14556780": {
+"wall": "a39c8d",
+"trim": 1,
+"w": 1.5,
+"ground": "stone",
+"gcol": "8e8474",
+"guess": 1
+},
+"r14556781": {
+"wall": "928d83",
+"trim": 1,
+"w": 1.5,
+"ground": "stone",
+"gcol": "8e8474",
+"guess": 1
+},
+"r14556880": {
+"wall": "e4ddc6",
+"balcony": "iron",
+"every": 2,
+"gcol": "b5a58a",
+"ground": "stone",
+"phase": 1,
+"guess": 1
+},
+"r14557079": {
+"wall": "eae2c7",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"w": 1.7,
+"phase": 2,
+"guess": 1
+},
+"r14557466": {
+"wall": "cfcbb5",
+"trim": 1,
+"balcony": "iron",
+"every": 4,
+"w": 1.7,
+"phase": 2,
+"guess": 1
+},
+"r16128960": {
+"wall": "e4e3dd",
+"w": 1.8,
+"guess": 1
 }
 }

@@ -284,7 +284,7 @@
     }
     static float rnd2(int a,int b) {uint32_t h=uint32_t(a)*73856093u^uint32_t(b)*19349663u;h^=h>>13;h*=0x5bd1e995u;h^=h>>15;return (h&0xffff)/65536.f;}
     void house(const OsmWorld::House &b,int seed) {
-      if(b.look) {dressed(b,seed,true);return;}
+      if(b.look && !(far && b.look->guess)) {dressed(b,seed,true);return;}   // from afar a guessed house is drawn by the shader alone
       const float base=b.y,H=b.h;
       const int n=std::max(1,int(roundf((H-b.low)/3.3f)));
       Lot l{};
@@ -583,6 +583,7 @@
     }
   };
   // Water, and a plain backdrop past the edge of the elevation data.
+#include "palace.inc"
   void osmBackdrop() {
     const OsmWorld &g=*::city.osm;
     MB m=mb();
@@ -604,13 +605,14 @@
       float y=g.east(c.x,c.y)?3.f:c.x<X0+100?24.f:5.f;
       m.st=S(0x7d7257,M_PLAIN,.98f);m.bbox({x,-6,z},{x+100,y-.02f,z+100});
       m.st=S(0x6d7a55,M_GRASS,.95f);m.quad({x,y,z+100},{x+100,y,z+100},{x+100,y,z},{x,y,z});
-      if(len(c)>2300) continue;
+      if(len(c)>2300 || len(c-PALACE)<190) continue;
       for(int i=0;i<3;i++) {
         float w=r.r(9,17),d=r.r(7,13),h=r.r(9,24),X=x+r.r(20,80),Z=z+r.r(20,80);
         m.st=S(PLASTER_FAR[r.i(4)],M_PLAIN,.9f);
         m.bbox({X-w,y-1,Z-d},{X+w,y+h,Z+d},4);
       }
     }
+    palaceOfCulture();
     const vec2 crane[]={{-1015,250},{-1040,1330},{-990,1900},{-430,2390},{860,2400},{1850,720},{1840,1330},{-560,-690},{1240,-690}};
     int nth=0;
     for(vec2 c:crane) {                                              // tower cranes over the building sites round the map

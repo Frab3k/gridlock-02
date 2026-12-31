@@ -877,58 +877,46 @@
       i++;
     }
   }
+  // Plain stations as in a science centre: benches, desks with a screen, boards and glass cases in white, plywood and grey.
   void exhibit(vec3 c,int i) {
-    static const unsigned hue[]={0xd6452e,0xe8a72c,0x2f7f9f,0x5a9a4a,0x8a4a8a,0xe2e0d8};
+    static const unsigned hue[]={0xb5523f,0xc79a45,0x47758a,0x6b8560,0x7d6f86};
     MB m=k.mb();
-    Finish base=S(0xe4e2dc,M_PLAIN,.6f),metal=S(0x8d9296,M_METAL,.3f,0,.8f);
-    const unsigned a=hue[i%6],b=hue[(i+2)%6];
-    m.st=base;m.cyl(c,c+vec3{0,.45f,0},1.05f,1.0f,20,true);
-    k.solid(SOL_CYL,c,{1.05f,0,1.05f},0,c.y,c.y+2,c.y+2,SF_CONCRETE,true);
-    vec3 o=c+vec3{0,.45f,0};
-    switch(i%7) {
-      case 0:                                                      // meshing gears
-        for(int g_=0;g_<2;g_++) {
-          vec3 q=o+vec3{g_?.62f:-.42f,g_?.75f:1.0f,0};float R=g_?.42f:.66f;
-          m.st=S(g_?b:a,M_PLAIN,.5f);m.cyl(q-vec3{0,0,.06f},q+vec3{0,0,.06f},R,R,24,true);
-          for(int t=0,n=g_?12:18;t<n;t++) {float w=t*TAU/n;vec3 d{cosf(w),sinf(w),0};m.cyl(q+d*(R-.02f),q+d*(R+.1f),.05f,.035f,4,true);}
-          m.st=metal;m.cyl(q-vec3{0,0,.15f},q+vec3{0,0,.15f},.06f,.06f,8,true);m.cyl({q.x,o.y,q.z-.13f},{q.x,q.y,q.z-.13f},.04f,.04f,6,false);
-        }
+    const Finish white=S(0xe4e2dc,M_PLAIN,.6f),ply=S(0xc3a274,M_WOOD,.6f),metal=S(0x8d9296,M_METAL,.35f,0,.7f),dark=S(0x24282b,M_PLAIN,.35f),accent=S(hue[i%5],M_PLAIN,.55f);
+    const float yaw=(i%4)*PI*.5f;
+    m.X=mAt(c,yaw);
+    auto block=[&](float hw,float hd,float h) {k.solid(SOL_BOX,c,{hw,0,hd},yaw,c.y,c.y+h,c.y+h,SF_WOOD,true);};
+    auto legs=[&](float hw,float hd,float h) {m.st=metal;for(float x:{-hw,hw}) for(float z:{-hd,hd}) m.bbox({x-.03f,0,z-.03f},{x+.03f,h,z+.03f});};
+    auto screen=[&](vec3 p,float w,float h) {m.st=dark;m.bbox(p-vec3{w*.5f,0,.03f},p+vec3{w*.5f,h,.03f});m.st=S(0x9fb9c4,M_GLOW,.4f,.12f);m.bbox({p.x-w*.5f+.04f,p.y+.04f,p.z+.03f},{p.x+w*.5f-.04f,p.y+h-.04f,p.z+.036f});};
+    switch(i%5) {
+      case 0:                                                      // a workbench with cranks and a balance
+        block(1.1f,.45f,.95f);legs(1.0f,.36f,.84f);
+        m.st=ply;m.bbox({-1.1f,.84f,-.45f},{1.1f,.92f,.45f});
+        m.st=metal;m.cyl({-.6f,.92f,0},{-.6f,1.18f,0},.03f,.03f,8,true);m.cyl({-.6f,1.12f,-.03f},{-.6f,1.12f,.03f},.16f,.16f,20,true);
+        m.st=ply;m.bbox({.1f,.92f,-.05f},{.2f,1.22f,.05f});m.bbox({-.25f,1.20f,-.03f},{.55f,1.24f,.03f});
+        m.st=accent;m.bbox({.4f,1.24f,-.08f},{.54f,1.36f,.08f});m.bbox({-.22f,1.24f,-.06f},{-.12f,1.33f,.06f});
         break;
-      case 1:                                                      // plasma globe
-        m.st=S(0x22262a,M_METAL,.4f);m.cyl(o,o+vec3{0,.4f,0},.3f,.2f,14,true);
-        m.st=S(0xb060ff,M_GLOW,.4f,.6f);m.ball(o+vec3{0,.95f,0},{.14f,.14f,.14f},12,8);
-        for(int t=0;t<9;t++) {vec3 d=norm(vec3{cosf(t*2.4f),sinf(t*1.7f),sinf(t*2.4f)});m.cyl(o+vec3{0,.95f,0},o+vec3{0,.95f,0}+d*.52f,.012f,.004f,3,false);}
-        {MB g2(&k.glass);g2.st=S(0xb8b0d0,M_PANE,.05f);g2.ball(o+vec3{0,.95f,0},{.56f,.56f,.56f},20,12);}
+      case 1:                                                      // a desk with a screen
+        block(.7f,.4f,1.05f);m.st=white;m.bbox({-.7f,0,-.35f},{.7f,.86f,.35f});m.st=ply;m.bbox({-.74f,.86f,-.4f},{.74f,.92f,.4f});
+        screen({0,.98f,-.2f},.92f,.54f);m.st=metal;m.bbox({-.05f,.92f,-.24f},{.05f,1.0f,-.18f});
+        m.st=accent;for(int t=0;t<3;t++) m.cyl({-.2f+.2f*t,.92f,.18f},{-.2f+.2f*t,.945f,.18f},.045f,.045f,14,true);
         break;
-      case 2:                                                      // water vortex
-        {MB g2(&k.glass);g2.st=S(0x8fc0d0,M_PANE,.05f);g2.cyl(o,o+vec3{0,2.4f,0},.5f,.5f,20,false);}
-        m.st=S(0x9fd4e4,M_PLAIN,.2f);m.cyl(o+vec3{0,.1f,0},o+vec3{0,2.2f,0},.04f,.36f,14,false);
-        m.st=metal;m.cyl(o+vec3{0,2.4f,0},o+vec3{0,2.52f,0},.56f,.56f,20,true);
+      case 2:                                                      // a board to read, with drawers to pull out
+        block(.95f,.14f,2.1f);m.st=ply;m.bbox({-.95f,0,-.07f},{.95f,2.1f,.07f});
+        for(float s:{-1.f,1.f}) {m.st=white;m.bbox({-.82f,1.15f,s*.074f-.006f},{.82f,1.95f,s*.074f+.006f});m.st=accent;m.bbox({-.82f,1.88f,s*.082f-.004f},{.82f,1.95f,s*.082f+.004f});
+          m.st=S(0x6a6e70,M_PLAIN,.8f);for(int t=0;t<5;t++) m.bbox({-.72f,1.30f+t*.10f,s*.082f-.003f},{-.05f+.1f*(t%3),1.325f+t*.10f,s*.082f+.003f});
+          m.st=metal;for(int t=0;t<3;t++) m.bbox({-.55f+t*.45f,.72f,s*.09f-.02f},{-.35f+t*.45f,.75f,s*.09f+.02f});}
         break;
-      case 3:                                                      // double helix
-        for(int t=0;t<26;t++) {
-          float w=t*.42f,h=t*.09f;vec3 d{cosf(w)*.45f,0,sinf(w)*.45f},q=o+vec3{0,.12f+h,0};
-          m.st=S(a,M_PLAIN,.4f);m.ball(q+d,{.075f,.075f,.075f},7,5);m.st=S(b,M_PLAIN,.4f);m.ball(q-d,{.075f,.075f,.075f},7,5);
-          m.st=metal;m.cyl(q+d,q-d,.018f,.018f,4,false);
-        }
+      case 3:                                                      // a small model under glass
+        block(.6f,.6f,1.4f);m.st=white;m.bbox({-.6f,0,-.6f},{.6f,.88f,.6f});m.st=ply;m.bbox({-.48f,.88f,-.48f},{.48f,.92f,.48f});
+        for(int t=0;t<7;t++) {const float x=-.36f+.12f*t,h=.08f+.05f*((t*5+i)%4);m.st=t%3?white:accent;m.bbox({x-.045f,.92f,-.2f+.08f*(t%4)},{x+.045f,.92f+h,-.08f+.08f*(t%4)});}
+        {MB g2(&k.glass);g2.X=m.X;g2.st=S(0xc4d2d4,M_PANE,.05f);g2.bbox({-.56f,.88f,-.56f},{.56f,1.42f,.56f},4);}
         break;
-      case 4:                                                      // planets around the sun, as Copernicus had them
-        m.st=S(0xffc23c,M_GLOW,.4f,.6f);m.ball(o+vec3{0,1.1f,0},{.24f,.24f,.24f},14,9);
-        m.st=metal;m.cyl(o,o+vec3{0,1.1f,0},.04f,.04f,6,false);
-        for(int t=1;t<6;t++) {
-          float R=.3f+t*.16f,w=t*2.1f;vec3 h{0,1.1f,0};
-          m.st=metal;for(int j=0;j<20;j++) {float e=j*TAU/20,f=(j+1)*TAU/20;m.cyl(o+h+vec3{cosf(e)*R,0,sinf(e)*R},o+h+vec3{cosf(f)*R,0,sinf(f)*R},.008f,.008f,3,false);}
-          m.st=S(hue[t],M_PLAIN,.4f);float z=.05f+.012f*(t*3%5);m.ball(o+h+vec3{cosf(w)*R,0,sinf(w)*R},{z,z,z},9,6);
-        }
-        break;
-      case 5:                                                      // sound tubes
-        for(int t=0;t<9;t++) {vec3 q=o+vec3{(t-4)*.2f,0,0};m.st=S(hue[t%5],M_METAL,.35f);m.cyl(q,q+vec3{0,2.3f-t*.18f,0},.075f,.075f,10,true);}
-        break;
-      default:                                                     // parabolic mirror
-        m.st=metal;m.cyl(o,o+vec3{0,.7f,0},.06f,.06f,7,false);
-        m.st=S(a,M_METAL,.25f,0,.8f);m.cyl(o+vec3{0,1.3f,-.3f},o+vec3{0,1.3f,.05f},.25f,.95f,26,true);
-        m.st=S(0xf0eee6,M_PLAIN,.3f);m.ball(o+vec3{0,1.3f,.55f},{.08f,.08f,.08f},8,6);
+      default:                                                     // a low table with stools for children
+        block(.8f,.8f,.6f);m.st=white;m.cyl({0,0,0},{0,.52f,0},.12f,.18f,14,false);m.st=ply;m.cyl({0,.52f,0},{0,.58f,0},.8f,.8f,28,true);
+        for(int t=0;t<5;t++) {const float a=t*1.257f;m.st=t%2?accent:white;const float x=cosf(a)*.35f,z=sinf(a)*.35f;m.bbox({x-.09f,.58f,z-.06f},{x+.09f,.66f+.03f*(t%3),z+.06f});}
+        for(int t=0;t<3;t++) {const float a=t*2.094f+.5f;const vec3 q{cosf(a)*1.25f,0,sinf(a)*1.25f};m.st=ply;m.cyl(q,q+vec3{0,.38f,0},.17f,.17f,14,true);}
     }
+    m.X=mat4();
   }
   void planetarium(const House &b) {                                 // a boulder with facets of red glass
     vec2 c{b.x,b.z};
