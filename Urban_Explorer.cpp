@@ -42635,18 +42635,21 @@ struct Places {
     return n[kind];
   }
   bool full(int kind) const { return kind == PU_FOOD ? hero.stamina > .97f : kind == PU_ARMOR ? hero.armor > .99f : kind == PU_BRIBE ? hero.heat <= 0 : false; }
+  // The dip to black that starts a case over. The hands are tied while it lasts, so it has to run on every map: see Game::tick.
+  void blink(float dt) {
+    if (dipT < 0) return;
+    float a = dipT;
+    dipT += dt;
+    if (a < .45f && dipT >= .45f && dipDo) {
+      auto f = std::move(dipDo);
+      dipDo = nullptr;
+      f();
+    }
+    if (dipT > 1.1f) dipT = -1;
+  }
   void step(float dt) {
     clock += dt;
-    if (dipT >= 0) {
-      float a = dipT;
-      dipT += dt;
-      if (a < .45f && dipT >= .45f && dipDo) {
-        auto f = std::move(dipDo);
-        dipDo = nullptr;
-        f();
-      }
-      if (dipT > 1.1f) dipT = -1;
-    }
+    blink(dt);
     sprayStep(dt);
     const bool up = !hero.dead && !hero.busted && hero.mode != PM_RAGDOLL;
     const float reach = hero.riding() ? 2.6f : 1.5f;
@@ -48258,6 +48261,7 @@ struct Game {
     else
       front.tally.step(DT);
     missions.step(DT);
+    if (city.osm) places.blink(DT);
     nobodys();
     sane();
     prev = cur;

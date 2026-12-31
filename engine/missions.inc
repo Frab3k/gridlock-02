@@ -737,7 +737,7 @@ struct Missions {
         cars.v[hero.veh].in = VehCtl();
       }
       W.stream(p, {0, 0, 0}, true);
-      if (m == 0) {
+      if (m == 0 && !city.osm) {
         hero.p = {-33, 0, -1};
         hero.yaw = 0;
         player.toFoot(hero.p, 0);
