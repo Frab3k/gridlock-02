@@ -219,6 +219,7 @@
   enum Front { F_STONE, F_GLASS, F_SMOOTH };                       // with sills and mouldings; an office block of glass; plain, with the windows flush
   static uint32_t dice(const House &b,uint32_t salt) {uint32_t h=2166136261u^salt;for(char c:b.id) h=(h^uint8_t(c))*16777619u;h^=h>>15;return h*2246822519u>>7;}
   static Front frontOf(const House &b) {
+    if(b.grid) return F_STONE;
     if(b.mat==1) return F_GLASS;
     if(b.mat!=0 || !b.name.empty()) return F_STONE;
     const uint32_t d=dice(b,1)%100;
@@ -341,7 +342,7 @@
     const bool office=p.use=="office",curtain=front==F_GLASS,smooth=front!=F_STONE;
     static const unsigned tints[]={0x3f6478,0x35586a,0x4a6a66,0x4b5560};const unsigned tint=tints[dice(b,4)%4];
     Lot l{};l.mat=curtain?M_CURTAIN:M_FACADE;l.style=b.style;l.wall=b.wall;
-    Finish outer=curtain?S(rgb(tint)*.55f,M_METAL,.22f,0,.55f):wallOf(l),inner=S(0xdcd6c8,M_PLAIN,.9f),frame=S(curtain||office?0x2b2f31:0xe9e4d8,M_PLAIN,.5f),white=S(0xe4e0d6,M_PLAIN,.9f);
+    Finish outer=curtain?S(rgb(tint)*.55f,M_METAL,.22f,0,.55f):wallOf(l),inner=S(0xdcd6c8,M_PLAIN,.9f),frame=S(curtain||office||b.grid?0x2b2f31:0xe9e4d8,M_PLAIN,.5f),white=S(0xe4e0d6,M_PLAIN,.9f);
     for(auto &s:sidesOf(b)) {
       std::vector<Hole> doors;
       hull(s,p,top,doors,2.35f,NICHE);
@@ -351,7 +352,7 @@
       const int bays=s.L<1.7f?0:std::max(1,int(roundf(s.L/3.2f)));
       const float pitch=bays?s.L/bays:0;
       const std::vector<float> posts=pairs(b,s,bays,doors);
-      const float w=bays?!posts.empty()?pitch-GAP-2*PIL-.08f:curtain?pitch-.10f:std::min(1.5f,pitch-.6f):0;
+      const float w=bays?!posts.empty()?pitch-GAP-2*PIL-.08f:curtain?pitch-.10f:b.grid?pitch-.95f:std::min(1.5f,pitch-.6f):0;
       // Homes have balconies: whole columns of them, where nothing stands in front.
       std::vector<bool> column(bays,false);
       if(!office && !smooth && s.outer && p.n>1 && s.L>5 && w>.9f) for(int i=0;i<bays;i++) {
@@ -368,14 +369,18 @@
           float c=(i+.5f)*pitch;
           bool clash=false;
           if(!f) for(auto &d:doors) clash|=c+w*.5f>d.u0-.25f && c-w*.5f<d.u1+.25f;
-          if(!clash) hs.push_back({c-w*.5f,c+w*.5f,f*F+(curtain?.12f:f && column[i]?.10f:.9f),f*F+(curtain?F-.34f:std::min(F-.42f,2.5f)),false});
+          if(!clash) hs.push_back({c-w*.5f,c+w*.5f,f*F+(curtain?.12f:(f && column[i]) || b.grid?.10f:.9f),f*F+(curtain?F-.34f:std::min(F-.42f,2.5f)),false});
           if(f && column[i]) {
             static const unsigned fronts[]={0xc9b58a,0x8fa3a0,0xb9b4a8,0xa8674e};
             balcony(m,c-std::min(1.35f,pitch*.5f-.06f),c+std::min(1.35f,pitch*.5f-.06f),f*F+.06f,seed%3==0,S(0xb7b2a7,M_STONE,.85f),S(0x2b3033,M_METAL,.5f),fronts[seed/3%4]);
           }
         }
-        skin(s,y,f?f*F:b.y-1.2f-y,(f+1)*F>top-y-.6f || f==p.n-1?top-y:(f+1)*F,smooth?f?std::vector<Hole>():doors:hs);
-        strip(m,s.L,f*F,(f+1)*F,hs,outer,inner,frame,curtain?tint:0x6f8389,smooth);
+        skin(s,y,f?f*F:b.y-1.2f-y,(f+1)*F>top-y-.6f || f==p.n-1?top-y:(f+1)*F,smooth || b.grid?f?std::vector<Hole>():doors:hs);
+        strip(m,s.L,f*F,(f+1)*F,hs,outer,inner,frame,curtain?tint:0x6f8389,smooth || b.grid);
+        if(b.grid && bays) {                                         // the steel frame in front of the brick
+          const Finish iron=S(0x2b3133,M_METAL,.5f,0,.35f);rivetedBeam(m,0,s.L,(f+1)*F-.17f,iron,.15f);if(!far && f) k.hold(m,0,s.L,f*F-.32f,f*F-.02f,.19f);
+          for(int i=0;i<=bays;i++) {const float x=std::min(s.L-.15f,std::max(.15f,i*pitch));bool door=false;if(!f) for(auto &d:doors) door|=x+.15f>d.u0 && x-.15f<d.u1;if(!door) rivetedPost(m,x,f*F,(f+1)*F,iron,.13f);}
+        }
         if(smooth && f) {                                            // a flat course hides the edge of the floor
           m.st=curtain?S(rgb(tint)*.42f,M_METAL,.25f,0,.6f):S(rgb(b.wall)*.80f,M_STONE,.9f);
           m.bbox({0,f*F-SLAB-.03f,0},{s.L,f*F+.03f,.034f},16);
@@ -395,7 +400,7 @@
             m.box({(e?h.u1-wide*(j+.5f)/3:h.u0+wide*(j+.5f)/3),(h.v0+h.v1)*.5f+.03f,-WALL-.05f-.02f*(j%2)},{wide/6,(h.v1-h.v0)*.5f+.08f,.012f});
         }
       }
-      if(!smooth) {
+      if(!smooth && !b.grid) {
         std::vector<std::pair<float,float>> at;for(auto &d:doors) at.push_back({d.u0-.3f,d.u1+.3f});
         relief(m,s.L,.72f,p.n*F-.24f,p.n,F,rgb(b.wall),s.outer && s.L>6,at);
       }
@@ -404,7 +409,7 @@
         pillars(m,s,posts,y,b.y-1.2f-y,top-y,curtain?S(0xb9bfc2,M_STONE,.6f):S(rgb(b.wall)*.92f+vec3{.05f,.05f,.045f},M_STONE,.85f));
       } else if(s.L>1) {
         k.ledge(m,-.07f,s.L+.07f,p.n*F-.29f,p.n*F+.05f,.26f,S(rgb(b.wall)*.7f,M_STONE,.9f),-.02f);
-        if(p.n>2 && !curtain) k.ledge(m,0,s.L,F-.16f,F+.02f,.12f,S(rgb(b.wall)*.7f,M_STONE,.9f));
+        if(p.n>2 && !curtain && !b.grid) k.ledge(m,0,s.L,F-.16f,F+.02f,.12f,S(rgb(b.wall)*.7f,M_STONE,.9f));
       }
     }
     MB m=k.mb();
@@ -427,6 +432,8 @@
       float yaw=atan2f(c.y-a.y,c.x-a.x);
       vec2 q=(a+c)*.5f;
       k.solid(SOL_BOX,on(q,0),{L*.5f,0,.06f},yaw,y-1,top-.3f,top-.3f,SF_CONCRETE);
+      const vec2 e=norm(c-a);                                         // drawn only as far as the inside of the outer wall, or its end shows in the front
+      if(L>.8f) {if(!g.within(b,a+e*.05f,.12f)) a=a+e*.28f;if(!g.within(b,c-e*.05f,.12f)) c=c-e*.28f;L=len(c-a);q=(a+c)*.5f;}
       for(int f=0;f<p.n;f++) {
         m.X=mAt(on(q,y+f*F),yaw);
         m.st=wall;m.box({0,clear*.5f,0},{L*.5f,clear*.5f,.06f},12);
@@ -614,7 +621,6 @@
     }
   }
   void shops(const Plan &p,Finish post,bool mall) {
-    static const unsigned sign[]={0x1d2527,0x7a3a2a,0x2e4a42,0x8a6a34,0x31415a,0x5a2f45};
     int n=0;
     for(auto &w:p.fronts) {
       vec3 a=on({w.x,w.y},p.y),c=on({w.z,w.w},p.y),d=c-a;
@@ -623,8 +629,13 @@
       for(int f=0;f<p.n;f++) {
         float y=f*p.f,high=std::min(3.f,H);
         MB m=k.mb();m.X=mAt((a+c)*.5f+vec3{0,y,0},yaw);
-        m.st=mall?S(sign[(n+f)%6],M_METAL,.5f):S(0xd3d1cb,M_PLAIN,.9f);
+        m.st=mall?S(0x1b2123,M_METAL,.45f):S(0xd3d1cb,M_PLAIN,.9f);
         m.box({0,(high+H)*.5f,0},{L*.5f,(H-high)*.5f,.09f});
+        if(mall && L>3) {                                             // the name in lights, a thin line of light under it
+          const float w=std::min(3.0f,L*.6f),hh=w*.25f;const vec4 art=tPlant[16+(n*3+f*5)%12];
+          decal(m,{-w*.5f,(high+H)*.5f-hh*.5f,.095f},{w,0,0},{0,hh,0},art,.5f);decal(m,{w*.5f,(high+H)*.5f-hh*.5f,-.095f},{-w,0,0},{0,hh,0},art,.5f);
+          m.st=S(0xffe6c0,M_GLOW,.5f,.45f);m.box({0,high+.05f,0},{L*.5f-.1f,.02f,.095f});m.st=post;
+        }
         m.st=post;
         for(float x:{-L*.5f+.04f,-gap*.5f,gap*.5f,L*.5f-.04f}) m.box({x,high*.5f,0},{.04f,high*.5f,.06f},12);
         if(side>.3f) for(float e:{-1.f,1.f}) {
@@ -694,144 +705,6 @@
     m.X=mAt((a+b)*.5f,atan2f(e.z,e.x));m.st=s;
     m.box({0,0,0},{L*.5f,d,.025f},3);
     for(float y:{-d,d}) m.box({0,y,0},{L*.5f,.025f,d*.55f},3);
-  }
-  // ---- Elektrownia Powisle: brick halls, riveted steel, the coal hoppers over the main hall and a food hall in the engine room ----
-  void powerStation(const House &b) {
-    const Plan &p=*b.plan;
-    const float y=p.y,top=b.y+b.h,H=top-y;
-    Finish brick=S(0x9c4f38,M_BRICK,.9f),in=S(0xa85d44,M_BRICK,.9f),steel=S(0x283032,M_METAL,.5f),trim=S(0xb9a688,M_STONE,.85f);
-    float longest=0;for(auto &s:sidesOf(b)) longest=std::max(longest,s.L);
-    for(auto &s:sidesOf(b)) {
-      std::vector<Hole> doors;
-      hull(s,p,top,doors,3.f);
-      MB m=k.facade({s.o.x,y,s.o.z},s.r,s.n);
-      m.st=S(0x5e554c,M_STONE,.9f);flatWall(m,0,s.L,b.y-2-y,0);
-      const int bays=s.L<2.6f?0:std::max(1,int(roundf(s.L/4.4f)));
-      const float pitch=bays?s.L/bays:0,w=std::min(2.9f,pitch-1.1f);
-      std::vector<Hole> low=doors,mid,high;
-      for(int i=0;i<bays;i++) {
-        float c=(i+.5f)*pitch;
-        bool clash=false;
-        for(auto &d:doors) clash|=c+w*.5f>d.u0-.2f && c-w*.5f<d.u1+.2f;
-        low.push_back({c-w*.5f,c+w*.5f,clash?3.9f:1.1f,9.2f,false});
-        mid.push_back({c-w*.5f,c+w*.5f,10.4f,13.3f,false});
-        high.push_back({c-pitch*.5f+.12f,c+pitch*.5f-.12f,15.f,H-.5f,false});
-      }
-      // a door may share its bay with a window above it, so the lower wall is split at the door head
-      std::vector<Hole> foot=doors,body;
-      for(size_t i=doors.size();i<low.size();i++) {
-        Hole h=low[i];
-        if(h.v0<3.4f) foot.push_back({h.u0,h.u1,h.v0,3.45f,false});
-        body.push_back({h.u0,h.u1,std::max(3.45f,h.v0),h.v1,false});
-      }
-      strip(m,s.L,0,3.45f,foot,brick,in,steel,0x5d747a);
-      strip(m,s.L,3.45f,9.8f,body,brick,in,steel,0x5d747a);
-      strip(m,s.L,9.8f,14.4f,mid,brick,in,steel,0x5d747a);
-      strip(m,s.L,14.4f,H,high,steel,steel,steel,0x4c6068);
-      for(int i=0;i<=bays;i++) {                                    // brick piers and corbelled cornice
-        float x=std::min(s.L-.3f,std::max(.3f,i*pitch));
-        bool clash=!bays;for(auto &d:doors) clash|=x+.4f>d.u0 && x-.4f<d.u1;
-        m.st=brick;if(!clash) {m.box({x,7.1f,.1f},{.3f,7.1f,.12f},16);k.hold(m,x-.3f,x+.3f,0,14.2f,.22f);}
-      }
-      if(s.L>1) {
-        k.ledge(m,-.1f,s.L+.1f,14.14f,14.46f,.34f,trim);k.ledge(m,0,s.L,9.73f,9.97f,.20f,trim);
-        m.st=brick;for(float x=.3f;x<s.L;x+=.6f) m.box({x,13.95f,.1f},{.14f,.18f,.12f},16);
-      }
-      if(s.L==longest) {
-        MB q=k.facade({s.o.x,y,s.o.z},s.r,s.n);
-        q.st=steel;q.box({s.L*.5f,16.6f,.5f},{6.2f,2.6f,.08f});
-        decal(q,{s.L*.5f-6,14.1f,.6f},{12,0,0},{0,5.0f,0},tGhost[0],.18f);
-      }
-    }
-    MB m=k.mb();
-    m.st=S(0x4c4e4d,M_ROOF,.9f);for(auto &q:p.slab) face(m,q,top,true);
-    for(auto &q:p.atria) skylight(q,top,true);
-    nameboard(p,tGhost[0]);
-    if(far) return;
-    Finish floor=S(0x8d8a84,M_STONE,.35f),under=S(0x3b4143,M_PLAIN,.9f);
-    m.st=floor;for(auto &q:b.tri) {face(m,q,y,true);k.solidPoly(q,y-3,y,SF_CONCRETE);k.solidPoly(q,top-.3f,top,SF_CONCRETE);}
-    for(int f=1;f<p.n;f++) slabs(m,p.slab,y+f*p.f,floor,under);
-    m.st=under;for(auto &q:p.slab) face(m,q,y+p.n*p.f,false);        // ceiling of the top shops
-    partitions(p,in);shops(p,steel,true);flights(p,S(0x34393b,M_METAL,.6f));
-    int g2=1;for(auto &e:p.entries) entrance(p,e,g2++,0x1f2628,true,2.95f);
-    for(auto &r:p.rails) balustrade(on(r.a,y+r.level*p.f),on(r.b,y+r.level*p.f));
-    const float under12=12;
-    Finish old=S(0x3d4f4a,M_METAL,.55f);
-    for(size_t h=0;h<p.atria.size();h++) {
-      vec3 c,u,v;float hu,hv;frameOf(p.atria[h],c,u,v,hu,hv);c.y=y;
-      const int n=std::max(2,int(roundf(2*hu/6.2f)));
-      for(int i=0;i<=n;i++) for(float e:{-1.f,1.f}) {                // columns along the galleries
-        vec3 a=c+u*lerp(-hu,hu,float(i)/n)+v*(e*(hv+.22f));
-        ribbed(a,H-.4f,steel,.17f);
-        if(i<n) {
-          vec3 z=c+u*lerp(-hu,hu,(i+1.f)/n)+v*(e*(hv+.22f));
-          for(int f=1;f<=p.n;f++) beam(a+vec3{0,f*p.f-.5f,0},z+vec3{0,f*p.f-.5f,0},.22f,steel);
-          vec3 l=(a+z)*.5f+vec3{0,3.4f,0};
-          lampShade(l-v*(e*1.1f),y+p.f-.3f);
-        }
-      }
-      if(!h) {                                                     // the kept frame of the boiler house, up to 12 metres
-        const float half=std::min(hv-3.6f,4.f);
-        const int cells=std::max(2,int((2*hu-8)/7));
-        if(half>1.4f) for(int i=0;i<=cells;i++) {
-          float x=(i-cells*.5f)*6.6f;
-          for(float e:{-1.f,1.f}) {
-            ribbed(c+u*x+v*(e*half),under12,old,.24f);
-            if(i<cells) {
-              vec3 a=c+u*x+v*(e*half),z=a+u*6.6f;
-              for(float yy:{8.4f,11.8f}) beam(a+vec3{0,yy,0},z+vec3{0,yy,0},.3f,old);
-              m.X=mTrans({0,0,0});m.st=old;
-              if(i%2==0) {m.cyl(a+vec3{0,8.5f,0},z+vec3{0,11.6f,0},.05f,.05f,5,false);m.cyl(a+vec3{0,11.6f,0},z+vec3{0,8.5f,0},.05f,.05f,5,false);}
-            }
-          }
-          for(float yy:{8.4f,11.8f}) beam(c+u*x-v*half+vec3{0,yy,0},c+u*x+v*half+vec3{0,yy,0},.3f,old);
-          if(i<cells) {                                            // a coal hopper: an inverted steel pyramid
-            vec3 o=c+u*(x+3.3f);
-            auto ring=[&](float s,float yy){return std::array<vec3,4>{o-u*(3*s)-v*(half*.86f*s)+vec3{0,yy,0},o+u*(3*s)-v*(half*.86f*s)+vec3{0,yy,0},o+u*(3*s)+v*(half*.86f*s)+vec3{0,yy,0},o-u*(3*s)+v*(half*.86f*s)+vec3{0,yy,0}};};
-            auto a=ring(1,11.7f),t=ring(.16f,8.3f);
-            m.st=S(0x5b4a40,M_METAL,.7f);
-            for(int j=0;j<4;j++) {vec3 a0=a[j],a1=a[(j+1)%4],t0=t[j],t1=t[(j+1)%4];m.quad(t0,t1,a1,a0);m.quad(t1,t0,a0,a1);}
-            m.cyl(o+vec3{0,7.7f,0},o+vec3{0,8.4f,0},.3f,.5f,10,true);
-          }
-        }
-        for(int i=0;i<cells;i++) {                                 // seats, plants and stands below the frame
-          vec3 o=c+u*((i+.5f-cells*.5f)*6.6f);
-          if(i%3==1) kiosk(o,u,i,false);
-          else {
-            float yaw=atan2f(u.z,u.x);
-            block(o,{1.3f,.22f,.35f},yaw,S(0x9a7048,M_WOOD,.6f));
-            plant(o+u*2.f,2.6f,i);plant(o-u*2.f,2.2f,i+9);
-          }
-        }
-        vec3 w=c-u*(hu-1.3f);                                      // an instrument board from the old control room
-        float yaw=atan2f(v.z,v.x);
-        block(w,{2.6f,1.3f,.22f},yaw,S(0x55645f,M_METAL,.5f));
-        m.X=mAt(w,yaw);
-        for(int i=0;i<9;i++) for(int j=0;j<3;j++) for(float e:{-1.f,1.f}) {
-          vec3 q{(i-4)*.55f,1.05f+j*.55f,e*.23f};
-          m.st=S(0xe6e0cc,M_PLAIN,.4f);m.cyl(q,q+vec3{0,0,e*.03f},.19f,.19f,14,true);
-          m.st=S(0x1a1c1c,M_METAL,.4f);m.box(q+vec3{.04f,.05f,e*.04f},{.012f,.09f,.006f});
-        }
-        m.X=mTrans({0,0,0});
-      } else {                                                     // food hall: 17 kiosks along the sides and 3 bars in the middle
-        int left=17;
-        for(float e:{-1.f,1.f}) {
-          int here=e<0?9:8;
-          for(int i=0;i<here && left>0;i++,left--) {
-            float x=lerp(-hu+1.6f,hu-1.6f,(i+.5f)/here);
-            kiosk(c+u*x+v*(e*(hv-1.1f)),v*(-e),i+int(e*3)+3,true);
-          }
-        }
-        for(int i=0;i<3;i++) {
-          vec3 o=c+u*((i-1)*hu*.62f);
-          bar(o,u,std::min(hu*.2f,3.2f),i);
-          for(float x:{-1.f,0.f,1.f}) lampShade(o+u*(x*1.6f)+vec3{0,2.7f,0},y+p.f*2.4f);
-        }
-      }
-    }
-    m.X=mTrans({0,0,0});
-    int s=0;
-    for(auto &q:p.rooms) for(int f=0;f<p.n;f++) stock(q,y+f*p.f,p.f-SLAB,s++);
   }
   void lampShade(vec3 a,float from) {
     MB m=k.mb();m.st=S(0x1b1f20,M_METAL,.5f);

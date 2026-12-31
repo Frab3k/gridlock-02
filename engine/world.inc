@@ -616,6 +616,7 @@ struct Kit {
   inline static vec4 tBusStop, tTimes;                       // bus stops: the sign, the timetable, and a board for every street that has one
   inline static std::map<std::string, vec4> tStopName;
   inline static vec4 tRailName[3];  // boards with the names of the stations and of the stop in the tunnel
+  inline static vec4 tPlant[28];                            // neon of the power station: its name, the halls, food stands and shops
   inline static vec4 tPolish[8];  // road signs: crossing, one way, bicycle, bus, P, STOP, 30, 50
   inline static vec4 tPolice, tTaxi, tPlate, tMail, tNews[4], tPay, tOneWay, tMetro, tBus, tBus2, tAds[8], tTags[8], tPosters[12], tMural, tGraf, tGhost[3], tBoard,
       tHot, tWork, tMenu, tCabDoor, tPoliceDoor, tVan, tTruck, tBlade[8], tPole[2], tBanner, tBanner2, tDock, tSteel, tFlag, tDJ, tShuttle, tChalk[2], tCrown,
@@ -796,9 +797,18 @@ struct Kit {
     }
     if(::city.osm) {                                                 // the big signs of the power station and the science centre
       tGhost[0]=A.add(1340,560,[](Paint &p) {
-        p.all(0x7a2a22);p.frame(0xf0e2bc,22,9);
-        p.text("ELEKTROWNIA",F_IMPACT,230,670,390,0xf0e2bc,1220);p.text("POWI\u015aLE",F_IMPACT,230,560,160,0xf5b81c,860);
+        p.all(0x15191b);p.frame(0x3a4042,18,7);
+        p.text("ELEKTROWNIA",F_IMPACT,216,670,385,0xfff0d2,1200);p.text("POWI\u015aLE",F_IMPACT,216,560,155,0xfff0d2,840);
         p.poly(0xf5b81c,{{1130,270},{1060,150},{1120,150},{1090,50},{1200,185},{1140,185},{1180,270}});
+      });
+      static const char *const names[28]={"ELEKTROWNIA","POWI\u015aLE","FOOD HALL","BEAUTY HALL","RAMEN","PIZZA","TACOS","PIEROGI","BURGERY","SUSHI","KAWA","LODY","WINO","CURRY","OWOCE MORZA","PIWO",
+                                          "BUTIK DOBRA","PRACOWNIA 42","LEN I WE\u0141NA","KSI\u0104\u017bKI","PERFUMERIA","ZEGARY","BUTY","PAPIER","ROWERY","OKULARY","CERAMIKA","KWIATY"};
+      for(int i=0;i<28;i++) tPlant[i]=A.add(i<4?1000:512,i<4?i==1?168:i<1?112:200:128,[=](Paint &p) {
+        static const unsigned tube[]={0xff5a4a,0xffc24a,0x5fe0c8,0xff7ac0,0x8fc4ff,0xfff0d2};
+        const bool shop=i>=16;const unsigned c=i<2?0xfff0d2:shop?0xf4efe4:i==2?0xffb04a:i==3?0xff7ac0:tube[i%6];
+        p.all(0x111416);
+        if(!shop && i>1) p.frame(c,8,5);
+        p.text(names[i],i==3 || i==12 || i==10?F_BRUSH:shop?F_FUTURA:F_HELV,p.h*(shop?.50f:i<2?.86f:.60f),p.w*.5f,p.h*.5f,c,p.w*(i<2?.98f:.86f));
       });
       tGhost[1]=A.add(1340,560,[](Paint &p) {
         p.all(0x14284a);

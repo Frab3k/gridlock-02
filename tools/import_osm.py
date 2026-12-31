@@ -323,7 +323,7 @@ def main():
                 got = [height(q, 100) for c, q in parts if inside(c, s)]
                 got = [h for h, w in got if w != 'default']
                 if got: hgt, how = max(got), 'parts'
-            if name == 'Elektrownia Powi\u015ble' and how == 'default': hgt, how = 21, 'estimated'
+            if name == 'Elektrownia Powi\u015ble' and how == 'default': hgt, how = 15.96, 'estimated'      # up to the terraces; the nave and the gables stand on them
             if name == 'Centrum Nauki Kopernik': hgt = 13.2
             if 'Planetarium' in name: hgt = 15
             if t.get('building') == 'stadium' and size > 20000: name, hgt = name or 'Stadion Narodowy', min(hgt, 42)      # mapped with its spire
@@ -891,7 +891,7 @@ def main():
             for a, b in zip(r['p'], r['p'][1:]): 
                 n = max(1, int(math.dist(a, b) // 4)); paths += [(a[0]+(b[0]-a[0])*i/n, a[1]+(b[1]-a[1])*i/n) for i in range(n)]
     paths = [q for q in paths if within(*q, 8) and free(*q, 1.2) and not land.under(*q)]
-    floors = 5; rise = (plant['h'] - 3.6) / floors; best = None
+    floors = 4; rise = (plant['h'] - 3.56) / floors; best = None
     ring_ = plant['_s'][0]; sg = 1 if area(ring_) > 0 else -1
     for a, b in zip(ring_, ring_[1:] + ring_[:1]):
         L = math.dist(a, b)
@@ -907,7 +907,7 @@ def main():
     if not best: raise SystemExit('no wall of the power station suits the ladder')
     _, m, n, roof, lookout, foot = best
     plant['y'] = round(land.at(*m), 2)
-    ladder = dict(x=round(m[0], 3), z=round(m[1], 3), nx=round(n[0], 5), nz=round(n[1], 5), y=plant['y'], ground=3.6, rise=round(rise, 4), floors=floors)
+    ladder = dict(x=round(m[0], 3), z=round(m[1], 3), nx=round(n[0], 5), nz=round(n[1], 5), y=plant['y'], ground=3.56, rise=round(rise, 4), floors=floors)
     spawn = min((q for q in paths if 9 < math.dist(q, foot) < 60), key=lambda q: math.dist(q, foot))
     def place(name, *also):
         c = [b for b in buildings if name in b['name']]

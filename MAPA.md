@@ -24,3 +24,7 @@ Ulice i tory wyrównuje moduł tools/grade.py. Czerwone pociągi podmiejskie sta
 Parapety, glify, nadproża, gzymsy, balkony i balustrady są fizyczne. **W** i **Spacja** przy ścianie to skok z chwytem najbliższej krawędzi. Na ścianie **W** podciąga, **A/D** przesuwa wzdłuż krawędzi, **S** opuszcza, **Spacja** z kierunkiem przeskakuje na kolejny chwyt, a **Shift** puszcza. Z balkonu wystarczy spojrzeć na sąsiedni balkon i nacisnąć **Spację**.
 
 Wszystkie pojazdy prowadzi się jak pieszego: WASD względem kamery, mysz obraca widok, **Ctrl** przyspiesza. Rowery miejskie stoją przy stojakach, a hulajnogi przy ławkach; **F** wsiada i zsiada.
+
+## Most Poniatowskiego i Elektrownia
+
+Z mostu i wiaduktu schodzi się schodami w czterech wieżyczkach: przy Kruczkowskiego i przy Solcu. Elektrownia Powiśle ma cztery wejścia; food hall jest w dawnej maszynowni od strony Wisły. Plan dalszych przeróbek miasta jest w pliku SEKTORY.md.

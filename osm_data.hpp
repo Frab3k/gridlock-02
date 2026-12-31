@@ -55,10 +55,18 @@ struct OsmWorld {
     p.slab=without(p.slab,a,p.lr,LIFT_W-.10f,p.ld,LIFT_D-.05f-LIFT_SILL);
     p.pavedUp=without(p.paved,a,p.lr,LIFT_W-.10f,p.ld,LIFT_D-.05f-LIFT_SILL);
   }
-  struct House { std::string id,name; float y,low,h,x,z; unsigned wall; int style,mat; std::vector<Ring> rings,tri; vec2 lo,hi; std::shared_ptr<const Plan> plan; };
+  struct House { std::string id,name; float y,low,h,x,z; unsigned wall; int style,mat; std::vector<Ring> rings,tri; vec2 lo,hi; std::shared_ptr<const Plan> plan; bool grid=false; };      // grid: a steel frame filled with brick, as the new houses at the power station
   struct Area { std::string kind; std::vector<Ring> tri; };
   struct Road { std::string name,kind; float width; Ring p; };
-  struct Deck { std::string name,kind; float width; std::vector<vec3> p,piers; };
+  struct Deck { std::string name,kind; float width; std::vector<vec3> p,piers; bool pon=false; };       // pon: lies on Most Poniatowskiego or its viaduct
+  struct Station { vec3 p; float hw,s; };                           // the axis of that bridge: half the width there and the way from its western end
+  struct Pier { float s,half; };
+  struct Turret { vec2 c; float s,side,land; bool stairs; float end=1; std::vector<vec3> way; };      // stairs: two flights inside, in and out at one end; way: from the pavement down to the street
+  std::vector<Station> pon;
+  std::vector<Pier> ponPier;
+  std::vector<Turret> turrets;
+  std::vector<int> ponRoofs;                                        // houses under the viaduct
+  float ponV1=0,ponB0=0;                                            // where the viaduct ends and the bridge begins
   struct Name { std::string text; vec2 p; float angle; };
   struct Ladder { vec3 at,out; float ground,rise; int floors; } ladder;
   float tx,tz,step;
@@ -300,6 +308,109 @@ struct OsmWorld {
     }
     for(float c:{-1.f,1.f}) {const int a=node(m+u*-21.f+v*(c*18),p.y),b=node(m+u*21.f+v*(c*18),p.y);link(end[0],a,1.5f);link(a,b,3.5f);link(b,end[1],1.5f);}
   }
+  float ponRoof(float x,float z) const {                             // the roof of a house that stands under the viaduct
+    for(int i:ponRoofs) if(within(houses[i],{x,z})) return houses[i].y+houses[i].h-.05f;
+    return -1e9f;
+  }
+  // Most Poniatowskiego is mapped as separate roadways, tracks and pavements. This finds its axis, sets out the piers and picks the turrets among the houses.
+  void poniatowski() {
+    std::vector<const Deck*> main;
+    for(auto &d:decks) if(d.name=="Most Ksi\u0119cia J\u00f3zefa Poniatowskiego") main.push_back(&d);
+    if(main.size()!=2) return;
+    pon={{{-72.6f,23.85f,864.2f},11.5f,0},{{470.f,17.10f,683.36f},11.5f,0},{{479.f,16.98f,680.3f},15.3f,0},{{549.f,16.21f,656.3f},15.3f,0},{{592.f,15.74f,642.f},15.3f,0},
+         {{677.5f,15.65f,613.35f},12.35f,0},{{1156.05f,14.4f,453.2f},12.35f,0}};
+    for(size_t i=1;i<pon.size();i++) {const vec3 d=pon[i].p-pon[i-1].p;pon[i].s=pon[i-1].s+sqrtf(d.x*d.x+d.z*d.z);}
+    ponV1=pon[4].s;ponB0=pon[5].s;
+    auto to=[&](float x,float z,float &s,float &o) {                 // along and across the axis
+      float best=1e9f;
+      for(size_t i=1;i<pon.size();i++) {
+        const vec2 a{pon[i-1].p.x,pon[i-1].p.z},d=vec2{pon[i].p.x,pon[i].p.z}-a,q=vec2{x,z}-a;const float L=sqrtf(dot(d,d)),t=std::max(0.f,std::min(L,dot(q,d)/L));
+        const vec2 e=q-d*(t/L);const float w=sqrtf(dot(e,e));if(w<best) best=w,s=pon[i-1].s+t,o=w*((d.x*q.y-d.y*q.x)>0?1.f:-1.f);
+      }
+    };
+    for(auto &d:decks) {
+      if(d.kind=="steps" || d.kind=="cycle") continue;
+      bool in=true;
+      for(auto &q:d.p) {float s=0,o=0;to(q.x,q.z,s,o);in=in && fabsf(o)<15.6f && q.y>10.8f;}
+      const vec3 e=d.p.back()-d.p.front();
+      if(!in || fabsf(e.x)<70) continue;
+      d.pon=true;d.piers.clear();
+      for(auto &q:d.p) {
+        if(d.kind=="walk" && q.y<14) q.y=15.63f;                      // the ends of the pavements had slipped down the embankment
+        if(d.kind=="rail" && q.x>600 && q.x<652) q.y=16.03f;          // no hump: the trams run level with the street
+      }
+    }
+    for(size_t i=0;i<houses.size();i++) {
+      House &b=houses[i];float s=0,o=0;to(b.x,b.z,s,o);
+      if(b.name.empty() && b.plan && b.plan->kind=="small" && s>200 && s<ponV1 && fabsf(o)>11.5f && fabsf(o)<15 && b.hi.x-b.lo.x<16) {
+        Turret t{{b.x,b.z},s,o>0?1.f:-1.f,b.y,false};
+        const Deck *old=nullptr;for(auto &d:decks) if(d.kind=="steps") for(auto &q:d.p) if(within(b,{q.x,q.z})) t.stairs=true,old=&d;
+        const float hw=11.5f,side=t.side;
+        size_t j=1;while(j+1<pon.size() && pon[j].s<s) j++;          // flush with the edge of the deck
+        const vec3 a=pon[j-1].p,d=pon[j].p-a;const float L=sqrtf(d.x*d.x+d.z*d.z);const vec2 u{d.x/L,d.z/L},n{-u.y,u.x};
+        t.c=vec2{a.x,a.z}+u*(s-pon[j-1].s)+n*(side*(std::max(fabsf(o),hw+1.77f)));
+        if(old) {                                                     // the single steep flight of the map gives way to two flights that fit into the turret
+          const vec3 q=old->p[0];t.end=dot(vec2{q.x,q.z}-t.c,u)>0?1.f:-1.f;
+          const float Y=pon[j-1].p.y+(pon[j].p.y-pon[j-1].p.y)*(s-pon[j-1].s)/L;
+          auto P=[&](float along,float out,float y) {const vec2 r=t.c+u*(along*t.end)+n*(side*out);return vec3{r.x,y,r.y};};
+          const vec3 foot=P(8.4f,.72f,0);t.land=at(foot.x,foot.z);
+          t.way={P(5.8f,-2.9f,Y),P(5.8f,-.72f,Y),P(-5.6f,-.72f,(Y+t.land)*.5f),P(-5.6f,.72f,(Y+t.land)*.5f),P(5.6f,.72f,t.land),P(8.4f,.72f,t.land)};
+          walks.erase(std::remove_if(walks.begin(),walks.end(),[&](const Walk &w) {
+            const vec3 e=walkNode[w.a],f=walkNode[w.b];return w.kind==5 && (within(b,{e.x,e.z}) || within(b,{f.x,f.z})) && fabsf(e.y-f.y)>.8f;}),walks.end());
+          decks.erase(decks.begin()+(old-decks.data()));
+        }
+        turrets.push_back(t);b.plan.reset();b.style=-1;
+      } else if(b.h<8 && !b.plan && fabsf(o)>10 && fabsf(o)<30 && ((s>ponB0-25 && s<ponB0) || (s>pon.back().s-1 && b.x<1180))) b.style=fabsf(b.x-667)<2 || fabsf(b.x-674.6f)<1 || fabsf(b.x-1168.2f)<1 || fabsf(b.x-1157.8f)<1?-1:-2;      // the gate towers take their place; -2: the round bastions behind them
+      else if(fabsf(o)<9 && s<ponV1) ponRoofs.push_back(int(i));
+    }
+    {                                                                // nothing grows where the towers and turrets stand
+      std::vector<vec3> spot;
+      for(float side:{-1.f,1.f}) for(float t:{-17.f,-11.f,-5.f,0.f}) for(int e:{0,1}) {
+        const vec3 a=e?pon.back().p:pon[5].p,q=pon.back().p-pon[5].p;const float L=sqrtf(q.x*q.x+q.z*q.z);const vec2 u{q.x/L,q.z/L},n{-u.y,u.x},r=vec2{a.x,a.z}+u*(e?-t*.6f:t)+n*(side*15.5f);
+        spot.push_back({r.x,r.y,5.6f});
+      }
+      for(auto &t:turrets) for(float d:{-5.f,0.f,5.f}) {const vec3 q=pon[1].p-pon[0].p;const float L=sqrtf(q.x*q.x+q.z*q.z);spot.push_back({t.c.x+q.x/L*d,t.c.y+q.z/L*d,3.6f});}
+      auto gone=[&](vec2 p) {for(auto &q:spot) {const vec2 d=p-vec2{q.x,q.y};if(dot(d,d)<q.z*q.z) return true;}return false;};
+      auto clear=[&](auto &v) {v.erase(std::remove_if(v.begin(),v.end(),[&](auto &t) {return gone(t.p);}),v.end());};
+      clear(trees);clear(bushes);clear(benches);clear(racks);clear(kiosks);clear(beds);
+      for(auto *v:{&lamps,&bins}) v->erase(std::remove_if(v->begin(),v->end(),gone),v->end());
+    }
+    // piers about every 19 m, moved out of the way of streets and paths
+    auto busy=[&](float s,float half,bool paths) {
+      size_t j=1;while(j+1<pon.size() && pon[j].s<s) j++;
+      const vec3 a=pon[j-1].p,d=pon[j].p-a;const float L=sqrtf(d.x*d.x+d.z*d.z);const vec2 u{d.x/L,d.z/L},n{-u.y,u.x},c=vec2{a.x,a.z}+u*(s-pon[j-1].s);const float hw=pon[j].hw;
+      auto near_=[&](vec2 p,vec2 q,float w) {
+        const vec2 e=q-p;const int k=std::max(1,int(sqrtf(dot(e,e))/1.2f));
+        for(int i=0;i<=k;i++) {const vec2 r=p+e*(float(i)/k)-c;if(fabsf(dot(r,u))<half+w && fabsf(dot(r,n))<hw+.3f && fabsf(dot(r,n))>2.f-std::min(w,1.f)) return true;}
+        return false;
+      };
+      for(auto &r:roads) if(r.kind=="road" || (paths && (r.kind=="walk" || r.kind=="cycle"))) for(size_t i=0;i+1<r.p.size();i++) if(near_(r.p[i],r.p[i+1],r.width*.5f+(r.kind=="road"?.9f:.2f))) return true;
+      if(paths) for(auto &w:walks) {const vec3 p=walkNode[w.a],q=walkNode[w.b];if(std::max(p.y,q.y)<12.5f && near_({p.x,p.z},{q.x,q.z},.7f)) return true;}
+      for(auto &q:decks) if(q.kind=="steps") for(size_t i=0;i+1<q.p.size();i++) if(near_({q.p[i].x,q.p[i].z},{q.p[i+1].x,q.p[i+1].z},q.width*.5f)) return true;
+      return false;
+    };
+    ponPier.push_back({.6f,.6f});
+    const int n=int(roundf(ponV1/19));
+    for(int i=1;i<n;i++) {
+      bool done=false;
+      for(int t=0;t<2 && !done;t++) for(float o:{0.f,1.5f,-1.5f,3.f,-3.f,4.5f,-4.5f,6.f,-6.f}) {   // if need be a path has to go round a pier
+        const float s=ponV1*i/n+o;
+        if(s-ponPier.back().s<9 || busy(s,1.15f,!t)) continue;
+        ponPier.push_back({s,1.15f});done=true;break;
+      }
+    }
+    ponPier.push_back({ponV1-.8f,.8f});
+    for(auto &w:walkNode) if(w.y>10.5f && w.y<13) for(auto &d:decks) if(d.pon && d.kind=="walk") for(auto &q:d.p) if(fabsf(q.x-w.x)<1 && fabsf(q.z-w.z)<1) w.y=q.y;
+  }
+  // The quarter of Elektrownia Powisle: offices, flats and the hotel of 2016-21 repeat the frame of the boiler house, filled with brick or with glass.
+  void plantQuarter() {
+    static const std::pair<const char*,unsigned> brick[]={{"w753586991",0x6b4538},{"w753586993",0x5f4a42},{"w753586994",0x74503f},{"w993221398",0x64463b},{"w1128286559",0x6d5446}};
+    static const char *const glass[]={"w753586992","w723985137","w807868130","w625636366"};
+    for(auto &b:houses) {
+      for(auto &q:brick) if(b.id==q.first) b.grid=true,b.wall=q.second,b.mat=0,b.style=0;
+      for(auto q:glass) if(b.id==q) b.mat=1,b.wall=0x33393c;
+    }
+  }
   explicit OsmWorld(const Json &g) {
     auto &t=g.get("terrain");
     tx=field(t,"x");tz=field(t,"z");step=field(t,"step",1,50);
@@ -414,6 +525,8 @@ struct OsmWorld {
     }
     auto &l=g.get("ladder");
     ladder={{field(l,"x"),field(l,"y"),field(l,"z")},{field(l,"nx"),0,field(l,"nz")},field(l,"ground"),field(l,"rise"),int(field(l,"floors",1,12))};
+    plantQuarter();
+    poniatowski();
     auto &s=rows(g.get("spawn"),2),&r=rows(g.get("roof"),2);
     spawn={number(s[0]),number(s[1])};roof={number(r[0]),number(r[1])};
   }

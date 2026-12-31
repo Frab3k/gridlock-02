@@ -112,6 +112,56 @@ int main() {
         fprintf(stderr,"Frame at %.0f %.0f: mean %.1f ms, worst %.1f ms at 1280x720\n",a.x,a.z,sum/40,worst);
       }
     }
+    if(std::getenv("URBAN_BRIDGE")) {                        // Most Poniatowskiego on foot and by car, the stairs in its turrets, and the halls of the power station
+      int bad=0;
+      auto go=[&](vec3 t,float near_,int limit) {
+        Input in{};in.down[K_UP]=true;int i=0;
+        for(;i<limit && len(flat(t-hero.p))>near_;i++) {if(i%50==0) W.stream(hero.p,{},true);hero.look=norm(flat(t-hero.p));player.step(in,DT);W.stepDoors(hero.p,DT);}
+        return len(flat(t-hero.p))<=near_;
+      };
+      auto put=[&](vec3 p) {W.stream(p,{},true);player.toFoot(p,0);for(int i=0;i<60;i++) player.step(Input{},DT);};
+      Kit none;Kit::OsmTile tile{none,g,-9999,9999,-9999,9999,true};
+      for(int lane=0;lane<4;lane++) {                               // both pavements and both roadways, from end to end of each part
+        const float o=lane==0?-1:lane==1?1:lane==2?-6.8f:6.8f;
+        for(int part=0;part<2;part++) {
+          const float s0=part?g.ponB0+6:4,s1=part?g.pon.back().s-4:g.ponV1-4;
+          auto at=[&](float s) {auto a=tile.axisAt(s);const float w=lane<2?o*(a.hw>12.6f?13.6f:10.6f):o*(s>g.ponV1-110 && !part?1.25f:1.f);return a.c+a.n*w;};
+          put(at(s0)+vec3{0,.3f,0});float worst=0,where=0;bool ok=true;
+          for(float s=s0+8;s<s1 && ok;s+=8) {ok=go(at(s),1.6f,700);const float dy=fabsf(hero.p.y-tile.axisAt(s).c.y);if(dy>worst) worst=dy,where=s;}
+          fprintf(stderr,"lane %d part %d: %s, off the deck by %.2f m at %.0f, at %.0f %.1f %.0f\n",lane,part,ok?"walked":"STUCK",worst,where,hero.p.x,hero.p.y,hero.p.z);
+          bad+=!ok || worst>.6f;
+        }
+      }
+      for(auto &t:g.turrets) if(t.stairs) {
+        put(t.way[0]+vec3{0,.3f,0});bool ok=true;const int n=int(t.way.size());for(int i=1;i<n;i++) {const bool k=go(t.way[i],.5f,3000);if(!k) fprintf(stderr,"  missed %d: %.1f %.1f %.1f, wanted %.1f %.1f %.1f\n",i,hero.p.x,hero.p.y,hero.p.z,t.way[i].x,t.way[i].y,t.way[i].z);ok=k && ok;}
+        const float foot=hero.p.y;bool up=true;for(int i=n-1;i-->0;) up=go(t.way[i],.5f,3000) && up;
+        fprintf(stderr,"stairs at %.0f %.0f: down %s to %.1f of %.1f, up %s to %.1f of %.1f\n",t.c.x,t.c.y,ok?"yes":"NO",foot,t.land,up?"yes":"NO",hero.p.y,t.way[0].y);
+        bad+=!ok || !up || fabsf(foot-t.land)>.8f || fabsf(hero.p.y-t.way[0].y)>.5f;
+      }
+      {
+        auto a=tile.axisAt(g.ponB0+8);const vec3 o=a.c-a.n*-6.8f+vec3{0,.4f,0};W.stream(o,{},true);player.toFoot(o,0);
+        const int id=cars.spawn(VK_SEDAN,o,atan2f(a.d.z,a.d.x),VM_PARKED);player.enter(id);Input in{};in.down[K_UP]=true;float low=1e9f;
+        for(int i=0;i<int(30/DT) && dot(cars.v[id].p-o,a.d)<460;i++) {if(i%30==0) W.stream(cars.v[id].p,{},true);const float s=g.ponB0+8+dot(cars.v[id].p-o,a.d)+18;auto b=tile.axisAt(std::min(s,g.pon.back().s));hero.look=norm(flat(b.c+b.n*6.8f-cars.v[id].p));player.step(in,DT);cars.step(DT);low=std::min(low,cars.v[id].p.y-tile.axisAt(s-18).c.y);}
+        const float way=dot(cars.v[id].p-o,a.d);fprintf(stderr,"by car %.0f m, lowest %.2f\n",way,low);bad+=way<440 || low<-1;
+        player.toFoot(o,0);
+      }
+      for(auto &b:g.houses) if(b.name.find("Elektrownia Powi")==0 && b.plan) {
+        const auto &p=*b.plan;int in_=0;
+        for(auto &e:p.entries) {                                    // through every door, 7 metres in
+          const vec3 n{e.n.x,0,e.n.y},d{e.at.x,p.y+.2f,e.at.y};put(d+n*4.f+vec3{0,.4f,0});
+          Input act{};act.hit[K_ACT]=true;go(d+n*1.1f,.35f,900);player.step(act,DT);for(int i=0;i<90;i++) {player.step(Input{},DT);W.stepDoors(hero.p,DT);}
+          const bool ok=go(d-n*4.f,.8f,1500);in_+=ok;fprintf(stderr,"door %.0f %.0f: %s\n",e.at.x,e.at.y,ok?"in":"NO");
+        }
+        bad+=in_!=int(p.entries.size());
+        for(auto &f:p.flights) {
+          const vec3 dd{f.d.x,0,f.d.y},o{f.at.x,p.y+f.level*p.f+.3f,f.at.y};put(o+dd*1.f);const bool ok=go(o+dd*(3.8f+f.run),.6f,2500);
+          fprintf(stderr,"flight %d: %s, %.1f\n",f.level,ok && fabsf(hero.p.y-p.y-(f.level+1)*p.f)<.4f?"up":"NO",hero.p.y-p.y);bad+=!ok;
+        }
+        const vec3 r{-13,b.y+b.h+.5f,-34};put(r);fprintf(stderr,"terrace at %.2f, wanted %.2f\n",hero.p.y,b.y+b.h);bad+=fabsf(hero.p.y-b.y-b.h)>.3f;
+      }
+      fprintf(stderr,"Bridge and power station: %d faults\n",bad);
+      return bad!=0;
+    }
     if(std::getenv("URBAN_HOUSES")) {                       // go through the houses with the ordinary controls
       int good=0,bad=0,all=0,flatDoors=0,flatOk=0;
       const auto began=SDL_GetTicks();

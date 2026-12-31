@@ -316,13 +316,14 @@
           }
           else if(b.mat<2 && L>2.2f) {windows(m,l,L,0,L,b.low,H);if(front==F_STONE || b.low>=1) k.trims(m,l,L,0,L,b.low,H-.3f,b.mat==1?rgb(0x565c60):rgb(b.wall)*.78f);}
           else {m.st=S(b.wall,M_PLAIN,.9f);flatWall(m,0,L,b.low,H);}
+          if(b.grid) {const int bays=std::max(1,int(roundf(L/3.2f)));m.st=S(0x2b3133,M_METAL,.5f,0,.35f);for(int j=0;j<=bays;j++) m.box({std::min(L-.13f,std::max(.13f,L*j/bays)),H*.5f,.07f},{.13f,H*.5f,.08f},4|16);for(int j=1;j<=n;j++) m.box({L*.5f,H*j/n-.17f,.08f},{L*.5f,.15f,.09f},16);}
           m.st=S(rgb(b.wall)*.62f,M_STONE,.9f);
           if(b.low<1) flatWall(m,0,L,-1.2f,0);
           if(far || L<1) continue;
           if(front!=F_STONE && b.mat<2 && b.low<1) m.bbox({0,H-.22f,0},{L,H+.015f,.035f},16);
           else k.ledge(m,-.07f,L+.07f,H-.29f,H+.05f,.24f,S(rgb(b.wall)*.62f,M_STONE,.9f),-.02f);
           if(b.low<1 && b.mat<2) m.box({L*.5f,.35f,.03f},{L*.5f,.35f,.04f});
-          if(b.mat==0 && L>2.2f && front==F_STONE) relief(m,L,b.low<1?.72f:b.low,H,n,(H-b.low)/n,rgb(b.wall),!r && b.low<1 && i%2==0,{{L*.5f-1.1f,L*.5f+1.1f}});
+          if(b.mat==0 && L>2.2f && front==F_STONE && !b.grid) relief(m,L,b.low<1?.72f:b.low,H,n,(H-b.low)/n,rgb(b.wall),!r && b.low<1 && i%2==0,{{L*.5f-1.1f,L*.5f+1.1f}});
           if(!r && i==longest && b.mat<2 && L>5) {
             float y=std::max(0.f,g.at((a.x+c.x)/2+out.x,(a.y+c.y)/2+out.z)-base);
             m.st=S(0x3a2c22,M_WOOD,.6f);m.box({L*.5f,y+1.25f,.05f},{.8f,1.25f,.07f});
@@ -348,6 +349,8 @@
       }
     }
 #include "interiors.inc"
+#include "poniatowski.inc"
+#include "plant.inc"
 #include "shops.inc"
     // A house with a floor plan has a tile of its own; its street tile keeps a solid block in its place until that is loaded.
     void whole(int i) {
@@ -391,9 +394,9 @@
             m.quad(o+u,r+u,q+u,p+u);m.quad(p+v,q+v,r+v,o+v);
             m.quad(p+u,q+u,q+v,p+v);m.quad(r+u,o+u,o+v,r+v);
           };
-          strip(-w,w,0,rail||road?1.1f:.45f,rail?0x6f675c:road?0x55585a:0xb4ae9e,rail?M_ROOF:road?M_ASPHALT:M_PAVER);
+          strip(-w,w,0,d.pon?.3f:rail||road?1.1f:.45f,rail?d.pon?0x7d7c78:0x6f675c:road?0x55585a:0xb4ae9e,rail?d.pon?M_ASPHALT:M_ROOF:road?M_ASPHALT:M_PAVER);
           if(cable) for(float s:{-1.f,1.f}) strip(s>0?w-5:-w,s>0?w:-w+5,.03f,.03f,0xc2bcae,M_PAVER);
-          if(rail) for(float o:{-.72f,.72f}) strip(o-.05f,o+.05f,.1f,.1f,0xa3a3a0,M_METAL);
+          if(rail) for(float o:{-.72f,.72f}) strip(o-.05f,o+.05f,d.pon?.03f:.1f,.1f,d.pon?0x55585a:0xa3a3a0,M_METAL);
           if(cable) for(float o:{0.f,-3.6f,3.6f}) {
             m.st=S(0xf2ead2,M_PLAIN,.8f);
             vec3 e=dir*1.5f,f=n*.07f,q=c+n*o+vec3{0,.02f,0};
@@ -410,9 +413,9 @@
           if(far) continue;
           float yaw=atan2f(dir.z,dir.x),half=L/parts*.5f+.12f;
           bool up=b.y>=a.y;
-          k.solid(SOL_WEDGE,c,{half,0,w},up?yaw:yaw+PI,std::min(a.y,b.y)-(rail||road?1.1f:.45f),std::min(a.y,b.y),std::max(a.y,b.y),SF_CONCRETE);
+          k.solid(SOL_WEDGE,c,{half,0,w},up?yaw:yaw+PI,std::min(a.y,b.y)-(d.pon?.3f:rail||road?1.1f:.45f),std::min(a.y,b.y),std::max(a.y,b.y),SF_CONCRETE);
           const bool high=g.at(c.x,c.z)<c.y-1.2f;
-          if(high && !rail) for(float s:{-1.f,1.f}) {                // none where the trains run
+          if(high && !rail && !d.pon) for(float s:{-1.f,1.f}) {                // none where the trains run
             const vec3 mid=c+n*(s*(w-.08f));
             bool open=false;                                         // no railing where two decks run into each other
             for(auto &o:g.decks) if(&o!=&d) for(size_t e=0;e+1<o.p.size() && !open;e++) {
@@ -421,10 +424,15 @@
             }
             if(open) continue;
             vec3 p=a+n*(s*(w-.08f)),q=b+n*(s*(w-.08f)),h{0,1.1f,0};
+            float half_=half;                                        // the railing stops short of a corner where the way turns to that side
+            const float cut=std::min(d.width*.5f+.2f,L/parts*.9f);
+            if(!j && i) {const vec3 e=norm(flat(d.p[i]-d.p[i-1]));if(dot(n*s,e*-1.f)>.3f) {p=lerp(p,q,cut/(L/parts));half_-=cut*.5f;}}
+            if(j+1==parts && i+2<d.p.size()) {const vec3 e=norm(flat(d.p[i+2]-d.p[i+1]));if(dot(n*s,e)>.3f) {q=lerp(q,p,std::min(.95f,cut/std::max(.05f,len(flat(q-p)))));half_-=cut*.5f;}}
+            if(half_<.12f || len(flat(q-p))<.1f) continue;
             m.st=S(0x506273,M_METAL,.5f);
             m.cyl(p+h,q+h,.04f,.04f,5,false);m.cyl(p+h*.55f,q+h*.55f,.025f,.025f,4,false);
             for(int t=0;t<7;t++) {vec3 o=lerp(p,q,t/7.f);m.cyl(o,o+h,.028f,.028f,4,false);}
-            k.solid(SOL_BOX,(p+q)*.5f,{half,0,.06f},yaw,std::min(a.y,b.y)-.3f,c.y+1.1f,c.y+1.1f,SF_METAL,true);
+            k.solid(SOL_BOX,(p+q)*.5f,{half_,0,.06f},yaw,std::min(a.y,b.y)-.3f,c.y+1.1f,c.y+1.1f,SF_METAL,true);
           }
         }
         if(cable) {                                          // the tower position follows the earlier model, it is not mapped in OSM
@@ -484,6 +492,8 @@
       for(auto &b:g.houses) {
         seed++;
         if(!mine(b.x,b.z)) continue;
+        if(b.style==-2) bastion(b);
+        if(b.style<0) continue;                                       // drawn with Most Poniatowskiego
         if(b.name.find("Planetarium")!=std::string::npos) planetarium(b);
         else if(!b.plan) house(b,seed);
         else if(!far) {
@@ -492,6 +502,7 @@
         }
       }
       for(auto &d:g.decks) deck(d);
+      poniatowski();
       if(!far) {
         border();
         for(vec2 p:g.lamps) if(mine(p.x,p.y)) lamp(p);
