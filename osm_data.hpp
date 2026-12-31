@@ -57,7 +57,7 @@ struct OsmWorld {
   }
   // What a house really looks like, after Street View: worlds/<city>/looks.json. Everything that is left out stays as it was.
   struct Look {
-    unsigned wall=0,frame=0xe9e4d8,gcol=0x34383a,bcol=0xb7b2a7,pent=0,band=0;    // wall; window frames; ground floor; balcony fronts; glass storey on the roof (0: none); a stripe between the bays
+    unsigned wall=0,frame=0xe9e4d8,gcol=0x34383a,bcol=0xb7b2a7,pent=0,band=0,roof=0x66645f;    // wall; window frames; ground floor; balcony fronts; glass storey on the roof (0: none); a stripe between the bays
     std::string mat="plaster",balcony="none",ground="same";           // plaster, brick, tiles, stone, metal; none, glass, iron, solid, long (one along every storey), french; same, shop, stone
     float w=1.4f,lo=.9f,hi=2.45f,pitch=3.2f;                          // the windows: width, bottom and top above the floor, distance from middle to middle
     int every=2,phase=0,floors=0; bool trim=false,grid=false,boxes=false,arches=false,screens=false;
@@ -427,7 +427,7 @@ struct OsmWorld {
     for(auto &b:houses) {
       auto f=of.find(b.id);if(f==of.end()) continue;
       const Json &q=*f->second;auto l=std::make_shared<Look>();
-      l->wall=hex(q,"wall",b.wall);l->frame=hex(q,"frame",l->frame);l->gcol=hex(q,"gcol",l->gcol);l->bcol=hex(q,"bcol",l->bcol);l->pent=hex(q,"pent",0);l->band=hex(q,"band",0);
+      l->wall=hex(q,"wall",b.wall);l->frame=hex(q,"frame",l->frame);l->gcol=hex(q,"gcol",l->gcol);l->bcol=hex(q,"bcol",l->bcol);l->pent=hex(q,"pent",0);l->band=hex(q,"band",0);l->roof=hex(q,"roof",l->roof);
       l->mat=str(q,"mat",l->mat);l->balcony=str(q,"balcony",l->balcony);l->ground=str(q,"ground",l->ground);
       l->w=num(q,"w",l->w);l->lo=num(q,"lo",l->lo);l->hi=num(q,"hi",l->hi);l->pitch=num(q,"pitch",l->pitch);l->every=std::max(1,int(num(q,"every",2)));l->phase=int(num(q,"phase",0));l->floors=int(num(q,"floors",0));
       l->trim=num(q,"trim",0)>0;l->grid=num(q,"grid",0)>0;l->boxes=num(q,"boxes",0)>0;l->arches=num(q,"arches",0)>0;l->screens=num(q,"screens",0)>0;

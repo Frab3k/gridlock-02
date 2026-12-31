@@ -11,7 +11,7 @@
   }
   void dressed(const House &b,int seed,bool blind) {                  // blind: nobody can go in, or it is seen from afar
     const OsmWorld::Look &l=*b.look;const Plan *p=b.plan.get();
-    const float top=b.y+b.h,y=p?p->y:b.y+.12f;const int n=p?p->n:std::max(1,int(roundf(b.h/3.2f)));const float F=p?p->f:(top-y)/n;
+    const float top=b.y+b.h,y=p?p->y:b.y+.12f;const int n=p?p->n:l.floors?l.floors:std::max(1,int(roundf(b.h/3.2f)));const float F=p?p->f:(top-y)/n;
     const Mat mat=l.mat=="brick"?M_BRICK:l.mat=="tiles" || l.mat=="stone"?M_STONE:l.mat=="metal"?M_METAL:M_PLAIN;
     const Finish outer=S(l.wall,mat,mat==M_METAL?.45f:.9f),low=S(l.ground=="same"?l.wall:l.gcol,l.ground=="stone"?M_STONE:l.ground=="shop"?M_PLAIN:mat,.85f),inner=S(0xdcd6c8,M_PLAIN,.9f),frame=S(l.frame,M_PLAIN,.5f),slab=S(0x9d9b95,M_PLAIN,.85f),iron=S(0x2b3033,M_METAL,.5f,0,.3f),wood=S(0x8a5e36,M_WOOD,.6f);
     int nth=0;
@@ -20,18 +20,22 @@
       if(!blind) hull(s,*p,top,doors,2.35f,NICHE);
       MB m=k.facade({s.o.x,y,s.o.z},s.r,s.n);
       m.st=S(low.col*.7f,M_STONE,.9f);flatWall(m,0,s.L,b.y-1.6f-y,0);
-      const vec3 q=s.o+s.r*(s.L*.5f)+s.n*1.3f;const bool clear=openAir({q.x,q.z});      // nothing but bricks where another house stands against it
-      const int bays=!clear || s.L<1.9f?0:std::max(1,int(roundf(s.L/l.pitch)));const float pitch=bays?s.L/bays:0,w=std::min(l.w,pitch-.35f);
-      std::vector<bool> column(bays,false);const bool out_=l.balcony!="none" && l.balcony!="french" && l.balcony!="long";
-      if(out_ && s.L>4) for(int i=0;i<bays;i++) {const float c=(i+.5f)*pitch;if((i+(nth%2?0:1)*0)%l.every!=l.phase%l.every || c<1.1f || c>s.L-1.1f) continue;const vec3 a=s.o+s.r*c+s.n*2.2f;column[i]=openAir({a.x,a.z});}
+      const vec3 q=s.o+s.r*(s.L*.5f)+s.n*1.3f;const float next=roofAt({q.x,q.z})-y;const bool clear=next<1;      // nothing but bricks as far up as another house stands against it
+      const int bays=next>top-y-1.5f || s.L<1.9f?0:std::max(1,int(roundf(s.L/l.pitch)));const float pitch=bays?s.L/bays:0,w=std::min(l.w,pitch-.35f);
+      std::vector<float> column(bays,1e9f);std::vector<bool> stairs_(bays,false);const bool out_=l.balcony!="none" && l.balcony!="french" && l.balcony!="long";
+      if(out_ && s.L>4) for(int i=0;i<bays;i++) {const float c=(i+.5f)*pitch;if((i+(nth%2?0:1)*0)%l.every!=l.phase%l.every || c<1.1f || c>s.L-1.1f) continue;const vec3 a=s.o+s.r*c+s.n*2.2f;column[i]=roofAt({a.x,a.z})-y+.3f;}
       const bool along=l.balcony=="long" && s.L>7 && bays && openAir({s.o.x+s.r.x*s.L*.5f+s.n.x*2.4f,s.o.z+s.r.z*s.L*.5f+s.n.z*2.4f});
       for(int f=0;f<n;f++) {
         const float y0=f*F,y1=f==n-1?top-y:(f+1)*F;std::vector<Hole> hs;if(!f) hs=doors;
-        const bool shop=!f && l.ground=="shop" && s.L>4;
-        for(int i=0;i<bays;i++) {
+        const bool shut=y0<next-.3f;const bool shop=!f && clear && l.ground=="shop" && s.L>4;
+        if(!shut) for(int i=0;i<bays;i++) {
           const float c=(i+.5f)*pitch,W=shop?pitch-.45f:w;bool clash=false;if(!f) for(auto &d:doors) clash|=c+W*.5f>d.u0-.25f && c-W*.5f<d.u1+.25f;
           if(clash) continue;
-          const bool deep=f && (column[i] || along || l.balcony=="french");
+          if(!blind && p->stairs && f+1<n) {                          // the half landing of the stairs would cut through the window: a lower one above it
+            const vec3 e=s.o+s.r*c;const vec2 e_=vec2{e.x,e.z}-p->s0-p->sd*5.6f-p->sr*1.4f;
+            if(fabsf(dot(e_,p->sr))<1.5f+W*.5f && fabsf(dot(e_,p->sd))<1.1f) {const float v=std::min(W,1.6f);hs.push_back({c-v*.5f,c+v*.5f,y0+F*.5f+.1f,y0+F-.32f,false});if(f<n) stairs_[i]=true;continue;}
+          }
+          const bool deep=f && (column[i]<y0 || along || l.balcony=="french");
           hs.push_back({c-W*.5f,c+W*.5f,y0+(shop?.18f:deep?.08f:std::min(l.lo,F-1.f)),y0+(shop?std::min(F-.45f,2.85f):std::min(F-.25f,l.hi)),false});
         }
         const Finish face_=f?outer:low;
@@ -54,9 +58,11 @@
         }
         if(shop && clear) {m.st=S(low.col*.75f,M_PLAIN,.7f);m.bbox({0,y1-.42f,0},{s.L,y1-.04f,.10f},16);}
         if(!f && l.ground=="stone") {m.st=S(low.col*.9f,M_STONE,.85f);m.bbox({0,y1-.10f,0},{s.L,y1+.05f,.09f},16);}
-        if(f) for(int i=0;i<bays;i++) {
+        {m.st=face_;if(!far && y1<top-y-.3f) m.bbox({0,y1-.26f,0},{s.L,y1+.06f,.014f},16);}   // the edge of the floor stays behind it
+        if(f && !shut) for(int i=0;i<bays;i++) {
           const float c=(i+.5f)*pitch,a=std::max(.05f,c-std::max(w*.5f+.25f,std::min(1.35f,pitch*.5f-.06f))),z=std::min(s.L-.05f,c+std::max(w*.5f+.25f,std::min(1.35f,pitch*.5f-.06f)));
-          if(column[i]) {
+          if(stairs_[i]) continue;
+          if(column[i]<y0) {
             if(l.balcony=="glass") glassBalcony(m,a,z,y0+.04f,BALCONY,slab);else balcony(m,a,z,y0+.04f,l.balcony=="solid",slab,iron,l.bcol);
           } else if(l.balcony=="french" && !far) {
             m.st=iron;const float h0=y0+.12f;for(float v:{h0,h0+.95f}) m.bbox({c-w*.5f-.04f,v,.05f},{c+w*.5f+.04f,v+.035f,.13f});for(float x=c-w*.5f;x<=c+w*.5f+.01f;x+=.12f) m.bbox({x-.008f,h0,.08f},{x+.008f,h0+.95f,.096f},12);
@@ -83,7 +89,7 @@
     }
     MB m=k.mb();
     if(blind) {
-      m.st=S(0x66645f,M_ROOF,.92f);for(auto &q:b.tri) face(m,q,top,true);
+      m.st=S(l.roof,l.roof==0x5f7a40?M_GRASS:M_ROOF,.92f);for(auto &q:b.tri) face(m,q,top,true);
       if(!far) for(auto &q:b.tri) k.solidPoly(q,b.low<1?b.y-3:b.y+b.low,top,SF_CONCRETE);
     }
     if(l.pent) {                                                      // a glass storey set back on the roof

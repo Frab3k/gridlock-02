@@ -11,10 +11,10 @@ Sektorów z zabudową: 67.
 | Nr | Sektor | Budynki | Ulice | Ważniejsze miejsca | Stan |
 | --- | --- | --- | --- | --- | --- |
 | 1 | C2 | 39 | Dobra, Leszczyńska, Drewniana | Elektrownia Powiśle, Cube House | gotowe fasady większych budynków według Street View; podwórka jeszcze nie |
-| 2 | B2 | 35 | Browarna, Oboźna, Lipowa | Wydział Polonistyki UW, Pałac Kazimierzowski, Dawne Centrum Informatyczne UW | czeka |
-| 3 | C1 | 36 | Wybrzeże Kościuszkowskie, Lipowa, Dobra | Wydział Prawa i Administracji UW. Collegium Iuridicum IV, Dom Ogrodnika, Collegium Iuridicum II | czeka |
-| 4 | C3 | 72 | Tamka, Zajęcza, Topiel | Hostel Tatamka, Kamienica Jana Struskiego, Hortus | czeka |
-| 5 | D2 | 32 | Wybrzeże Kościuszkowskie, Most Świętokrzyski, Zajęcza | Moderna Powiśle, Parafia Świętej Teresy od Dzieciątka Jezus, Stacja elektroenergetyczna 110/15 kV „RPZ Warszawa Powiśle” | czeka |
+| 2 | B2 | 35 | Browarna, Oboźna, Lipowa | Wydział Polonistyki UW, Pałac Kazimierzowski, Dawne Centrum Informatyczne UW | fasady od ulic według Street View; dachy i podwórka czekają |
+| 3 | C1 | 36 | Wybrzeże Kościuszkowskie, Lipowa, Dobra | Wydział Prawa i Administracji UW. Collegium Iuridicum IV, Dom Ogrodnika, Collegium Iuridicum II | fasady od ulic według Street View; dachy i podwórka czekają |
+| 4 | C3 | 72 | Tamka, Zajęcza, Topiel | Hostel Tatamka, Kamienica Jana Struskiego, Hortus | zaczęty: Tamka i Zajęcza według Street View; Cicha, Solec i Kruczkowskiego czekają |
+| 5 | D2 | 32 | Wybrzeże Kościuszkowskie, Most Świętokrzyski, Zajęcza | Moderna Powiśle, Parafia Świętej Teresy od Dzieciątka Jezus, Stacja elektroenergetyczna 110/15 kV „RPZ Warszawa Powiśle” | fasady od ulic według Street View; dachy i podwórka czekają |
 | 6 | B1 | 18 | Karowa, Dobra, Browarna | Szary Dom, Bursa Salezjańska dla Młodzieży Męskiej imienia Księdza Siemca, Wydział "Artes Liberales" UW | czeka |
 | 7 | B3 | 48 | Mikołaja Kopernika, Juliana Bartoszewicza, Tamka | Dom Generalny Zgromadzenia Sługi Jezusa, Teatr Polski, Zamek Ostrogskich | czeka |
 | 8 | D3 | 82 | Juliana Smulikowskiego, Dobra, Wybrzeże Kościuszkowskie | Młodsza Siostra, Związek Nauczycielstwa Polskiego, Premium Second Hand | czeka |

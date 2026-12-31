@@ -149,6 +149,17 @@
     }
     return true;
   }
+  float roofAt(vec2 q) const {                                       // how high another house reaches there
+    float top=-1e9f;
+    for(auto &b:g.houses) {
+      if(q.x<b.lo.x || q.x>b.hi.x || q.y<b.lo.y || q.y>b.hi.y || b.y+b.h<top) continue;
+      bool in=false;
+      for(auto &r:b.rings) for(size_t i=0,j=r.size()-1;i<r.size();j=i++)
+        if((r[i].y>q.y)!=(r[j].y>q.y) && q.x<(r[j].x-r[i].x)*(q.y-r[i].y)/(r[j].y-r[i].y)+r[i].x) in=!in;
+      if(in) top=b.y+b.h;
+    }
+    return top;
+  }
   static constexpr float BALCONY=1.15f;
   void balcony(MB &m,float x0,float x1,float y,bool solidFront,Finish slab,Finish iron,unsigned front) {
     const float D=BALCONY,H=1.06f,e=D-.15f;                          // the railing stands back, so that fingers and toes find the edge of the slab
@@ -482,7 +493,7 @@
     }
   }
   void staircase(const Plan &p) {
-    const float F=p.f,W=2.8f,near_=1.2f,run=3.f,deep=5.6f;
+    const float F=p.f,W=2.8f,near_=1.2f,run=3.f,deep=5.54f;    // the landing ends inside the wall
     const vec3 o=on(p.s0,0),d=on(p.sd,0),r=on(p.sr,0);
     const float yaw=atan2f(d.z,d.x);
     Finish stone=S(0xb3ada0,M_STONE,.7f),iron=S(0x3a3f42,M_METAL,.45f);
