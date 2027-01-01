@@ -6,6 +6,9 @@ class H(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def chunk(self, b):
         self.wfile.write(b'%x\r\n' % len(b) + b + b'\r\n'); self.wfile.flush()
+    def do_GET(self):
+        b = b'{"data":{"total_cost":0.002}}'
+        self.send_response(200); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
     def do_POST(self):
         q = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
         with open('talk_mock.log', 'a', encoding='utf-8') as f:
@@ -15,10 +18,10 @@ class H(http.server.BaseHTTPRequestHandler):
             self.send_response(401); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b); return
         if self.path.endswith('/transcriptions') or not q.get('stream') and 'messages' in q:
             time.sleep(.15)
-            r = {'text': 'Dzień dobry, jestem Franek. Widziała pani coś dziwnego?'} if 'messages' not in q else \
-                {'choices': [{'message': {'content': '{"notes":["Rozmówca ma na imię Franek."],"trust":1}'}}]}
+            r = {'text': 'Dzień dobry, jestem Franek. Widziała pani coś dziwnego?', 'usage': {'seconds': 1, 'cost': 0.0001}} if 'messages' not in q else \
+                {'choices': [{'message': {'content': '{"notes":["Rozmówca ma na imię Franek."],"trust":1}'}}], 'usage': {'cost': 0.0002}}
             b = json.dumps(r).encode(); self.send_response(200); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b); return
-        self.send_response(200); self.send_header('Transfer-Encoding', 'chunked'); self.end_headers()
+        self.send_response(200); self.send_header('Transfer-Encoding', 'chunked'); self.send_header('X-Generation-Id', 'gen-tts-1'); self.end_headers()
         if 'messages' in q:
             s = q['messages'][0]['content']
             t = "I saw someone on the roof this morning. Do you want to see the picture? || Rano widziałam kogoś na dachu. Chcesz zobaczyć zdjęcie?" if 'Mów po angielsku' in s else \
@@ -26,6 +29,7 @@ class H(http.server.BaseHTTPRequestHandler):
             time.sleep(.2)
             for i in range(0, len(t), 7):
                 self.chunk(('data: ' + json.dumps({'choices': [{'delta': {'content': t[i:i+7]}}]}) + '\n\n').encode()); time.sleep(.01)
+            self.chunk(b'data: {"choices":[],"usage":{"cost":0.0003}}\n\n')
             self.chunk(b'data: [DONE]\n\n')
         else:
             time.sleep(.2)

@@ -42,8 +42,9 @@ struct TalkConfig {
   }
 };
 
-// One POST. body arrives in pieces; take returns false to stop. Returns the HTTP status, 0 when there was no answer.
-static int talkPost(const TalkConfig &c, const char *path, const std::string &json, const std::function<bool(const char *, size_t)> &take) {
+// One POST, or a GET when json is empty. id gets the number OpenRouter gives to the request. The body arrives in pieces; take returns false to stop. Returns the HTTP status, 0 when there was no answer.
+static int talkPost(const TalkConfig &c, const char *path, const std::string &json, const std::function<bool(const char *, size_t)> &take,
+                    std::string *id = nullptr) {
   if (!c.safe()) return 0;
   auto wide = [](const std::string &s) { return std::filesystem::u8path(s).wstring(); };
   const std::wstring url = wide(c.base + path);
@@ -66,7 +67,7 @@ static int talkPost(const TalkConfig &c, const char *path, const std::string &js
   WinHttpSetTimeouts(session, 5000, 5000, 15000, 20000);
   Handle con{WinHttpConnect(session, host, u.nPort, 0)};
   if (!con.h) return 0;
-  Handle req{WinHttpOpenRequest(con.h, L"POST", where, nullptr, nullptr, nullptr, u.nScheme == INTERNET_SCHEME_HTTPS ? WINHTTP_FLAG_SECURE : 0)};
+  Handle req{WinHttpOpenRequest(con.h, json.empty() ? L"GET" : L"POST", where, nullptr, nullptr, nullptr, u.nScheme == INTERNET_SCHEME_HTTPS ? WINHTTP_FLAG_SECURE : 0)};
   if (!req.h) return 0;
   DWORD never = WINHTTP_OPTION_REDIRECT_POLICY_NEVER;
   WinHttpSetOption(req.h, WINHTTP_OPTION_REDIRECT_POLICY, &never, sizeof never);
@@ -77,6 +78,10 @@ static int talkPost(const TalkConfig &c, const char *path, const std::string &js
   }
   DWORD status = 0, n = sizeof status;
   WinHttpQueryHeaders(req.h, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, nullptr, &status, &n, nullptr);
+  if (wchar_t w[128]; id) {
+    DWORD size = sizeof w;
+    if (WinHttpQueryHeaders(req.h, WINHTTP_QUERY_CUSTOM, L"X-Generation-Id", w, &size, nullptr)) *id = std::filesystem::path(w).u8string();
+  }
   char b[8192];
   std::string error;
   for (;;) {
@@ -161,6 +166,11 @@ struct NpcTalk {
     std::atomic<float> gl{0}, gr{0}, level{0};
     std::atomic<int> speaking{0};  // sentences asked for and not yet complete
     std::atomic<int> waitMs{0};
+    // what it cost in dollars, as OpenRouter reports it: hearing, answering, speaking; guarded by m
+    double cost[3] = {}, total = 0;
+    int answers = 0;
+    std::vector<std::string> spoken;  // requests for a voice whose price is still to be asked for
+    std::string costs;                // the file it is written to
   };
   Shared *sh = nullptr;
   std::vector<TalkPerson> who;
@@ -301,6 +311,7 @@ struct NpcTalk {
     recall();
     sh = new Shared;
     sh->cfg = c;
+    if (const char *base = SDL_GetBasePath()) sh->costs = std::string(base) + "rozmowy-koszty.csv";
     std::thread(brain, sh).detach();
     std::thread(mouth, sh).detach();
     ready = true;
@@ -422,6 +433,7 @@ struct NpcTalk {
       }
       if (j.kind == Job::REMEMBER) {
         remember(s, j);
+        bill(s, j);
         continue;
       }
       auto stale = [&] { return s->gen != j.gen; };
@@ -446,6 +458,7 @@ struct NpcTalk {
           fail(code == 401 ? "Klucz w rozmowy.txt jest nieprawidłowy." : code == 402 ? "Na koncie OpenRouter skończyły się środki." : "Brak połączenia z rozmowami.");
           continue;
         }
+        spend(s, 0, v);
         const std::string t = clean(text(v, "text"));
         tStt = ms(j.at);
         if (t.empty()) {
@@ -483,7 +496,9 @@ struct NpcTalk {
           }
           if (line.compare(0, 6, "data: ") == 0 && line.compare(6, 6, "[DONE]")) {
             Json v;
-            if (picojson::parse(v, line.substr(6)).empty() && v.is<Fields>() && v.get("choices").is<Rows>() && !v.get("choices").get<Rows>().empty()) {
+            const bool good = picojson::parse(v, line.substr(6)).empty();
+            if (good) spend(s, 1, v);
+            if (good && v.is<Fields>() && v.get("choices").is<Rows>() && !v.get("choices").get<Rows>().empty()) {
               const Json &d = v.get("choices").get<Rows>()[0].get("delta");
               if (const std::string t = text(d, "content"); !t.empty()) {
                 if (full.empty()) tWord = ms(j.at);
@@ -509,8 +524,64 @@ struct NpcTalk {
       }
       if (said < mine.size()) voice(mine.substr(said));
       fprintf(stderr, "talk: speech to text %d ms, first word %d ms, whole answer %d ms\n", tStt, tWord, ms(j.at));
+      {
+        std::lock_guard<std::mutex> g(s->m);
+        s->answers++;
+      }
       tell(s, {Event::DONE, j.gen, j.who, clean(mine), pl, {}, 0});
     }
+  }
+  static void spend(Shared *s, int kind, const Json &v) {
+    if (!v.is<Fields>() || !v.get("usage").is<Fields>() || !v.get("usage").get("cost").is<double>()) return;
+    std::lock_guard<std::mutex> g(s->m);
+    s->cost[kind] += v.get("usage").get("cost").get<double>();
+  }
+  // After a talk: what it cost. The price of a voice has to be asked for, and is known a moment later. Whatever is not known yet goes to the next talk.
+  static void bill(Shared *s, const Job &j) {
+    std::vector<std::string> ids, later;
+    {
+      std::lock_guard<std::mutex> g(s->m);
+      ids.swap(s->spoken);
+    }
+    for (auto &id : ids) {
+      bool known = false;
+      for (int i = 0; i < 4 && !known; i++) {
+        {
+          std::lock_guard<std::mutex> g(s->m);
+          if (!s->jobs.empty()) break;  // he is talking again: that comes first
+        }
+        if (i) std::this_thread::sleep_for(std::chrono::seconds(1));
+        std::string r;
+        Json v;
+        const int code = talkPost(s->cfg, ("/generation?id=" + id).c_str(), "", [&](const char *p, size_t n) {
+          r.append(p, n);
+          return r.size() < 1 << 20;
+        });
+        if (code != 200 || !picojson::parse(v, r).empty() || !v.is<Fields>() || !v.get("data").is<Fields>() || !v.get("data").get("total_cost").is<double>()) continue;
+        known = true;
+        std::lock_guard<std::mutex> g(s->m);
+        s->cost[2] += v.get("data").get("total_cost").get<double>();
+      }
+      if (!known) later.push_back(id);
+    }
+    std::lock_guard<std::mutex> g(s->m);
+    const double sum = s->cost[0] + s->cost[1] + s->cost[2];
+    s->total += sum;
+    fprintf(stderr, "talk: %d answers cost $%.5f (hearing %.5f, answering %.5f, speaking %.5f), $%.5f since the start, %d voices not billed yet\n", s->answers, sum, s->cost[0], s->cost[1],
+            s->cost[2], s->total, int(later.size()));
+    if (!s->costs.empty()) {
+      const auto p = std::filesystem::u8path(s->costs);
+      const bool fresh = !std::filesystem::exists(p);
+      std::ofstream f(p, std::ios::app | std::ios::binary);
+      if (fresh) f << "data;odpowiedzi;transkrypcja_usd;rozmowa_usd;glos_usd;razem_usd;glosy_bez_ceny\r\n";
+      char day[32] = "";
+      const time_t now_ = time(nullptr);
+      strftime(day, sizeof day, "%Y-%m-%d %H:%M", localtime(&now_));
+      f << day << fmt(";%d;%.6f;%.6f;%.6f;%.6f;%d\r\n", s->answers, s->cost[0], s->cost[1], s->cost[2], sum, int(later.size()));
+    }
+    s->cost[0] = s->cost[1] = s->cost[2] = 0;
+    s->answers = 0;
+    s->spoken.insert(s->spoken.end(), later.begin(), later.end());
   }
   // After a talk: the character writes down what is worth remembering.
   static void remember(Shared *s, const Job &j) {
@@ -532,7 +603,9 @@ struct NpcTalk {
       return r.size() < 1 << 20;
     });
     Json v, w;
-    if (code != 200 || !picojson::parse(v, r).empty() || !v.is<Fields>() || !v.get("choices").is<Rows>() || v.get("choices").get<Rows>().empty()) return;
+    const bool good = code == 200 && picojson::parse(v, r).empty();
+    if (good) spend(s, 1, v);
+    if (!good || !v.is<Fields>() || !v.get("choices").is<Rows>() || v.get("choices").get<Rows>().empty()) return;
     std::string c = text(v.get("choices").get<Rows>()[0].get("message"), "content");
     const size_t a = c.find('{'), z = c.rfind('}');
     if (a == std::string::npos || z == std::string::npos || z < a || !picojson::parse(w, c.substr(a, z - a + 1)).empty()) return;
@@ -558,7 +631,7 @@ struct NpcTalk {
         b["voice"] = Json(q.voice);
         if (!q.tone.empty()) b["instructions"] = Json(q.tone);
         b["response_format"] = Json(std::string("pcm"));
-        std::string odd;
+        std::string odd, id;
         bool any = false;
         talkPost(s->cfg, "/audio/speech", Json(b).serialize(), [&](const char *p, size_t n) {
           odd.append(p, n);
@@ -573,7 +646,11 @@ struct NpcTalk {
           }
           any |= k > 0;
           return s->voice.size() < 24000 * 60;
-        });
+        }, &id);
+        if (!id.empty() && id.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_") == std::string::npos) {
+          std::lock_guard<std::mutex> g(s->m);
+          s->spoken.push_back(id);
+        }
       }
       s->speaking--;
     }

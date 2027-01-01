@@ -178,6 +178,7 @@ int main() {
       say(.5f);check(!t.voiced() || t.turns.size()<=3,"speaking interrupts him");for(int i=0;i<40 && t.turns.size()<4;i++) run(.1f);check(t.turns.size()==4,"the talk goes on");
       say(.5f);player.toFoot(onLand(hero.p+yawDir(h.yaw)*9),0);run(.2f);check(t.now<0,"walking away ends it");run(1.5f);check(t.turns.size()<=5 && !t.voiced(),"and a late answer is dropped");
       for(int i=0;i<30 && !h.trust;i++) run(.1f);check(h.trust==1 && h.met==1 && h.notes.size()==1,"he remembers him");
+      {double sum=0;for(int i=0;i<60 && !(sum>0);i++) {run(.1f);std::lock_guard<std::mutex> g(t.sh->m);sum=t.sh->total;}fprintf(stderr,"cost %.4f\n",sum);check(sum>.0049 && sum<.02,"the cost of the talk is known");}
       check(t.system(h).find("południow")!=std::string::npos && t.system(h).find("Franek")!=std::string::npos,"and trusts him with what he saw");
       {const auto w0=t.who;for(auto &p:t.who) p.met=p.trust=0,p.notes.clear(),p.last.clear();t.recall();check(t.who[0].trust==1 && t.who[0].notes==w0[0].notes && t.who[0].last==w0[0].last,"also after the game was closed");}
       auto &e=t.who[4];go(e,2.f);say(.5f);for(int i=0;i<40 && t.turns.size()<2;i++) run(.1f);
