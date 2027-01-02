@@ -18,7 +18,7 @@ The files are in worlds/powisle-osm. `py tools/import_osm.py` rebuilds geo.json 
 
 Map data (c) OpenStreetMap contributors, available under the [Open Database License](https://www.openstreetmap.org/copyright). geo.json is a derived database under the same licence. Elevation data: GUGiK (Head Office of Geodesy and Cartography, Poland).
 
-Two switches in the options empty the city. **People and traffic** hides passers-by, police, shop staff and everything that drives; parked cars stay, and so do the witnesses and the suspect of a case in hand. **Trees, benches, kick scooters** hides those three, and nothing can run into them any more. Both are saved with the other options. `URBAN_SWITCH=folder/` of the test program checks them.
+Three switches in the options empty the city. **People and traffic** hides passers-by, police, shop staff and everything that drives; parked cars stay, and so do the witnesses and the suspect of a case in hand. **Parked cars** hides the cars and motorcycles at the kerb, but not bicycles nor what the player has taken. **Trees, benches, kick scooters** hides those three, and nothing can run into them any more. All are saved with the other options. `URBAN_SWITCH=folder/` of the test program checks them.
 
 ## Shops and thieves
 

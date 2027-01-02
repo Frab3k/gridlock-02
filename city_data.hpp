@@ -67,8 +67,8 @@ struct CityData {
   }
 };
 static CityData city;
-// Two switches of the options. folk: people and whatever drives; greens: trees, benches and electric kick scooters. Only the main thread reads them.
-struct Scenery { bool folk=true,greens=true; };
+// Three switches of the options. folk: people and whatever drives; parked: cars and motorcycles at the kerb; greens: trees, benches and electric kick scooters. Only the main thread reads them.
+struct Scenery { bool folk=true,parked=true,greens=true; };
 static Scenery gScene;
 
 static bool bareView=false;  // pictures without the menus and the dashboard
