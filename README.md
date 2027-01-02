@@ -18,6 +18,8 @@ The files are in worlds/powisle-osm. `py tools/import_osm.py` rebuilds geo.json 
 
 Map data (c) OpenStreetMap contributors, available under the [Open Database License](https://www.openstreetmap.org/copyright). geo.json is a derived database under the same licence. Elevation data: GUGiK (Head Office of Geodesy and Cartography, Poland).
 
+Two switches in the options empty the city. **People and traffic** hides passers-by, police, shop staff and everything that drives; parked cars stay, and so do the witnesses and the suspect of a case in hand. **Trees, benches, kick scooters** hides those three, and nothing can run into them any more. Both are saved with the other options. `URBAN_SWITCH=folder/` of the test program checks them.
+
 ## Shops and thieves
 
 About 200 small houses are shops of ten kinds with invented names, and Stadion Narodowy holds a shopping centre with 42 more around an indoor pitch. In a shop, hold the right mouse button to point at goods, left-click to put a piece in the bag and press **E** at the till to pay. With the right button held, **E** puts the last piece back. Leaving without paying sets off the alarm and the police. The map shows every shop with the mark of its kind.

@@ -20222,8 +20222,8 @@ struct Ears {
     o.day = day;
     o.core = CORE[ds];
     o.hum = CORE[ds] * (1.12f - .22f * night - .32f * late) * (.80f + .030f * std::min(moving, 18)) * (1 + .35f * gEnv.wet) * lerp(1, .8f, smooth(8, 60, p.y)) *
-            cold;
-    o.crowd = (o.crowd + FOLK[ds] * (1 - .30f * night) * (1 - .8f * late) * (1 - .8f * gEnv.rain)) * cold;
+            cold * (gScene.folk ? 1 : .35f);
+    o.crowd = (o.crowd + (gScene.folk ? FOLK[ds] : 0) * (1 - .30f * night) * (1 - .8f * late) * (1 - .8f * gEnv.rain)) * cold;
     const float north = smooth(PARK_Z1 + 30, PARK_Z1 - 60, p.z) * smooth(PARK_X0 - 30, PARK_X0 + 40, p.x) * smooth(PARK_X1 + 30, PARK_X1 - 40, p.x),
                 jersey = ds == DS_JERSEY ? smooth(NJ_SHORE, NJ_TOP - 80, p.x) : 0,
                 dw = std::min(std::min(fabsf(p.x - SHORE_W), fabsf(p.x - SHORE_E)), fabsf(p.x - NJ_SHORE)), over = inRiver(p.x, p.z) ? 1.f : 0.f,
@@ -26637,7 +26637,7 @@ struct Life {
     int pal = -1, mode = M_WALK, act = AC_NONE, lk = -1, link = -1, next = -1, mate = -1, site = -1, post = -1, car = -1, hold = HD_NONE, kit = 0, dry = 0, by = 0,
         pose = PK_NONE;
     bool lead = true, jog = false, fan = false, tourist = false, vendor = false, jay = false, puppet = false, mood = false, ran = false, loose = false,
-         mine = false, began = false;  // in a fight with the player: who struck first, the player or he
+         mine = false, began = false, stay = false;  // stay: also when people are switched off. mine, began: in a fight with the player: who struck first, the player or he
     const Lines *lines = nullptr;  // lk: his clothes in gWardrobe. lead: of a pair, the one who picks the way. pal: who sits next to him. by: who floored him.
                                    // mood: gets up angry. lines: what he will say when it sinks in. pose: for a puppet
     vec3 roll;  // of a pram that got away from him. ran: a vehicle knocked him down. loose: nobody holds the pram, which stands at pet
@@ -26882,7 +26882,8 @@ struct Life {
     wantIn *= PEDESTRIAN_SHARE;
     wantFar *= PEDESTRIAN_SHARE;
     if (city.osm) wantIn *= crowd(), wantFar *= crowd();
-    if (city.osm && !v.empty() && city.people > 0) wantIn = std::max(wantIn, 4.f), wantFar = std::max(wantFar, 10.f);  // never quite deserted
+    if (!gScene.folk) wantIn = wantFar = 0;
+    if (city.osm && gScene.folk && !v.empty() && city.people > 0) wantIn = std::max(wantIn, 4.f), wantFar = std::max(wantFar, 10.f);  // never quite deserted
     polledAt = gEnv.hour;
     pool.clear();
     float sum = 0;
@@ -27162,6 +27163,7 @@ struct Life {
           vec3 f = norm(q.p[1] - q.p[0]), m = (q.p[0] + q.p[1]) * .5f;
           if (len(m - me) > R) continue;
           if (!strcmp(q.name, "Park Bench") || !strcmp(q.name, "Dugout Bench")) {
+            if (!gScene.greens) continue;
             vec3 b = m + side(f) * .20f;
             for (float o : {-.55f, .45f}) put(ST_SEAT, b + f * o, toYaw(side(f) * -1.f));
           } else if (!strcmp(q.name, "Picnic Table") && i + 1 < t->rail0 + t->nrail && W.rails[i + 1].name == q.name) {
@@ -27253,6 +27255,7 @@ struct Life {
   }
   // Fills the fixed places: vendors at their carts, the skate block's regulars, some of the seats.
   void staff(bool now) {
+    if (!gScene.folk) return;
     auto free_ = [&](vec3 p) {
       float d = len(p - me);
       return d < 85 && !crowded(p, .6f) && (now || d > 60 || !seen(p));
@@ -29678,9 +29681,18 @@ struct Life {
     figures(dt);
   }
 
+  // People switched off in the options: everybody goes at once, but for the witnesses of a case in hand. Switched on again: the streets fill up at once.
+  bool empty_ = false;
+  void clearOut() {
+    for (int i = 0; i < NPC_N; i++)
+      if (npc[i].on && !npc[i].stay) drop(i);
+    for (Fig &f : fig) f.link = -1;
+    figs = 0;
+  }
   // One tick of everybody. Returns the slot of someone the player ran into, or -1.
   int step(float dt, vec3 sp, vec3 sv, bool bailed) {
     tick++;
+    if (!gScene.folk) clearOut();
     float jump = len(sp - me);
     me = sp;
     mv = sv;
@@ -29688,10 +29700,12 @@ struct Life {
     bool fresh = jump > 30;
     if (fresh) reset();
     if (fresh || ((W.version != seenVer || len(flat(me - seenAt)) > 28) && tick % 12 == 0)) survey();
-    if (fresh || len(flat(me - poolAt)) > 14 || fabsf(gEnv.hour - polledAt) > .2f) poll();
+    if (fresh || len(flat(me - poolAt)) > 14 || fabsf(gEnv.hour - polledAt) > .2f || empty_ == gScene.folk) poll();
+    const bool back = empty_ && gScene.folk;
+    empty_ = !gScene.folk;
     hear(dt, bailed);
     if (tick % 3 == 0) threats(dt * 3);
-    if (fresh)
+    if (fresh || back)
       fill();
     else
       populate(dt);
@@ -30029,6 +30043,9 @@ struct Traffic {
   uint32_t calledGen = 0;
   std::vector<int> calledWay;  // the lanes that the bus sent to him has to take
   void callBus(float dt);
+  bool empty_ = false;
+  bool used(int car) const;
+  void clearOut();
   void drop(Agent &a);
   int pick(const Agent &a, int lane);
   void extend(Agent &a, int from);
@@ -30198,6 +30215,7 @@ struct Police {
   vec3 mark(bool tyre = false);
   int unit(int kind, vec3 p, float yaw, int crew, int task);
   void drive(int i, float dt);
+  void disband();
   void getOut(int i);
   void dispatch(float dt);
   bool spot(float r0, float r1, int side, vec3 &p, float &yaw);
@@ -35224,7 +35242,7 @@ int Police::witness(vec3 p) {  // 0: nobody saw it, 1: passers-by, 2: the police
   return life.witness(p, 34) > 0;
 }
 void Police::crime(float stars, int least, vec3 p, bool certain) {
-  if (cap <= 0) return;
+  if (cap <= 0 || !gScene.folk) return;
   const int w = certain ? 2 : witness(p);
   if (w == 0 || hero.dead || hero.busted) return;
   if (w == 1) {
@@ -36282,9 +36300,31 @@ void Police::tyres(float dt) {
 }
 
 // ---- every tick ----
+// People switched off in the options: the law goes with them, and so does what he is wanted for.
+void Police::disband() {
+  if (hero.heat > 0 || !calls.empty()) clear();
+  life.calls.clear();
+  for (int k = 0; k < LAW_N; k++)
+    if (a[k].on) drop(k);
+  for (auto &m : u) {
+    if (!m.on) continue;
+    m.on = false;
+    Vehicle &c = cars.v[m.car];
+    if (!c.on || c.gen != m.gen) continue;
+    c.siren = false;
+    if (c.driver != DR_PLAYER && m.car != hero.veh) cars.remove(m.car);
+  }
+  heli.on = false;
+  heroV = hero.v;
+  hp0 = hero.hp;
+}
 void Police::step(float dt) {
   streets.init();
   tick++;
+  if (!gScene.folk) {
+    disband();
+    return;
+  }
   chaseT = std::max(0.f, chaseT - dt);
   shooters = melee = 0;
   hear();
@@ -40022,7 +40062,7 @@ static bool waiting() {  // he stands at a bus stop
   return false;
 }
 inline float Traffic::density(int id) const {
-  if (geo[id].shut) return 0;
+  if (geo[id].shut || !gScene.folk) return 0;
   const Lane &l = gMap.lane[id];
   const Road &q = gMap.road[l.road];
   if(city.osm) {                                                     // cars per metre of lane, by the class of the street and the hour
@@ -40079,7 +40119,7 @@ inline int Traffic::kindFor(int id) {
     for(int k=0;k<VK_N;k++) w[k]=pl[k];
     if(l.right<0 && l.spd>10) w[VK_BUS]=night?2.f:7.f;
     if(l.right<0 && !stops[id].empty()) w[VK_BUS]=(night?9.f:20.f)*(waiting()?4.f:1.f);      // the streets with stops are bus routes; more so while he waits at one
-    if(l.spd<13 && !night) w[VK_BMX]=1.6f,w[VK_CITYBIKE]=6,w[VK_KICK]=5;
+    if(l.spd<13 && !night) w[VK_BMX]=1.6f,w[VK_CITYBIKE]=6,w[VK_KICK]=gScene.greens?5:0;
     if(l.spd<10) w[VK_TRUCK]=1.2f;
     if(!work) w[VK_VAN]*=.5f,w[VK_TRUCK]*=.5f;
   }
@@ -40277,7 +40317,7 @@ inline void Traffic::coverage(vec3 c) {
 }
 // Whoever waits at a stop is not left standing there: when no bus is on its way, one is sent, out of sight and up the street.
 inline void Traffic::callBus(float dt) {
-  waitT = waiting() ? waitT + dt : 0;
+  waitT = gScene.folk && waiting() ? waitT + dt : 0;
   if (waitT < 5 || (callT -= dt) > 0) return;
   callT = 1;
   int sl = -1;
@@ -40342,7 +40382,7 @@ inline void Traffic::refill(vec3 c) {
   // a full junction clears again. Every lane has its own share, but lanes that a green light has just emptied would draw in more and more cars, so there is a
   // limit for all of them together too. A chase empties the streets: people hear it coming
   coverage(c);
-  if (act.empty()) return;
+  if (act.empty() || !gScene.folk) return;
   const float few = ease * (1 - .6f * sat(jam * 8 - .1f)) * (hero.heat > 2 ? .38f : hero.heat > 1 ? .55f : 1.f), soon = 1 + 2.5f * sat(jam * 8 - .1f);
   float all = 0;
   for (auto &q : act) all += q.want * gMap.lane[q.lane].len;
@@ -40452,12 +40492,31 @@ inline void Traffic::obstacles() {
     cell[k] = i;
   }
 }
+// The player sits in it, is just getting in, or rides along.
+inline bool Traffic::used(int car) const {
+  return car >= 0 && (car == hero.veh || (hero.mode == PM_ENTER && car == player.target) || (busRide.on && car == busRide.car));
+}
+// What the options have switched off: everything that drives, or the electric kick scooters. Parked cars stay.
+inline void Traffic::clearOut() {
+  for (auto &a : ag)
+    if (a.on && (!gScene.folk || a.kind == VK_KICK) && !used(a.car)) drop(a);
+  for (auto &v : cars.v) {
+    if (!v.on || v.mission || used(v.id)) continue;
+    const bool kick = !gScene.greens && v.kind == VK_KICK;
+    if (!kick && (gScene.folk || v.driver <= DR_PLAYER)) continue;
+    if (const uint32_t s = slot[v.id]; s >= PARKED && s - PARKED < spot.size() && spot[s - PARKED].car == v.id) spot[s - PARKED].car = -1;
+    slot[v.id] = 0;
+    cars.remove(v.id);
+  }
+}
 inline void Traffic::step(float dt, vec3 c) {
   if (!ready) init();
   tick++;
   clock_ = gTime;
   actT -= dt;
-  if (len(flat(c - last)) > 60) reset(c);
+  if (len(flat(c - last)) > 60 || (empty_ && gScene.folk)) reset(c);  // people switched on again: as on arrival
+  empty_ = !gScene.folk;
+  if (!gScene.folk || !gScene.greens) clearOut();
   last = c;
   hear(c);
   for (int i = 0; i < AG; i++) {
@@ -40599,6 +40658,7 @@ inline void Traffic::parked(vec3 c) {
   o.clear();
   for (int i : near_) {
     Spot &k = spot[i];
+    if (!gScene.greens && k.kind == VK_KICK) continue;
     if (k.car >= 0) {
       Vehicle &v = cars.v[k.car];
       if (!v.on || v.gen != PARKED + i) {
@@ -41828,6 +41888,7 @@ inline void Traffic::gather(const Snap &s, const View &v) {
   }
   for (int i : near_) {
     const Spot &k = spot[i];
+    if (!gScene.greens && k.kind == VK_KICK) continue;
     if ((s.t - k.gone < 900 && s.t > k.gone) || !inView(k.p, 4) || len(k.p - v.eye) > 250 || real(PARKED + i)) continue;
     VehS o;
     o.p = k.p;
@@ -46638,7 +46699,7 @@ struct SaveData {
   float armor = 0, hour = 17.1f, lap = 0, air = 0, top = 0, pin[2] = {};
   double secs = 0, way[4] = {};
   bool gone = false, asked = false, pinned = false;  // gone: the Vesper at the barricade has been taken; asked: Murray has rung about his cars
-  bool music = true, shake = true, invert = false, mute = false, motion = true;
+  bool music = true, shake = true, invert = false, mute = false, motion = true, folk = true, greens = true;
   float food = 1, water = 1;
   float lasting = 0, strength = 0, speed = 0, ran = 0;
   int lifts = 0, runs = 0;
@@ -46701,6 +46762,8 @@ struct SaveData {
     v.num("shake", shake, 0, 1);
     v.num("invert", invert, 0, 1);
     v.num("motion_blur", motion, 0, 1);
+    v.num("people", folk, 0, 1);
+    v.num("trees", greens, 0, 1);
     v.num("mouse", gain, 0, 4);
     v.num("weather", sky, 0, Weather::N - 1);
     v.num("radio_off", mute, 0, 1);
@@ -47323,6 +47386,12 @@ struct Front {
       case 6:
         motion = !motion;
         break;
+      case 7:
+        gScene.folk = !gScene.folk;
+        break;
+      case 8:
+        W.setGreens(!gScene.greens);
+        break;
       case 3:
         gain = (gain + d + 5) % 5;
         break;
@@ -47335,7 +47404,8 @@ struct Front {
         break;
     }
   }
-  static const int OPT_N = 7;
+  static const int OPT_N = 9;
+  float optRow() const { return std::min(48.f, (ink.H - (title ? 262 : 160) - 158) / OPT_N); }  // height of a line of the options
   std::string optValue(int i) const {
     static const char *D[] = {"DAWN", "MORNING", "NOON", "AFTERNOON", "GOLDEN HOUR", "NIGHT", "MIDNIGHT"}, *S[] = {"AS IT COMES", "CLEAR", "RAIN", "FOG", "CLOUDY", "STORM", "SNOW"},
                       *G[] = {"SLOW", "EASY", "NORMAL", "QUICK", "FAST"};
@@ -47343,6 +47413,8 @@ struct Front {
            : i == 1 ? shake ? "ON" : "OFF"
            : i == 2 ? invert ? "ON" : "OFF"
            : i == 6 ? motion ? "ON" : "OFF"
+           : i == 7 ? gScene.folk ? "ON" : "OFF"
+           : i == 8 ? gScene.greens ? "ON" : "OFF"
            : i == 3 ? G[gain]
            : i == 4 ? D[dayPart(title ? startHour : gEnv.hour)]
                     : S[sky];
@@ -47600,7 +47672,7 @@ struct Front {
       ink.side(0, 0, W_ * .75f, H, C(Ink::NIGHT, .72f), C(Ink::NIGHT, 0));
     }
     const float bx = 392, bw = std::min(W_ - bx - 44, 900.f), by = title ? 262 : 160,
-                bh = std::min(H - by - 74, page == OPTIONS ? 98 + OPT_N * 48 - 14.f
+                bh = std::min(H - by - 74, page == OPTIONS ? 98 + OPT_N * optRow() - 14.f
                                            : page == STATS ? 404.f
                                                            : 999.f);
     if (title) {
@@ -47661,22 +47733,23 @@ struct Front {
     Hud::list(tab, x + 26, y + 84, w - 50, h - 92, z);
   }
   void options(float x, float y, float w) {
-    static const char *N[OPT_N] = {"Music", "Camera shake", "Invert look", "Mouse speed", "Time of day", "Weather", "Motion blur"};
-    static const int I[OPT_N] = {IC_RADIO, IC_TAPE, IC_CHEV, IC_ARROW, IC_SUN, IC_RAIN, IC_CAR};
+    static const char *N[OPT_N] = {"Music", "Camera shake", "Invert look", "Mouse speed", "Time of day", "Weather", "Motion blur", "People and traffic", "Trees, benches, kick scooters"};
+    static const int I[OPT_N] = {IC_RADIO, IC_TAPE, IC_CHEV, IC_ARROW, IC_SUN, IC_RAIN, IC_CAR, IC_WALK, IC_PIN};
     ink.text(FN_STEN, 25, x + 28, y + 32, C(Ink::CAB), "HOW YOU LIKE IT");
     ink.checkRow(x + 22, y + 56, w - 44, 3.6f, .85f);
     const float vw = 236, vx = x + w - vw - 30;
     valueX = vx + vw * .5f;
+    const float row = optRow(), h = std::min(30.f, row - 6);
     for (int i = 0; i < OPT_N; i++) {
-      float yy = y + 98 + i * 48;
+      float yy = y + 98 + i * row;
       bool on = i == opt;
-      if (on) ink.box(x + 18, yy - 21, w - 36, 42, 8, C(0x34313b));
+      if (on) ink.box(x + 18, yy - row * .5f + 2, w - 36, row - 4, 8, C(0x34313b));
       ink.icon(I[i], x + 46, yy, 23, C(on ? Ink::CAB : Ink::PAPER));
-      ink.text(FN_BODY, 21, x + 74, yy, C(Ink::PAPER), N[i]);
-      ink.box(vx, yy - 15, vw, 30, 6, C(on ? Ink::CAB : 0x24222a));
+      ink.fit(FN_BODY, 21, x + 74, yy, C(Ink::PAPER), N[i], vx - x - 84);
+      ink.box(vx, yy - h * .5f, vw, h, 6, C(on ? Ink::CAB : 0x24222a));
       ink.text(FN_CAPS, 17, vx + vw * .5f, yy + .5f, C(on ? Ink::NIGHT : Ink::PAPER), optValue(i), 0);
       for (float s : {-1.f, 1.f}) ink.icon(IC_CHEV, vx + vw * .5f + s * (vw * .5f - 15), yy, 12, C(on ? Ink::NIGHT : Ink::DUST), Ink::Fx(), s * PI / 2);
-      spots.push_back({x + 18, yy - 23, w - 36, 46, 200 + i});
+      spots.push_back({x + 18, yy - row * .5f, w - 36, row, 200 + i});
     }
   }
   static std::string miles(double m) { return m * 6.2137e-4 < 10 ? fmt("%.2f mi", m * 6.2137e-4) : fmt("%.1f mi", m * 6.2137e-4); }
@@ -47875,6 +47948,8 @@ void Saves::keep(SaveData &d) const {
   d.shake = front.shake;
   d.invert = front.invert;
   d.motion = front.motion;
+  d.folk = gScene.folk;
+  d.greens = gScene.greens;
   d.gain = front.gain;
   d.sky = front.sky;
   d.mute = ears.mute;
@@ -47887,6 +47962,8 @@ void Saves::options() const {
   front.shake = d.shake;
   front.invert = d.invert;
   front.motion = d.motion;
+  gScene.folk = d.folk;
+  W.setGreens(d.greens);
   front.gain = d.gain;
   front.sky = d.sky;
   ears.mute = d.mute;

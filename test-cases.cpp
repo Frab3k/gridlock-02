@@ -898,6 +898,41 @@ int main() {
       }
       check(rides>=3,std::to_string(rides)+" rides");return bad>0;
     }
+    if(auto shots=std::getenv("URBAN_SWITCH")) {             // the options that hide people with traffic, and trees with benches and kick scooters
+      int bad=0;auto check=[&](bool ok,const char *w_) {bad+=!ok;fprintf(stderr,"%s %s\n",ok?"ok  ":"FAIL",w_);};
+      const vec2 at=std::getenv("URBAN_AT")?vec2{560,1700}:vec2{-560,480};vec3 o{at.x,g.at(at.x,at.y),at.y};float s=0;const int l=gMap.nearest(o,&s,{0,0,0},false,200);vec3 d;o=gMap.at(l,s,&d);o+=vec3{-d.z,0,d.x}*(gMap.road[gMap.lane[l].road].hw+1.6f);
+      gEnv.hour=12.5f;W.stream(o,{},true);player.toFoot({o.x,g.at(o.x,o.z)+.1f,o.z},0);game.mode=Game::PLAY;life.reset();
+      auto run=[&](float t) {for(int i=0;i<int(t/DT);i++) game.advance(DT,true);};
+      struct N {int men=0,figs=0,drive=0,driven=0,law=0,parked=0,kicks=0,moto=0,seats=0;};
+      auto count=[&](const char *name) {N n;for(auto &p:life.npc) n.men+=p.on;for(auto &f:life.fig) n.figs+=f.link>=0;for(auto &a:traffic.ag) n.drive+=a.on;for(auto &q:police.a) n.law+=q.on;
+        for(auto &v:cars.v) if(v.on) {n.driven+=v.driver>DR_PLAYER;n.parked+=v.mode==VM_PARKED && v.kind!=VK_KICK;n.kicks+=v.kind==VK_KICK;}
+        View v;v.eye=hero.p+vec3{0,40,0};v.at=v.eye+vec3{1,-.5f,0};traffic.gather(game.cur,v);for(auto &q:traffic.extra) n.kicks+=q.kind==VK_KICK;
+        for(auto &q:life.sites) n.seats+=q.kind==Life::ST_SEAT;
+        fprintf(stderr,"%-12s people %d, far %d, driving %d, with a driver %d, police %d, parked %d, kick scooters %d, seats %d\n",name,n.men,n.figs,n.drive,n.driven,n.law,n.parked,n.kicks,n.seats);return n;};
+      auto shot=[&](const std::string &name,bool menu) {
+        View v=game.advance(0,true);if(!menu) {v.eye=hero.p+vec3{0,5,0}-d*9.f;v.at=v.keep=hero.p+d*30.f+vec3{0,2,0};}
+        bareView=!menu;for(int i=0;i<3;i++) game.draw(v,DT,0,960,540,1);bareView=false;
+        std::vector<unsigned char> px(960*540*4),fl(px.size());glReadPixels(0,0,960,540,GL_RGBA,GL_UNSIGNED_BYTE,px.data());
+        for(int y=0;y<540;y++) memcpy(&fl[3840*y],&px[3840*(539-y)],3840);
+        auto sf=SDL_CreateSurfaceFrom(960,540,SDL_PIXELFORMAT_RGBA32,fl.data(),3840);SDL_SaveBMP(sf,(std::string(shots)+name+".bmp").c_str());SDL_DestroySurface(sf);};
+      auto cells=[&] {auto c=W.cell;for(auto &q:c) std::sort(q.begin(),q.end());return c;};
+      auto trunks=[&] {int n=0;for(auto &c:W.cell) for(int i:c) {const Solid &q=W.sol[i];n+=q.green || (q.prop>=0 && World::isGreen(W.props[q.prop].kind));}return n;};
+      run(12);const N a=count("both on");shot("-on",false);
+      check(a.men+a.figs>20 && a.drive>5 && trunks()>20,"an ordinary street to begin with");
+      front.option(7,1);run(.05f);const N b=count("people off");
+      check(!b.men && !b.figs && !b.drive && !b.driven && !b.law,"nobody left on foot or at the wheel at once");check(b.parked>=a.parked-1 && b.parked>0,"parked cars stay");
+      hero.heat=3;run(20);const N c=count("20 s later");check(!c.men && !c.figs && !c.drive && !c.driven && !c.law && hero.heat<=0 && c.parked>0,"nobody comes back, no police");shot("-nopeople",false);
+      const auto before=cells();front.option(8,1);check(!trunks(),"nothing to run into where trees and benches stood");run(.1f);const N e=count("greens off");check(!e.kicks && !e.seats,"no kick scooters, no seats");
+      shot("-bare",false);run(5);check(!count("5 s later").kicks,"they stay away");
+      const vec3 home=hero.p;{const vec3 q{g.spawn.x,0,g.spawn.y};vec3 z=q;z.y=g.at(z.x,z.z)+.1f;W.stream(z,{},true);player.toFoot(z,0);run(2);check(!trunks(),"nor in streets loaded later");front.option(8,1);check(trunks()>0,"back there too");front.option(8,1);}
+      W.stream(home,{},true);player.toFoot(home,0);run(1);front.option(8,1);{const int t=trunks();int rep=0;for(auto q:cells()) rep+=std::adjacent_find(q.begin(),q.end())!=q.end();check(t>20 && !rep,"trees back in place, none twice");}
+      front.option(8,1);front.option(8,1);{const auto x=cells();front.option(8,1);front.option(8,1);check(cells()==x,"off and on again changes nothing");}
+      front.option(7,1);run(.1f);const N f=count("both on");check(f.men+f.figs>20 && f.drive>5,"streets full again at once");run(10);const N h=count("10 s later");check(h.men+h.figs>20 && h.drive>5 && h.kicks>=(a.kicks>0),"and they stay so");shot("-again",false);
+      {SaveData q;gScene.folk=false;W.setGreens(false);saves.keep(q);SaveData r_;check(Saves::parse(Saves::text(q),r_) && !r_.folk && !r_.greens,"saved with the other options");SaveData old;check(old.folk && old.greens,"an older save has both on");gScene.folk=true;W.setGreens(true);}
+      game.mode=Game::PAUSE;front.openPause();front.go(Front::OPTIONS);front.opt=7;front.pageT=2;shot("-menu",true);
+      front.title=true;front.t=3;front.go(Front::OPTIONS);front.opt=8;front.pageT=2;game.mode=Game::TITLE;shot("-title",true);
+      fprintf(stderr,"%d failed\n",bad);return bad>0;
+    }
     if(std::getenv("URBAN_HOURS")) {                         // how many people and cars there are at different times of the day
       int bad=0,men[6]={},autos[6]={},k=0;const float hours[]={3,8,12,17,22,3};
       for(vec2 at:{vec2{-560,480},vec2{560,1700}}) {

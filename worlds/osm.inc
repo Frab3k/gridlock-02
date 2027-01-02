@@ -550,6 +550,8 @@
           for(int i=0;i<4;i++) Kit::foliage(m,{c.x+d.x*q.size*(i-1.5f)*.25f,c.y+.24f,c.z+d.z*q.size*(i-1.5f)*.25f},{.34f,.2f,.3f},13,r,.1f,.45f);
         }
       }
+      std::swap(k.mesh,k.green);                                    // trees have a mesh of their own, so that the option can hide them
+      const size_t trunks=k.sol.size();
       for(auto &t:g.trees) if(mine(t.p.x,t.p.y)) {
         const float h=t.h,x=t.p.x,z=t.p.y,y=g.at(x,z);
         const int s=17+int(fabsf(x*5+z*13));
@@ -579,6 +581,8 @@
           if(s%5<3) flowers(m,{x,y,z},.7f,.7f,0,12,r);
         }
       }
+      std::swap(k.mesh,k.green);
+      for(size_t i=trunks;i<k.sol.size();i++) k.sol[i].green=true;
       clearTunnels(mineOnly);
     }
   };

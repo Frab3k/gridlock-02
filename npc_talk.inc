@@ -227,6 +227,7 @@ struct NpcTalk {
   std::vector<int16_t> mic;
   SDL_AudioStream *in = nullptr, *out = nullptr;
   float micLevel = 0;
+  bool folkWas = true;
   long tick = 0, arrived = 0;  // arrived: when he last came from far away at once (the start, a saved game, a night's sleep)
   vec3 was;
   bool offline() const { return !sh || sh->cfg.key.empty(); }
@@ -1064,9 +1065,16 @@ struct NpcTalk {
   // ---- in the street ----
   bool here(const TalkPerson &p) const { return p.slot >= 0 && life.npc[p.slot].on && life.npc[p.slot].id == p.npcId; }
   bool able(const TalkPerson &p) const { return here(p) && Life::up(life.npc[p.slot]) && !Life::upset(life.npc[p.slot]); }
+  // With people switched off only the witnesses of a case in hand stay, or it could not be solved.
+  bool stays(const TalkPerson &p) const {
+    bool o = now == int(&p - who.data()) || (p.id == "krystyna" && (scores == DURING || scores == READY));
+    for (auto &t : p.testimony) o |= wanted(t);
+    return o;
+  }
   void place(TalkPerson &p, bool fresh) {
     if (here(p)) {
       auto &n = life.npc[p.slot];
+      n.stay = stays(p);
       if (!p.open(gEnv.hour) && now != int(&p - who.data())) {  // his hours are over: he goes for a walk and is one of the crowd again
         p.slot = -1;
         life.resume(n);
@@ -1076,7 +1084,7 @@ struct NpcTalk {
       return;
     }
     p.slot = -1;
-    if (!p.open(gEnv.hour) || len(flat(p.p - hero.p)) > 85) return;
+    if (!p.open(gEnv.hour) || len(flat(p.p - hero.p)) > 85 || (!gScene.folk && !stays(p))) return;
     vec3 q = p.p;
     if (!Life::stand(q) || (!fresh && len(flat(q - hero.p)) < 60 && life.seen(q))) return;
     if (life.slot() < 0) life.makeRoom();
@@ -1086,6 +1094,7 @@ struct NpcTalk {
     n.look = p.look;
     n.lk = gWardrobe.put(n.look);
     n.guts = .6f;
+    n.stay = stays(p);
     p.slot = i;
     p.npcId = n.id;
   }
@@ -1221,7 +1230,8 @@ struct NpcTalk {
     gHush = 0;
     if (!ready) return;
     tick++;
-    if (tick == 1 || len(flat(hero.p - was)) > 30) arrived = tick;
+    if (tick == 1 || len(flat(hero.p - was)) > 30 || folkWas != gScene.folk) arrived = tick;
+    folkWas = gScene.folk;
     was = hero.p;
     if (tick % 15 == 1)
       for (auto &p : who) place(p, tick - arrived < 60);

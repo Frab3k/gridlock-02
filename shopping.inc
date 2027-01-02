@@ -249,6 +249,10 @@ struct Shopping {
     homeC = {0, -999, 0};
   }
   void people(float dt) {
+    if (!gScene.folk) {  // nobody in the shops either; the till still takes money
+      dismiss();
+      return;
+    }
     ShopPlace *near = nullptr;
     float best = 1e9f;
     each(hero.p, 10, [&](ShopPlace &s) {
@@ -563,6 +567,11 @@ struct Thieves {
   bool isThief(int i) const { return stage == RUN && i == who; }
   void step(const Input &k, float dt) {
     heroT -= dt;
+    if (!gScene.folk) {
+      if (stage == RUN && kind == T_HERO) hero.cash += loot;  // he vanishes, the player's money does not
+      if (stage != IDLE) end(60);
+      return;
+    }
     if (stage == IDLE) {
       if ((next -= dt) > 0) return;
       next = 6;  // nobody suitable about: try again soon

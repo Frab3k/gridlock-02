@@ -11,7 +11,7 @@ struct Solid {
   SolidType t;
   float cx, cz, hx, hz, cs, sn, y0, ya, yb, R;
   int surf;
-  bool thin, trim = false;  // trim: a sill, cornice or balcony drawn on a wall
+  bool thin, trim = false, green = false;  // green: part of a tree, see World::setGreens. trim: a sill, cornice or balcony drawn on a wall
   int prop = -1, np = 0;
   vec2 pt[6];  // wedge/quarter rise along local +x from ya to yb. poly: convex outline pt[0..np) around (cx, cz), wound so the inside is on the left of each
                // edge in (x, z). prop: index into World::prop, or -1
@@ -309,7 +309,7 @@ struct Shaft {  // between two pillars of a front: p in the middle, on the wall;
   float y0 = 0, y1 = 0;
 };
 struct Kit {
-  Mesh mesh, glass;
+  Mesh mesh, glass, green;  // green: trees, which an option hides
   std::vector<Shaft> shafts;
   std::vector<DoorLeaf> doors;
   std::vector<LiftCab> lifts;
@@ -22920,9 +22920,9 @@ struct Tile {
   int a = 0, b = 0;
   float x0 = 0, x1 = 0, z0 = 0, z1 = 0;
   std::atomic<int> state{EMPTY};  // a, b: which block, street or cell of its kind
-  GpuMesh mesh, glass, far;
+  GpuMesh mesh, glass, far, green, farGreen;
   Kit *kit = nullptr;
-  Cooked cm, cg;
+  Cooked cm, cg, cn;
   int sol0 = 0, nsol = 0, rail0 = 0, nrail = 0, prop0 = 0, nprop = 0;
   std::vector<Emitter> emit;
   std::vector<FireEscape> escapes;
@@ -23317,6 +23317,8 @@ struct World {
     Kit *k = assemble(t);
     t.cm = cook(k->mesh, 16);
     t.cg = cook(k->glass, 32);
+    t.cn = cook(k->green, 16);
+    k->green = Mesh();
     k->mesh = Mesh();
     k->glass = Mesh();
     t.kit = k;
@@ -23336,7 +23338,9 @@ struct World {
     if (sProp.top > (int)props.size()) props.resize(sProp.top);
     for (int i = 0; i < t.nsol; i++) {
       Solid &s = sol[t.sol0 + i] = k.sol[i];
+      const bool away = !gScene.greens && (s.green || (s.prop >= 0 && isGreen(k.props[s.prop].kind)));
       if (s.prop >= 0) s.prop += t.prop0;
+      if (away) continue;
       vec2 r = s.reach();
       int a0 = cx(s.cx - r.x - PAD), a1 = cx(s.cx + r.x + PAD), b0 = cz(s.cz - r.y - PAD), b1 = cz(s.cz + r.y + PAD);
       for (int b = b0; b <= b1; b++)
@@ -23352,6 +23356,8 @@ struct World {
       Prop &q = props[t.prop0 + i] = k.props[i];
       q.sol0 += t.sol0;
       q.rail0 += t.rail0;
+      if (!gScene.greens && isGreen(q.kind))
+        for (int r = q.rail0; r < q.rail0 + q.nrail; r++) eachCell(rails[r], [&](std::vector<int> &c) { c.erase(std::remove(c.begin(), c.end(), r), c.end()); });
     }
     t.escapes = std::move(k.escapes);
     t.emit = k.emit;
@@ -23371,8 +23377,10 @@ struct World {
     }
     t.mesh.commit(t.cm);
     t.glass.commit(t.cg);
+    t.green.commit(t.cn);
     t.cm = Cooked();
     t.cg = Cooked();
+    t.cn = Cooked();
     delete t.kit;
     t.kit = nullptr;
     t.state = Tile::LIVE;
@@ -23398,6 +23406,42 @@ struct World {
   void eachCell(const Rail &r, F &&f) {
     eachCellOf(r, rcell, f);
   }
+  // ---- the option that hides trees, benches and kick scooters ----
+  static bool isGreen(int kind) { return kind == PR_BENCH || (kind >= PR_SAPLING && kind < PR_SAPLING + 4); }
+  // Hidden things keep their places in sol, rails and props but leave the collision cells, so nobody can run into them.
+  void setGreens(bool on) {
+    if (gScene.greens == on) return;
+    gScene.greens = on;
+    for (auto &t : tile) {
+      if (t->state != Tile::LIVE) continue;
+      for (int i = t->sol0; i < t->sol0 + t->nsol; i++) {
+        const Solid &s = sol[i];
+        if (!s.green && !(s.prop >= 0 && isGreen(props[s.prop].kind))) continue;
+        const vec2 r = s.reach();
+        const int a0 = cx(s.cx - r.x - PAD), a1 = cx(s.cx + r.x + PAD), b0 = cz(s.cz - r.y - PAD), b1 = cz(s.cz + r.y + PAD);
+        for (int b = b0; b <= b1; b++)
+          for (int a = a0; a <= a1; a++) {
+            auto &c = cell[b * GX + a];
+            if (on)
+              c.push_back(i);
+            else
+              c.erase(std::remove(c.begin(), c.end(), i), c.end());
+          }
+      }
+      for (int k = t->prop0; k < t->prop0 + t->nprop; k++) {
+        const Prop &q = props[k];
+        if (!isGreen(q.kind)) continue;
+        for (int i = q.rail0; i < q.rail0 + q.nrail; i++)
+          eachCell(rails[i], [&](std::vector<int> &c) {
+            if (!on)
+              c.erase(std::remove(c.begin(), c.end(), i), c.end());
+            else if (c.empty() || c.back() != i)
+              c.push_back(i);
+          });
+      }
+    }
+    version++;
+  }
   void drop(Tile &t) {
     for (int i = t.sol0; i < t.sol0 + t.nsol; i++) {
       Solid &s = sol[i];
@@ -23419,6 +23463,7 @@ struct World {
     t.nsol = t.nrail = t.nprop = 0;
     t.mesh.free();
     t.glass.free();
+    t.green.free();
     t.emit.clear();
     t.lights.clear();
     t.doors.clear();
@@ -23750,14 +23795,17 @@ struct World {
     listTiles();
     const int n = (int)tile.size(), PART = 90;  // a part at a time, so that the next one finds the memory of the last
     for (int a = 0; a < n; a += PART) {
-      std::vector<Cooked> far(std::min(PART, n - a));
+      std::vector<Cooked> far(std::min(PART, n - a)), leaf(far.size());
       parallel((int)far.size(), [&](int i) {
         Kit k;
         buildFar(*tile[a + i], k);
         far[i] = cook(k.mesh, 128);
+        leaf[i] = cook(k.green, 128);
       });
-      for (size_t i = 0; i < far.size(); i++)
+      for (size_t i = 0; i < far.size(); i++) {
         if (!far[i].i.empty()) tile[a + i]->far.commit(far[i]);
+        if (!leaf[i].i.empty()) tile[a + i]->farGreen.commit(leaf[i]);
+      }
       show(.56f + .16f * std::min(n, a + PART) / n);
     }
     workers = std::max(2, std::min(6, (int)std::thread::hardware_concurrency() - 3));
@@ -23822,15 +23870,21 @@ struct World {
     R.fades.clear();
     for (auto &t : tile) {
       if (t->state == Tile::LIVE) {
+        const bool leaves = gScene.greens && t->green.n;
         R.statics.push_back(&t->mesh);
+        if (leaves) R.statics.push_back(&t->green);
         if (float k = (gTime - t->swap) / SWAP; k < 1 && t->far.n) {
           k = t->going ? 1 - sat(k) : sat(k);
           R.fades.push_back({&t->mesh, k, false});
           R.fades.push_back({&t->far, k, true});
+          if (leaves) R.fades.push_back({&t->green, k, false});
+          if (gScene.greens && t->farGreen.n) R.fades.push_back({&t->farGreen, k, true});
         }
         if (t->glass.n) R.glassy.push_back(&t->glass);
-      } else if (t->far.n)
-        R.statics.push_back(&t->far);
+      } else {
+        if (t->far.n) R.statics.push_back(&t->far);
+        if (gScene.greens && t->farGreen.n) R.statics.push_back(&t->farGreen);
+      }
       if (t->state != Tile::LIVE) continue;
       if (!t->bulbs.empty() && t->dist(eye) < 24)
         for (vec3 q : t->bulbs)
@@ -23840,7 +23894,7 @@ struct World {
           if (len(l.p - eye) < l.r + 160) R.light(l.p, l.c * (gEnv.night() * .5f), l.r, l.d, l.cone);
       for (int i = t->prop0; i < t->prop0 + t->nprop; i++) {
         const Prop &q = props[i];
-        if (q.broken && gTime >= q.brokenAt) continue;
+        if ((q.broken && gTime >= q.brokenAt) || (!gScene.greens && isGreen(q.kind))) continue;
         vec3 d = q.p - eye;
         float L = len(d);
         if (L > 210 || (PROPS[q.kind].h < 1.6f && L > 110) || (dot(d, fwd) < -30)) continue;
