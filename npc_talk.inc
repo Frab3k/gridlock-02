@@ -1231,7 +1231,7 @@ struct NpcTalk {
     captionT -= dt;
     if (captionT <= 0 && !(now >= 0 && voiced())) caption.clear();
     near_ = passer = -1;
-    const bool free_ = control && hero.mode == PM_FOOT && !hero.dead && !hero.busted && !player.onWall() && !missions.talking() && missions.failT <= 0;
+    const bool free_ = control && hero.mode == PM_FOOT && !hero.dead && !hero.busted && !player.onWall() && !missions.talking();
     if (now >= 0) {
       TalkPerson &p = who[now];
       const float d = here(p) ? len(life.npc[p.slot].p - hero.p) : 99;
@@ -1276,11 +1276,12 @@ struct NpcTalk {
       gDash.hint("[T] Talk to " + (who[near_].met ? who[near_].name : std::string(who[near_].look.fem ? "her" : "him")), .2f);
       if (k.hit[K_T]) {
         k.hit[K_T] = false;
+        gKeys.retry = false;  // T beside somebody means him, not another try at a case
         begin(near_);
       }
       return;
     }
-    if (!k.hit[K_T]) return;
+    if (!k.hit[K_T] || (missions.failT > 0 && missions.cur < 0)) return;  // T: another try
     best = 2.6f;
     for (int i = 0; i < NPC_N; i++) {
       auto &n = life.npc[i];
@@ -1299,7 +1300,7 @@ struct NpcTalk {
     }
   }
   void listen(Input &k, float dt) {
-    k.hit[K_T] = false;
+    k.hit[K_T] = gKeys.retry = false;
     talkT += dt;
     if (!k.down[K_T]) enough = false;
     hold = k.down[K_T] && !enough;

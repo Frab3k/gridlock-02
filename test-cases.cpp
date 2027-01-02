@@ -139,6 +139,38 @@ int main() {
       fprintf(stderr,"%d stretches driven\nRim: %d faults\n",street,bad);
       return bad!=0;
     }
+    if(auto shots=std::getenv("URBAN_DEFENCE")) {             // L: defending himself, the police for whoever began, damages
+      int bad=0;auto check=[&](bool ok,const char *w_) {bad+=!ok;fprintf(stderr,"%s %s\n",ok?"ok  ":"FAIL",w_);};
+      game.mode=Game::PLAY;gEnv.hour=12.5f;gEnv.rate=0;mcam.mode=1;
+      if(auto one=std::getenv("URBAN_WHO")) {  // a picture of one of the people to talk to
+        npcTalk.init("",TalkConfig());auto *p=npcTalk.person(one);gEnv.hour=p->open(12.5f)?12.5f:23.f;const vec3 q=p->p+yawDir(p->yaw)*2.2f;W.stream(q,{},true);player.toFoot(onLand(q),0);
+        for(int i=0;i<120;i++) game.advance(DT,true);
+        const auto &k=p->look;fprintf(stderr,"%s: woman %d skin %.2f %.2f %.2f hair %.2f %.2f %.2f type %d top %d %.2f %.2f %.2f wear %d trim %.2f %.2f %.2f scale %.2f here %d\n",one,k.fem,k.skin.x,k.skin.y,k.skin.z,k.hair.x,k.hair.y,k.hair.z,k.hairT,k.topT,k.top.x,k.top.y,k.top.z,k.wear,k.trim.x,k.trim.y,k.trim.z,k.scale,npcTalk.here(*p));
+        std::_Exit(0);
+      }
+      const vec3 at{-14,0,37};W.stream(at,{},true);player.toFoot(onLand(at),0);for(int i=0;i<120;i++) game.advance(DT,true);
+      auto foe=[&](float d) {  // somebody who attacks for no reason
+        for(int i=0;i<NPC_N;i++) if(life.npc[i].on && life.npc[i].mode==Life::M_FIGHT) life.drop(i);
+        const vec3 q=onLand(hero.p+yawDir(hero.yaw)*d);if(life.slot()<0) life.makeRoom();const int i=life.settle(q,wrapPi(hero.yaw+PI),Life::M_FIGHT,Life::AC_NONE);
+        if(i>=0) {auto &n=life.npc[i];n.mode=Life::M_FIGHT;n.t=0;n.a=9;n.b=0;n.fuss=60;n.cool=0;n.guts=1;}return i;
+      };
+      auto run=[&](float sec,int still=-1) {for(int i=0;i<int(sec*120);i++) {game.advance(DT,true);if(still>=0 && life.npc[still].mode==Life::M_FIGHT) life.npc[still].t=0;}};
+      int i=foe(1.1f);check(i>=0,"an attacker");hero.hp=1;run(4,i);check(hero.hp<.99f,"his blows hurt");check(life.npc[i].began && defence.stage==1,"he began, and the police are called");
+      check(hero.heat<=0,"nobody is after the player");
+      const int c0=defence.blocked;defence.blocked=-50;hero.hp=1;game.in.down[K_SHOVE]=true;run(6,i);check(hero.hp>.999f,"with the fists up nothing gets through");check(defence.blocked>-50,"blows are blocked");
+      for(int k=0;k<8;k++) {View v=game.advance(1/30.f);game.mix();game.draw(v,1/30.f,0,960,540,1);if(k==7) {
+        std::vector<unsigned char> shot(960*540*4),up(shot.size());glReadPixels(0,0,960,540,GL_RGBA,GL_UNSIGNED_BYTE,shot.data());for(int y=0;y<540;y++) memcpy(&up[960*4*y],&shot[960*4*(539-y)],960*4);
+        auto f=SDL_CreateSurfaceFrom(960,540,SDL_PIXELFORMAT_RGBA32,up.data(),960*4);SDL_SaveBMP(f,(std::string(shots)+"obrona.bmp").c_str());SDL_DestroySurface(f);}}
+      game.in.down[K_SHOVE]=false;(void)c0;defence.blocked=0;
+      gEvents.push(EV_PED_HIT,life.npc[i].p,2,i,0);run(.2f,i);check(hero.heat<=0,"hitting back is no crime");
+      const long cash=hero.cash;const vec3 far_=life.npc[i].p+vec3{4,0,0};const int cop=police.person(AR_COP,onLand(far_),PI,WP_PISTOL);check(cop>=0,"an officer");
+      run(1);check(defence.stage>=2 && life.npc[i].mode!=Life::M_FIGHT,"he puts his hands up");run(4);check(hero.cash==cash+Defence::DAMAGES,"the player is paid damages");
+      const int id=defence.id;run(16);check(!life.npc[i].on || life.npc[i].id!=id,"and he is taken away");check(hero.heat<=0,"still no crime");
+      for(int k=0;k<LAW_N;k++) if(police.a[k].on) police.drop(k);
+      defence=Defence();i=foe(1.1f);defence.blocked=2;run(.1f,i);game.in.hit[K_SHOVE]=game.in.down[K_SHOVE]=true;run(.1f);game.in.down[K_SHOVE]=false;run(.5f);check(life.npc[i].mode!=Life::M_FIGHT,"three shoves and he gives up");
+      i=foe(1.1f);life.npc[i].mine=false;life.hit(i,life.npc[i].p+vec3{0,1.4f,0},{1,0,0},.1f);check(life.npc[i].mine,"whoever the player hit first did not begin");
+      fprintf(stderr,"%d failed\n",bad);std::_Exit(bad!=0);
+    }
     if(auto shots=std::getenv("URBAN_TALK")) {                // people with a story: where they stand, a talk by voice against tools/talk_mock.py, memory
       int bad=0;auto check=[&](bool ok,const char *w_) {bad+=!ok;fprintf(stderr,"%s %s\n",ok?"ok  ":"FAIL",w_);};
       SDL_InitSubSystem(SDL_INIT_AUDIO);
@@ -186,6 +218,11 @@ int main() {
         tell_("marek","W skrzyni C leżały kostiumy.");check(t.heardOf("0:marek"),"and that is a testimony too");missions.story=false;missions.cur=-1;
         check(t.system(at("marek")).find("kostiumy, wi")==std::string::npos,"but only during the case");t.keep();t.recall();check(t.scores==t.AFTER && t.told.size()==4,"cases are kept");t.forget();
         check(t.scores==t.BEFORE && t.told.empty(),"and a new game starts them again");
+      }
+      {  // arrested during a case, which then begins again by itself
+        missions.failT=20;missions.cur=0;go(t.who[1],2.f);check(t.near_==1,"a case that failed does not silence the town");
+        missions.cur=-1;missions.failed=0;missions.failT=20;missions.restT=100;go(t.who[1],2.f);game.in.hit[K_T]=true;game.advance(DT,true);check(t.now==1 && missions.cur<0,"T beside somebody is for him, not for another try");
+        t.end(false);missions.failT=missions.restT=0;missions.failed=-1;
       }
       gEnv.hour=12.5f;auto &h=t.who[0];life.reset();{vec3 far_{-317,0,200};W.stream(far_,{},true);player.toFoot(onLand(far_),0);game.advance(DT,true);}go(h,2.f);
       check(t.system(h).find("południow")==std::string::npos,"what he may not tell yet is not sent to the model");

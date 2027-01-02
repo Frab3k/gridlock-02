@@ -11925,6 +11925,7 @@ struct Dash {
   }
 };
 static Dash gDash;
+static float gGuard = 0;  // 0..1: how far his fists are up (defence.inc)
 static float gHush = 0;  // 1 while he talks with somebody: the street keeps its voices down (npc_talk.inc)
 // ---- motorcycles and the BMX: shape, moving parts and drawing ----------------
 // A bike is drawn as a handful of rigid parts. BikeRig works out where each one is from the snapshot alone; the rider's hands and feet use the same numbers.
@@ -26635,7 +26636,8 @@ struct Life {
     int rag = -1;
     int pal = -1, mode = M_WALK, act = AC_NONE, lk = -1, link = -1, next = -1, mate = -1, site = -1, post = -1, car = -1, hold = HD_NONE, kit = 0, dry = 0, by = 0,
         pose = PK_NONE;
-    bool lead = true, jog = false, fan = false, tourist = false, vendor = false, jay = false, puppet = false, mood = false, ran = false, loose = false;
+    bool lead = true, jog = false, fan = false, tourist = false, vendor = false, jay = false, puppet = false, mood = false, ran = false, loose = false,
+         mine = false, began = false;  // in a fight with the player: who struck first, the player or he
     const Lines *lines = nullptr;  // lk: his clothes in gWardrobe. lead: of a pair, the one who picks the way. pal: who sits next to him. by: who floored him.
                                    // mood: gets up angry. lines: what he will say when it sinks in. pose: for a puppet
     vec3 roll;  // of a pram that got away from him. ran: a vehicle knocked him down. loose: nobody holds the pram, which stands at pet
@@ -27985,6 +27987,7 @@ struct Life {
     Npc &n = npc[i];
     if (!n.on) return;
     hitT[i] = gTime;
+    if (!n.began) n.mine = true;
     n.hp -= dmg;
     n.by = 0;
     float k = len(dv);
@@ -28141,7 +28144,7 @@ struct Life {
       n.from = me;
       n.fuss = r.r(7, 12);
       n.lines = &L_FLEE;
-    } else if (n.guts > .72f && hero.veh < 0 && hero.weapon < WP_PISTOL) {
+    } else if (n.guts > (city.osm ? .95f : .72f) && hero.veh < 0 && hero.weapon < WP_PISTOL) {
       n.mode = M_FIGHT;
       n.a = 9;
       n.fuss = r.r(8, 15);
@@ -28956,6 +28959,7 @@ struct Life {
           speak(n, L_YANK, true);
           shout(n, .5f);
           n.car = -1;
+          n.mine = true;  // it is his car
           n.mode = M_FIGHT;
           n.t = 0;
           n.a = 9;
@@ -34004,6 +34008,10 @@ struct Player {
           thrown(c.fwd() * (e.mag * .62f) + vec3{0, 3.6f, 0}, c.right() * -2.5f);
         }
       } else if (e.type == EV_PUNCH && e.who == PED_HERO && !hero.dead) {
+        if (gGuard > .5f && dot(flat(e.p - hero.p), yawDir(hero.yaw)) > -.03f) {  // on the forearms
+          shake = std::max(shake, .05f);
+          continue;
+        }
         hero.hurt(e.mag * .02f);
         shake = std::max(shake, sat(e.mag * .12f));
         if (e.mag > 4 && hero.veh < 0) thrown(norm(flat(hero.p - e.p)) * (e.mag * .9f) + vec3{0, .8f, 0});
@@ -34277,8 +34285,13 @@ struct Player {
       if (aimW > .02f) aimPose(o, aimDir, hero.weapon == WP_SMG, aimW, kick);
       return o;
     }
-    if (idleClip >= 0 && act == A_MOVE) return poseBody(b, hero.yaw, keyAt(idler(), actT), look, grip);
+    if (idleClip >= 0 && act == A_MOVE && gGuard <= .02f) return poseBody(b, hero.yaw, keyAt(idler(), actT), look, grip);
     BodyIn o = moveBody(b, hero.yaw, m, look, clock);
+    if (gGuard > .02f && hero.mode == PM_FOOT)
+      for (int q = 0; q < 2; q++) {  // fists before the face
+        const vec3 rt = cross(F, U) * (q ? 1.f : -1.f);
+        reachTo(o, q, hero.p + U * 1.46f + F * .30f + rt * .10f, rt * .5f - U, gGuard);
+      }
     float gl = 0, gr = 0;
     if (ground && plat < 0) {
       auto at = [&](vec3 q) { return clampf(W.ground(q.x, q.z, hero.p.y + .36f).y - hero.p.y, -.30f, .36f); };
@@ -35276,6 +35289,7 @@ void Police::hear() {
       }
     } else if (e.type == EV_PED_HIT && me && e.who >= 0 && e.who < NPC_N) {
       const bool car = hero.riding();
+      if (!car && armed <= 9.5f && life.npc[e.who].began) continue;  // he only defends himself
       if (car ? e.mag > 2.5f && once(0, .5f) : once(0, .4f)) crime(car ? .5f : armed > 9.5f ? .8f : .35f, armed > 9.5f ? 2 : 1, e.p);
     } else if (e.type == EV_SHOT && me) {
       armed = 10;
@@ -43017,6 +43031,7 @@ static EvidencePhotos photos;
 #include "gym.inc"
 #include "engine/missions.inc"
 #include "npc_talk.inc"
+#include "defence.inc"
 // ============================================================================
 //  19. INK
 //      Everything flat is drawn with this: lettering, icons, plates, brush
@@ -44065,6 +44080,7 @@ static const KeySheet &keySheet(int g) {
         {"FIGHT",
          {{"J", "Punch, swing, fire"},
           {"K", "Kick"},
+          {"L", "Defend yourself: shove, hold to block"},
           {"Q", "Aim, tap: next target"},
           {"1 2 3 4", "Fists, bat, pistol, SMG"},
           {"CLICK", "Left fires, right aims"}}},
@@ -48277,6 +48293,7 @@ struct Game {
     npcTalk.step(in, DT, mode == PLAY && !satchel.open && !satchel.screen && !missions.notebook && !mcam.binoculars);
     npcTalk.blips();
 #endif
+    defence.step(in, DT, mode == PLAY && !satchel.open && !satchel.screen && !missions.notebook && !mcam.binoculars && !missions.talking());
     if (trade) {
       body.step(DT);
       if (city.osm && fitness.dawn(gEnv.hour))

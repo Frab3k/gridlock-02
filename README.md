@@ -182,4 +182,6 @@ Some of them are witnesses (`testimony`) in the cases of missions.json while tha
 
 Once a day a model with a web search picks real news from Warsaw for each of them (`people-news.json`, readable with sources in `rozmowy-wiadomosci.txt`); news older than two weeks or without a page that the search returned are dropped. What the player tells one of them travels to his `friends` as a rumour, one step every three hours of the game; `gossip` is what they say about each other.
 
+**L** defends the player on foot: a tap shoves an attacker back, holding it blocks blows from the front; after three repelled attacks he gives up. Whoever began the fight is taken away by the police and the player is paid 500 zł; hitting him back is no crime. [defence.inc](defence.inc), checked by `URBAN_DEFENCE=folder/` of the test program.
+
 Models and the OpenRouter key are in `rozmowy.txt` beside the program, or in the folder of the saved game. Without a key the people only say hello. The times of every answer go to `log.txt`, what each talk cost, as OpenRouter reports it, to `rozmowy-koszty.csv`. `URBAN_TALK=folder/` of the test program checks it all against `tools/talk_mock.py`.
