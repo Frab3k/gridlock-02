@@ -16,10 +16,16 @@ class H(http.server.BaseHTTPRequestHandler):
         if self.headers['Authorization'] != 'Bearer test':
             b = b'{"error":{"message":"no"}}'
             self.send_response(401); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b); return
+        if 'plugins' in q:
+            day = time.strftime('%Y-%m-%d'); k = 'ulice' in q['messages'][1]['content']; u = 'https://example.org/a' if k else 'https://example.org/b'
+            n = [{'text': 'Od jutra ulica Dobra jest zamknięta.' if k else 'Bulwary mają nowe ławki.', 'date': day, 'url': u + '/?utm=1', 'who': ['marek', 'halina']},
+                 {'text': 'Zmyślona wiadomość.', 'date': day, 'url': 'https://example.org/none', 'who': ['halina']}, {'text': 'Stara wiadomość.', 'date': '2020-01-01', 'url': u, 'who': ['halina']}]
+            b = json.dumps({'choices': [{'message': {'content': json.dumps({'news': n}), 'annotations': [{'type': 'url_citation', 'url_citation': {'url': u}}]}}], 'usage': {'cost': 0.008}}).encode()
+            self.send_response(200); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b); return
         if self.path.endswith('/transcriptions') or not q.get('stream') and 'messages' in q:
             time.sleep(.15)
             r = {'text': 'Dzień dobry, jestem Franek. Widziała pani coś dziwnego?', 'usage': {'seconds': 1, 'cost': 0.0001}} if 'messages' not in q else \
-                {'choices': [{'message': {'content': '{"notes":["Rozmówca ma na imię Franek."],"trust":1}'}}], 'usage': {'cost': 0.0002}}
+                {'choices': [{'message': {'content': '{"notes":["Rozmówca ma na imię Franek."],"trust":1,"gossip":"Franek przyjechał z Gdańska i szuka zaginionej paczki."}'}}], 'usage': {'cost': 0.0002}}
             b = json.dumps(r).encode(); self.send_response(200); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b); return
         self.send_response(200); self.send_header('Transfer-Encoding', 'chunked'); self.send_header('X-Generation-Id', 'gen-tts-1'); self.end_headers()
         if 'messages' in q:

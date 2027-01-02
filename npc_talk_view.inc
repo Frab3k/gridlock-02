@@ -37,6 +37,20 @@ struct NpcTalkView {
       }
       for (size_t i = 0; i < q.size(); i++) ink.text(FN_BODY, 19, X, B - h + 17 + l.size() * 27 + i * 24, C(0xb9d9ee), q[i], 0);
     }
+    if (npcTalk.scores != NpcTalk::BEFORE && (npcTalk.newsT > 0 || (npcTalk.now >= 0 && npcTalk.scores != NpcTalk::AFTER))) {  // the case, at the top of the middle
+      const int n = npcTalk.count();
+      std::string names;
+      for (auto &k : npcTalk.told)
+        if (k.compare(0, 5, "nuty:") == 0)
+          if (auto *q = npcTalk.person(k.substr(5))) names += (names.empty() ? "" : ", ") + q->name;
+      const std::string a = "ZAGINIONE NUTY", b = npcTalk.scores == NpcTalk::AFTER    ? "Sprawa rozwiązana"
+                                                   : npcTalk.scores == NpcTalk::READY ? "Powiedz pani Krystynie, kto wziął nuty. Zeznali: " + names
+                                                                                     : fmt("Zeznania %d z %d", n, NpcTalk::ENOUGH) + (names.empty() ? "" : ": " + names);
+      const float w = std::max(ink.width(FN_CAPS, 16, a), ink.width(FN_BODY, 17, b)) + 32, x = X - w * .5f;
+      ink.plate(x, 96, w, 54, .8f, 8);
+      ink.text(FN_CAPS, 16, X, 112, C(Ink::CAB), a, 0);
+      ink.text(FN_BODY, 17, X, 135, C(0xffffff), b, 0);
+    }
     if (npcTalk.now < 0) return;
     const TalkPerson &p = npcTalk.who[npcTalk.now];
     if (!npcTalk.offline()) {

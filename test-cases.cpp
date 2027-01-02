@@ -143,7 +143,7 @@ int main() {
       int bad=0;auto check=[&](bool ok,const char *w_) {bad+=!ok;fprintf(stderr,"%s %s\n",ok?"ok  ":"FAIL",w_);};
       SDL_InitSubSystem(SDL_INIT_AUDIO);
       auto &t=npcTalk;TalkConfig c;c.base="http://127.0.0.1:8791";c.key="test";
-      std::filesystem::remove("talk-test/people-memory.json");
+      std::filesystem::remove("talk-test/people-memory.json");std::filesystem::remove("talk-test/people-news.json");
       t.init("talk-test",c);game.mode=Game::PLAY;gEnv.hour=12.5f;gEnv.rate=0;mcam.mode=1;
       auto run=[&](float sec) {for(int i=0;i<int(sec*30);i++) {game.advance(1/30.f);SDL_Delay(33);}};
       auto snap=[&](const char *name) {
@@ -164,12 +164,30 @@ int main() {
         game.in.down[K_T]=false;
       };
       for(auto &p:t.who) {
-        go(p,2.f);const bool ok=t.able(p);fprintf(stderr,"%s: %s, %.1f m from his place\n",p.name.c_str(),ok?"there":"MISSING",ok?len(flat(life.npc[p.slot].p-p.p)):-1.f);
+        gEnv.hour=p.open(12.5f)?12.5f:23.f;go(p,2.f);const bool ok=t.able(p);fprintf(stderr,"%s: %s, %.1f m from his place\n",p.name.c_str(),ok?"there":"MISSING",ok?len(flat(life.npc[p.slot].p-p.p)):-1.f);
         check(ok,"stands in his place");check(t.near_==int(&p-t.who.data()),"and can be talked to");
-        if(p.id=="tadeusz") {go(p,3.f,.35f);snap(p.id.c_str());}
+        if(&p-t.who.data()>5) {go(p,3.f,.35f);snap(p.id.c_str());}
       }
       {const Look a=t.who[0].look;t.load(city.read("people.json"));check(len(a.top-t.who[0].look.top)<.001f && a.scale==t.who[0].look.scale && a.hairT==t.who[0].look.hairT,"always looks the same");}
-      auto &h=t.who[0];life.reset();{vec3 far_{-317,0,200};W.stream(far_,{},true);player.toFoot(onLand(far_),0);game.advance(DT,true);}go(h,2.f);
+      for(auto &p:t.who) for(auto &f:p.friends) if(!t.person(f)) check(false,"a friend who does not exist");
+      {  // the cases, without the network: what counts as a testimony and who is the one
+        auto at=[&](const char *id)->TalkPerson& {return const_cast<TalkPerson&>(*t.person(id));};
+        auto tell_=[&](const char *id,const char *a) {t.now=int(&at(id)-t.who.data());t.weigh(at(id),a);t.settle();t.now=-1;};
+        check(t.system(at("linh")).find("tub")==std::string::npos,"no witness before there is a case");
+        tell_("krystyna","Zniknęły moje nuty, pomoże mi pan?");check(t.scores==t.DURING,"Krystyna opens the case");
+        check(t.system(at("linh")).find("tub")!=std::string::npos && t.system(at("krystyna")).find("wskaże kapitana Piotra")==std::string::npos,"now Linh has something to say");
+        tell_("linh","Nie wiem, o czym mówisz.");check(t.count()==0,"an empty answer is no testimony");
+        tell_("linh","Widziałam faceta z długą tubą i w białej czapce.");tell_("linh","Tuba i czapka.");check(t.count()==1,"a testimony counts once");
+        t.accuse(at("krystyna"),"To był Piotr!");check(t.scores==t.DURING,"too early to accuse");
+        tell_("basia","Igor wsiadł do pociągu, to nie on.");tell_("kazimierz","Wiozłem go na Dworzec Wodny.");check(t.scores==t.READY,"three testimonies are enough");
+        t.accuse(at("krystyna"),"To był Igor albo Piotr.");check(t.scores==t.READY,"guessing does not help");const long cash=hero.cash;
+        t.accuse(at("krystyna"),"Nuty wziął kapitan Piotr.");check(t.scores==t.AFTER && hero.cash>cash,"the right name closes the case");
+        missions.story=true;missions.cur=0;check(t.system(at("marek")).find("kostiumy, wi")!=std::string::npos,"Marek is a witness below the escarpment");
+        tell_("marek","W skrzyni C leżały kostiumy.");check(t.heardOf("0:marek"),"and that is a testimony too");missions.story=false;missions.cur=-1;
+        check(t.system(at("marek")).find("kostiumy, wi")==std::string::npos,"but only during the case");t.keep();t.recall();check(t.scores==t.AFTER && t.told.size()==4,"cases are kept");t.forget();
+        check(t.scores==t.BEFORE && t.told.empty(),"and a new game starts them again");
+      }
+      gEnv.hour=12.5f;auto &h=t.who[0];life.reset();{vec3 far_{-317,0,200};W.stream(far_,{},true);player.toFoot(onLand(far_),0);game.advance(DT,true);}go(h,2.f);
       check(t.system(h).find("południow")==std::string::npos,"what he may not tell yet is not sent to the model");
       say(.7f);check(t.now==0,"T starts a talk");run(.4f);check(t.waiting==1 || !t.turns.empty(),"the words are on their way");
       for(int i=0;i<40 && t.turns.size()<2;i++) run(.1f);
@@ -179,8 +197,16 @@ int main() {
       say(.5f);player.toFoot(onLand(hero.p+yawDir(h.yaw)*9),0);run(.2f);check(t.now<0,"walking away ends it");run(1.5f);check(t.turns.size()<=5 && !t.voiced(),"and a late answer is dropped");
       for(int i=0;i<30 && !h.trust;i++) run(.1f);check(h.trust==1 && h.met==1 && h.notes.size()==1,"he remembers him");
       {double sum=0;for(int i=0;i<60 && !(sum>0);i++) {run(.1f);std::lock_guard<std::mutex> g(t.sh->m);sum=t.sh->total;}fprintf(stderr,"cost %.4f\n",sum);check(sum>.0049 && sum<.02,"the cost of the talk is known");}
+      for(int i=0;i<50 && t.news.empty();i++) run(.1f);
+      check(t.news.size()==2,"only recent news with a page behind it are kept");
+      check(t.system(t.who[1]).find("Dobra jest zamkni")!=std::string::npos && t.system(t.who[2]).find("Dobra jest zamkni")==std::string::npos,"Marek has heard the news that interests him, Zosia has not");
+      {std::ifstream f("talk-test/people-news.json");check(bool(f),"the news are kept for the day");t.news.clear();t.paper();check(t.news.size()==2,"and read again without asking");}
+      check(t.rumours.size()==1 && t.system(t.who[2]).find("Gda")==std::string::npos,"what he told Halina is not known to Zosia yet");
+      gEnv.hour=16;run(1.2f);check(t.system(t.who[2]).find("Od: Halina: Franek")!=std::string::npos,"a few hours later it is");check(t.system(t.who[4]).find("Gda")==std::string::npos,"but not to Emily");
+      gEnv.hour=19.5f;run(1.2f);check(t.system(t.who[4]).find("drugiej r")!=std::string::npos,"who hears it at second hand");gEnv.hour=12.5f;
+      {const auto r0=t.rumours;t.rumour(h,"Franek wie, kto wynosił paczkę południową bramą.");check(t.rumours.size()==r0.size(),"what she confided is not spread");t.rumours.clear();}
       check(t.system(h).find("południow")!=std::string::npos && t.system(h).find("Franek")!=std::string::npos,"and trusts him with what he saw");
-      {const auto w0=t.who;for(auto &p:t.who) p.met=p.trust=0,p.notes.clear(),p.last.clear();t.recall();check(t.who[0].trust==1 && t.who[0].notes==w0[0].notes && t.who[0].last==w0[0].last,"also after the game was closed");}
+      {const auto w0=t.who;for(auto &p:t.who) p.met=p.trust=0,p.notes.clear(),p.last.clear();t.recall();check(t.rumours.size()==1 && t.rumours[0].heard.size()>3,"the rumours too");check(t.who[0].trust==1 && t.who[0].notes==w0[0].notes && t.who[0].last==w0[0].last,"also after the game was closed");}
       auto &e=t.who[4];go(e,2.f);say(.5f);for(int i=0;i<40 && t.turns.size()<2;i++) run(.1f);
       check(t.turns.size()==2 && t.turns[1].text.find('|')==std::string::npos && !t.turns[1].pl.empty(),"a foreigner gets Polish subtitles");snap("emily-rozmowa");t.end(false);
       go(h,2.f);game.in.hit[K_T]=game.in.down[K_T]=true;run(.1f);game.in.down[K_T]=false;for(int i=0;i<30 && t.turns.empty();i++) run(.1f);check(t.turns.size()==1 && !t.turns[0].me,"a tap gets a greeting");t.end(false);
